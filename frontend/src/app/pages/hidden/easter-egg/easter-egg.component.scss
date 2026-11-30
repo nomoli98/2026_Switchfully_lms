@@ -1,0 +1,213 @@
+$bg: #00518A;
+$face: #EEE;
+$pink: #FF545A;
+$horn: #FFDDAB;
+$horn-line: #F4C598;
+$rainbow: #FF2220, #FFAE00, #FFE100, #85C900, #00B0FF, #8139DF, #FF40E1;
+$hair: (-15px 18px), (-15px 36px), (-12px 54px), (-15px 72px), (-8px 90px),
+  (-15px 108px), (-6px 126px), (-15px 144px), (-8px 162px), (-8px 180px);
+$tail: (0 18px), (60px 36px), (0 54px), (-20px 72px);
+// rotate, top, left, z-index, end rotation, delay
+$legs: (90deg -30px 200px -1 50deg 0s), (40deg -10px 250px null 80deg .15s),
+  (30deg -15px 352px -1 70deg 0s), (60deg -5px 400px null 20deg 0s);
+
+@mixin box($w, $h: $w) { width: $w; height: $h; }
+@mixin ps($w, $h: $w) { content: ''; position: absolute; @include box($w, $h); }
+
+// "offset colour, ..." using the first $n rainbow colours, rotated by $shift
+@function stripes($offsets, $n, $shift) {
+  $out: ();
+  @for $i from 1 through length($offsets) {
+    $out: append($out, append(nth($offsets, $i), nth($rainbow, ($i + $shift - 1) % $n + 1)), comma);
+  }
+  @return $out;
+}
+
+// :nth-child(i) gets top / left / animation from item i
+@mixin scatter($items...) {
+  @for $i from 1 through length($items) {
+    $it: nth($items, $i);
+    :nth-child(#{$i}) { top: nth($it, 1); left: nth($it, 2); animation: nth($it, 3); }
+  }
+}
+
+:host {
+  display: block; min-height: 100vh; position: relative; overflow-x: hidden;
+  background: $bg;
+  isolation: isolate; // keeps the negative z-index parts visible
+  &, *, *::before, *::after { box-sizing: border-box; }
+}
+
+.unicorn-container, .rainbow-container { display: flex; justify-content: center; }
+
+.unicorn {
+  margin: 50px 0 0 -130px;
+
+  .header { display: flex; flex-direction: column; align-items: center; }
+  .head { display: flex; justify-content: center; margin-left: 70px; }
+
+  .horn {
+    position: relative; overflow: hidden; @include box(40px, 50px);
+    .lines-container {
+      position: absolute; top: 25px; left: 10px; @include box(20px, 50px);
+      transform: skew(-20deg, 68deg);
+      background: linear-gradient(105deg, $horn 8%, $horn-line 9% 13%, $horn 14% 38%, $horn-line 39% 43%, $horn 44%);
+    }
+  }
+
+  .face {
+    display: flex; justify-content: center; margin-top: 30px; position: relative; z-index: 1;
+
+    .pink {
+      position: relative; z-index: 2; @include box(80px, 85px);
+      background: #FFAEB0; border-radius: 20px 8px 8px 20px;
+      &::before { @include ps(8px); top: 20px; left: 10px; background: $pink; border-radius: 50%; box-shadow: 25px 0 $pink; }
+      &::after { @include ps(55px, 40px); bottom: 5px; left: 11px; background: $pink; border-radius: 4px 4px 30px 30px; }
+    }
+
+    .white {
+      position: relative; @include box(90px, 85px); margin-left: -30px;
+      background: $face; border-bottom-right-radius: 35px; box-shadow: 0 11px #E1E1E1;
+      &::before { @include ps(8px); top: 20px; right: 30px; background: #fff; border-radius: 50%; box-shadow: 3px 4px 0 7px #502E75; }
+      &::after { @include ps(14px, 35px); top: -35px; right: 4px; background: $pink; border-radius: 7px 7px 0 0; box-shadow: 0 0 0 4px $face; }
+    }
+  }
+
+  .hair {
+    position: relative; overflow: hidden; @include box(230px, 180px); margin-left: -100px; border-top-left-radius: 30px;
+    .inner-hair {
+      position: relative; @include box(230px, 18px); border-radius: 0 9px 9px 0;
+      background: nth($rainbow, 1); box-shadow: stripes($hair, 7, 1); animation: hair 2s linear infinite;
+      &::after {
+        @include ps(50px, 18px); right: 0; border-radius: 9px;
+        box-shadow: -12px 18px $bg, 13px 54px $bg, -6px 90px $bg, 14px 126px $bg, -7px 162px $bg;
+      }
+    }
+  }
+
+  .neck { position: relative; @include box(90px, 50px); margin: -95px 0 0 -10px; background: $face; }
+  .body { display: flex; }
+
+  .main {
+    position: relative; left: 200px; @include box(300px, 150px); border-radius: 0 75px 75px 50px;
+    background: radial-gradient(circle at 250px 65%, #fff 70px, $face 71px);
+    &::after { @include ps(40px); left: 70px; top: -20px; border: 0 solid $face; border-width: 0 0 20px 20px; border-bottom-left-radius: 60px; }
+    &::before { @include ps(20px, 70px); left: -20px; top: -20px; background: $bg; }
+  }
+
+  .tail {
+    position: relative; z-index: -1; left: 100px; top: 20px; @include box(200px, 18px); border-radius: 0 9px 9px 0;
+    background: nth($rainbow, 1); box-shadow: stripes($tail, 5, 1); animation: tail 1.5s linear infinite;
+    &::after { @include ps(70px, 18px); right: 0; border-radius: 9px; box-shadow: 10px 18px $bg, 10px 54px $bg; }
+    &::before { @include ps(120px); bottom: -140px; left: 10px; border-radius: 50%; background: linear-gradient(220deg, $bg 55%, transparent 56%); }
+    .inner-tail { position: absolute; right: 58px; top: 72px; @include box(28px); border: 0 solid $bg; border-width: 0 0 10px 10px; border-bottom-left-radius: 30px; }
+  }
+
+  .legs {
+    position: relative; top: -50px;
+
+    .leg {
+      position: absolute; @include box(80px); transform-origin: top left;
+      border: 0 solid; border-width: 0 0 35px 35px; border-bottom-left-radius: 80px;
+      &::after { @include ps(20px, 35px); bottom: -35px; right: -20px; background: #FF5654; border-radius: 0 17.5px 17.5px 0; }
+    }
+
+    :nth-child(odd) { color: #CDD1D2; }
+    :nth-child(even) { color: #fff; }
+    :nth-child(2)::before { @include ps(35px, 20px); top: -20px; left: -35px; background: #fff; border-radius: 17.5px 17.5px 0 0; }
+
+    @for $i from 1 through length($legs) {
+      $l: nth($legs, $i);
+      :nth-child(#{$i}) {
+        transform: rotate(nth($l, 1)); top: nth($l, 2); left: nth($l, 3); z-index: nth($l, 4);
+        animation: leg#{$i} 1s nth($l, 6) ease-in-out infinite alternate;
+      }
+    }
+  }
+}
+
+.rainbow {
+  position: relative; z-index: -2; @include box(770px, 300px); overflow: hidden;
+
+  &::after {
+    @include ps(400px); bottom: -350px; left: 50%; transform: translateX(-50%); border-radius: 50%; background: $bg;
+    $rings: ();
+    @for $i from 1 through 7 { $rings: append($rings, 0 0 0 ($i * 30px) nth($rainbow, 8 - $i), comma); }
+    box-shadow: $rings;
+  }
+
+  &::before {
+    @include ps(820px); z-index: 1; top: 39px; left: -26px; border-radius: 50%;
+    background: radial-gradient($bg 200px, transparent 60px), conic-gradient(transparent 10%, rgba(#fff, .3) 30%, transparent 40%);
+    animation: rotate 2.5s linear infinite;
+  }
+}
+
+.bg {
+  position: relative;
+
+  .cloud {
+    position: absolute; z-index: -1; @include box(120px, 20px); transform: scale(.6);
+    background: #fff; border-radius: 10px; box-shadow: 0 20px #fff, 0 40px #fff, 0 60px #fff, 0 80px #fff;
+    &::after { @include ps(80px, 20px); top: 20px; left: -30px; background: $bg; border-radius: 10px; box-shadow: 100px 0 $bg, -20px 40px $bg, 80px 40px $bg; }
+    &.alt::before { @include ps(40px, 20px); right: -55px; background: #fff; border-radius: 10px; }
+    &.bot { transform: scale(1, -1) scale(.6); }
+  }
+
+  .clouds {
+    @include scatter((30px, -20%, clouds 6s linear infinite), (450px, -60%, clouds 7s linear infinite));
+    :nth-child(2) { z-index: -2; }
+  }
+
+  .stars {
+    position: relative;
+    @include scatter(
+        (30px, 20%, star1 5s linear infinite), (90px, 70%, star2 5s 2s linear infinite alternate),
+        (240px, 10%, star1 5s 1.3s ease-in infinite), (220px, 80%, star1 5.5s 2.1s ease-out infinite),
+        (320px, 15%, star1 5.5s 2.1s ease-out infinite alternate), (380px, 85%, star1 4s linear infinite),
+        (500px, 5%, star2 4.8s linear infinite alternate), (520px, 90%, star2 5s 1s linear infinite),
+        (220px, 30%, star2 5s 4s linear infinite), (70px, 92%, star2 5.5s .3s ease-in-out alternate infinite)
+    );
+    .star, .star::after { position: absolute; @include box(6px, 20px); background: #F8E545; border-radius: 3px; }
+    .star::after { content: ''; transform: rotate(90deg); }
+  }
+
+  .planets {
+    position: relative;
+    @include scatter(
+        (130px, 20%, planet1 5s linear infinite), (190px, 70%, planet1 5s .6s linear infinite alternate),
+        (140px, 1%, planet1 4.8s .5s linear infinite), (320px, 90%, planet1 4.8s .2s ease-in infinite alternate),
+        (220px, 18%, planet1 4.8s .8s ease-in infinite), (20px, 85%, planet1 5s 1.8s ease-in infinite),
+        (450px, 32%, planet1 6s ease-in infinite), (490px, 80%, planet1 5.5s ease-in infinite),
+        (5px, 50%, planet1 4.8s 1s ease-in infinite alternate), (25px, 5%, planet1 4s .7s ease-out infinite)
+    );
+    .planet { position: absolute; @include box(6px); background: #FAFAFA; border-radius: 3px; }
+  }
+}
+
+@mixin twinkle($o, $s) {
+  40% { opacity: $o; transform: scale($s); }
+  36%, 44% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes star1 { @include twinkle(.3, .9); }
+@keyframes star2 { @include twinkle(.2, 1.2); }
+@keyframes planet1 {
+  40% { box-shadow: 0 0 10px 2px #fff; opacity: .7; }
+  30%, 50% { box-shadow: none; opacity: 1; }
+}
+@keyframes clouds { to { left: 100%; } }
+@keyframes rotate { to { transform: rotate(1turn); } }
+
+@for $i from 1 through length($legs) {
+  @keyframes leg#{$i} { to { transform: rotate(nth(nth($legs, $i), 5)); } }
+}
+
+@keyframes hair {
+  $steps: 14% 28% 42% 56% 70% 85% 100%;
+  @for $i from 1 through 7 { #{nth($steps, $i)} { box-shadow: stripes($hair, 7, $i + 1); } }
+}
+
+@keyframes tail {
+  @for $i from 1 through 4 { #{$i * 20%} { background: nth($rainbow, $i + 1); box-shadow: stripes($tail, 5, $i + 1); } }
+}
