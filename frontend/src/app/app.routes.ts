@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/auth/auth.routes').then((r) => r.routes),
   },
   {
+    path: 'user',
+    loadChildren: () => import('./pages/user/user.routes').then((r) => r.routes),
+  },
+  {
     path: 'hidden',
     loadComponent: () =>
       import('./pages/hidden/easter-egg/easter-egg.component').then((m) => m.EasterEggComponent),
