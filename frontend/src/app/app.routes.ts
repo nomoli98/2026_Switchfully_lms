@@ -15,6 +15,10 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/user/user.routes').then((r) => r.routes),
   },
   {
+    path: 'codelab',
+    loadChildren: () => import('./pages/codelabs/codelab.routes').then(r =>r.routes)
+  },
+  {
     path: 'hidden',
     loadComponent: () =>
       import('./pages/hidden/easter-egg/easter-egg.component').then((m) => m.EasterEggComponent),
