@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormComponent } from '@pages/user/form/form.component';
 
 @Component({
-  imports: [],
+  imports: [FormComponent],
   selector: 'app-display',
   styleUrl: './display.component.css',
   templateUrl: './display.component.html',
 })
-export class DisplayComponent {}
+export class DisplayComponent {
+  editableForm = signal(false);
+}
