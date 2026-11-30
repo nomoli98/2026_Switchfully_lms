@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
-import { HomeComponent } from '@pages/static/home/home.component';
+import { HomeComponent } from '@pages/home/home.component';
 
 describe('AppComponent', () => {
   let fixture: ComponentFixture<App>;
