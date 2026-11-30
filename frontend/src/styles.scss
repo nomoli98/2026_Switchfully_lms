@@ -1,3 +1,7 @@
 $primary: #6f42c1; // Bootstrap purple
 
+body {
+  padding-bottom: 56px; /* about the footer height, so it never covers content */
+}
+
 @import "bootstrap/scss/bootstrap";
