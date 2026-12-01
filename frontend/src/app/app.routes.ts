@@ -19,6 +19,18 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/classes/classes.routes').then((r) => r.routes),
   },
   {
+    path: 'course',
+    loadChildren: () => import('./pages/courses/courses.routes').then((r) => r.routes),
+  },
+  {
+    path: 'module',
+    loadChildren: () => import('./pages/modules/modules.routes').then((r) => r.routes),
+  },
+  {
+    path: 'sub-module',
+    loadChildren: () => import('./pages/sub-modules/sub-modules.routes').then((r) => r.routes),
+  },
+  {
     path: 'codelab',
     loadChildren: () => import('./pages/codelabs/codelab.routes').then((r) => r.routes),
   },
