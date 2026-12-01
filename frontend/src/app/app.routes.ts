@@ -3,8 +3,24 @@ import { HomeComponent } from '@pages/home/home.component';
 
 export const routes: Routes = [
   {
-    path:'',
-    component: HomeComponent
+    path: '',
+    component: HomeComponent,
+  },
+  {
+    path: 'auth',
+    loadChildren: () => import('./pages/auth/auth.routes').then((r) => r.routes),
+  },
+  {
+    path: 'user',
+    loadChildren: () => import('@pages/users/users.routes').then((r) => r.routes),
+  },
+  {
+    path: 'class',
+    loadChildren: () => import('./pages/classes/classes.routes').then((r) => r.routes),
+  },
+  {
+    path: 'codelab',
+    loadChildren: () => import('./pages/codelabs/codelab.routes').then((r) => r.routes),
   },
   {
     path: 'hidden',

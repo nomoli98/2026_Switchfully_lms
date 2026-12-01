@@ -1,0 +1,24 @@
+# ===== IDE =====
+# IntelliJ IDEA : configuration propre à chaque poste
+# (sources de données, run configurations avec variables d'environnement…)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code : à la racine uniquement.
+# frontend/.vscode contient des fichiers partagés volontairement (extensions.json, launch.json, tasks.json)
+/.vscode/
+
+# ===== Secrets et variables d'environnement =====
+.env
+.env.*
+!.env.example
+
+# ===== Systèmes d'exploitation =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Logs =====
+*.log
