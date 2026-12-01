@@ -12,11 +12,15 @@ export const routes: Routes = [
   },
   {
     path: 'user',
-    loadChildren: () => import('./pages/user/user.routes').then((r) => r.routes),
+    loadChildren: () => import('@pages/users/users.routes').then((r) => r.routes),
+  },
+  {
+    path: 'class',
+    loadChildren: () => import('./pages/classes/classes.routes').then((r) => r.routes),
   },
   {
     path: 'codelab',
-    loadChildren: () => import('./pages/codelabs/codelab.routes').then(r =>r.routes)
+    loadChildren: () => import('./pages/codelabs/codelab.routes').then((r) => r.routes),
   },
   {
     path: 'hidden',

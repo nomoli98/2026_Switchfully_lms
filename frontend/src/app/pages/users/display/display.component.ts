@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormComponent } from '@pages/user/form/form.component';
+import { FormComponent } from '@pages/users/form/form.component';
 
 @Component({
   imports: [FormComponent],
