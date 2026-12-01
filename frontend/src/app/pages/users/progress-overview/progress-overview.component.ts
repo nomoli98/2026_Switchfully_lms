@@ -7,14 +7,13 @@ import { Component, signal } from '@angular/core';
   templateUrl: './progress-overview.component.html',
 })
 export class ProgressOverviewComponent {
-  protected students = signal([
-    {
-      name: 'Bob',
-      progess: 10,
-    },
-    {
-      name: 'Helen',
-      progess: 50,
-    },
+  students = signal([
+    { name: 'Alice', current: 1, max: 4 },
+    { name: 'Bob', current: 4, max: 7 },
   ]);
+
+  percent(s: { name: string; current: number; max: number }): number {
+    if (!s.max) return 0; // avoid dividing by 0
+    return Math.min(100, (s.current / s.max) * 100);
+  }
 }
