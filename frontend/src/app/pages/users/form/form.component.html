@@ -1,35 +1,26 @@
 <div class="d-flex justify-content-center pt-4">
-  <form class="m-4 p-4 bg-primary-subtle border border-1 border-primary rounded-2">
+  <form class="m-4 p-4 bg-primary-subtle border border-1 border-primary rounded-2"
+        (submit)="save($event)" novalidate>
     <div class="mb-3">
-      <div class="mb-3">
-        <label for="email" class="form-label">Email address</label>
-        <div class="input-group">
-          <input type="text" class="form-control" id="email" [disabled]="!editable()">
-          <span class="input-group-text" id="basic-addon2">&#64;example.com</span>
-        </div>
-      </div>
-      <div class="md:col-6 mt-2">
-        <label for="username" class="form-label">Display name</label>
-        <input type="email" class="form-control" id="username" [disabled]="!editable()">
-      </div>
-      <div class="md:col-6 mt-2">
-        <label for="password" class="form-label">Class</label>
-        <select id="class" class="form-control" [disabled]="!editable()">
-          <option value="">Class</option>
-        </select>
-      </div>
-      <div class="md:col-6 mt-2">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control" id="password" [disabled]="!editable()">
-      </div>
-      <div class="md:col-6 mt-2">
-        <label for="password" class="form-label">Repeat Password</label>
-        <input type="password" class="form-control" id="password" [disabled]="!editable()">
-      </div>
-      <div class="col-12 text-end mt-3">
+      <label for="email" class="form-label">Email address</label>
+      <input id="email" type="email" class="form-control" [value]="user().email" readonly>
+    </div>
+
+    <div class="mb-3">
+      <label for="displayName" class="form-label">Display name</label>
+      <input id="displayName" type="text" class="form-control" [formField]="profileForm.displayName">
+      @if (profileForm.displayName().touched() && profileForm.displayName().invalid()) {
+        <div class="text-danger small mt-1">{{ profileForm.displayName().errors()[0].message }}</div>
+      }
+    </div>
+
+    <div class="text-end">
+      @if (editable()) {
+        <button type="button" class="btn btn-outline-secondary mx-1" (click)="cancelled.emit()">Cancel</button>
         <button type="submit" class="btn btn-primary mx-1">Save</button>
-        <button type="submit" class="btn btn-primary mx-1">Save</button>
-      </div>
+      } @else {
+        <a class="btn btn-primary" routerLink="/user/edit">Edit</a>
+      }
     </div>
   </form>
 </div>

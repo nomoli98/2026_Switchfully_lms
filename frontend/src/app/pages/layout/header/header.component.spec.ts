@@ -6,7 +6,7 @@ import { vi } from 'vitest';
 import Keycloak from 'keycloak-js';
 import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
 import { environment } from '@env/environment';
-import { UserService } from '@core/services/user.service';
+import { UserService } from '@core/services/user/user.service';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent (login)', () => {
@@ -60,7 +60,9 @@ describe('HeaderComponent (login)', () => {
 
       button('Login')!.click();
 
-      expect(keycloakMock.login).toHaveBeenCalled();
+      expect(keycloakMock.login).toHaveBeenCalledWith({
+        redirectUri: window.location.origin + '/user/display',
+      });
     });
 
     it('does not call the backend', async () => {
@@ -90,6 +92,12 @@ describe('HeaderComponent (login)', () => {
       button('Logout')!.click();
 
       expect(keycloakMock.logout).toHaveBeenCalled();
+    });
+
+    it('shows a link to the profile page', async () => {
+      await setUp(true);
+
+      expect(el.querySelector('a[href="/user/display"]')).not.toBeNull();
     });
   });
 });

@@ -1,1 +1,10 @@
-<app-form [editable]="editableForm()"/>
+@if (user(); as user) {
+  <app-form [user]="user" [editable]="true" (saved)="save($event)" (cancelled)="cancel()" />
+
+  <div class="d-flex justify-content-center gap-2">
+    <button type="button" class="btn btn-outline-primary" (click)="changePassword()">Change password</button>
+    @if (emailUpdateEnabled) {
+      <button type="button" class="btn btn-outline-primary" (click)="changeEmail()">Change email</button>
+    }
+  </div>
+}

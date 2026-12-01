@@ -8,7 +8,7 @@ import {
   typeEventArgs,
 } from 'keycloak-angular';
 import { environment } from '@env/environment';
-import { UserService } from '@core/services/user.service';
+import { UserService } from '@core/services/user/user.service';
 import { UserResponse } from '@core/dtos/responses/user.response';
 
 const KNOWN_ROLES = ['admin', 'coach', 'student'];
@@ -20,6 +20,8 @@ const KNOWN_ROLES = ['admin', 'coach', 'student'];
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {
+  PROFILE_URL = '/user/display';
+
   private readonly keycloak = inject(Keycloak);
   private readonly userService = inject(UserService);
   private readonly keycloakEvents = inject(KEYCLOAK_EVENT_SIGNAL);
@@ -46,7 +48,7 @@ export class HeaderComponent {
   }
 
   login(): void {
-    this.keycloak.login({ redirectUri: window.location.origin });
+    this.keycloak.login({ redirectUri: window.location.origin + this.PROFILE_URL });
   }
 
   logout(): void {

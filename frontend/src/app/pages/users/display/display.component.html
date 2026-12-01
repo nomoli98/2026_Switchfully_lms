@@ -1,1 +1,3 @@
-<app-form [editable]="editableForm()"/>
+@if (user(); as user) {
+  <app-form [user]="user" [editable]="false" />
+}

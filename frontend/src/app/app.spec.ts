@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 import Keycloak from 'keycloak-js';
 import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
-import { UserService } from '@core/services/user.service';
+import { UserService } from '@core/services/user/user.service';
 import { App } from './app';
 
 describe('App', () => {

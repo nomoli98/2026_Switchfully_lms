@@ -1,42 +1,41 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { UserService } from '@core/services/user/user.service';
 import { DisplayComponent } from './display.component';
-import { FormComponent } from '../form/form.component';
 
 describe('DisplayComponent', () => {
   let fixture: ComponentFixture<DisplayComponent>;
-  let component: DisplayComponent;
+  let el: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DisplayComponent],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        {
+          provide: UserService,
+          useValue: {
+            getCurrentUser: () => of({ id: 1, email: 'anna@example.com', displayName: 'Anna' }),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DisplayComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
   });
 
-  const formDebug = () => fixture.debugElement.query(By.directive(FormComponent));
+  it('shows the current user in a read-only form', () => {
+    const displayName = el.querySelector<HTMLInputElement>('#displayName')!;
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(el.querySelector<HTMLInputElement>('#email')!.value).toBe('anna@example.com');
+    expect(displayName.value).toBe('Anna');
+    expect(displayName.readOnly).toBe(true);
   });
 
-  it('renders the app-form component', () => {
-    expect(formDebug()).not.toBeNull();
-  });
-
-  it('passes editableForm down to the form', () => {
-    const form = formDebug().componentInstance as FormComponent;
-    expect(form.editable()).toBe(component.editableForm());
-  });
-
-  it('shows the form read-only', () => {
-    expect(component.editableForm()).toBe(false);
-
-    const controls = formDebug().nativeElement.querySelectorAll('input, select');
-    expect(controls.length).toBeGreaterThan(0);
-    controls.forEach((c: HTMLInputElement) => expect(c.disabled).toBe(true));
+  it('offers a link to the edit page', () => {
+    expect(el.querySelector('a[href="/user/edit"]')).not.toBeNull();
   });
 });

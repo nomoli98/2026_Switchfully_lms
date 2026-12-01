@@ -1,42 +1,68 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import Keycloak from 'keycloak-js';
+import { UserService } from '@core/services/user/user.service';
 import { EditComponent } from './edit.component';
-import { FormComponent } from '../form/form.component';
 
 describe('EditComponent', () => {
   let fixture: ComponentFixture<EditComponent>;
   let component: EditComponent;
+  let el: HTMLElement;
+
+  const anna = { id: 1, email: 'anna@example.com', displayName: 'Anna' };
+  const userServiceMock = {
+    getCurrentUser: vi.fn(() => of(anna)),
+    updateDisplayName: vi.fn(() => of({ ...anna, displayName: 'Anna B' })),
+  };
+  const routerMock = { navigateByUrl: vi.fn() };
+  const keycloakMock = { login: vi.fn() };
 
   beforeEach(async () => {
+    vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [EditComponent],
+      providers: [
+        { provide: UserService, useValue: userServiceMock },
+        { provide: Router, useValue: routerMock },
+        { provide: Keycloak, useValue: keycloakMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EditComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
   });
 
-  const formDebug = () => fixture.debugElement.query(By.directive(FormComponent));
+  const button = (label: string) =>
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('shows the current user in an editable form', () => {
+    expect(el.querySelector<HTMLInputElement>('#displayName')!.readOnly).toBe(false);
   });
 
-  it('renders the app-form component', () => {
-    expect(formDebug()).not.toBeNull();
+  it('saves the display name, then goes back to the profile', () => {
+    component.save('Anna B');
+
+    expect(userServiceMock.updateDisplayName).toHaveBeenCalledWith({ displayName: 'Anna B' });
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/user/display');
   });
 
-  it('passes editableForm down to the form', () => {
-    const form = formDebug().componentInstance as FormComponent;
-    expect(form.editable()).toBe(component.editableForm());
+  it('goes back to the profile without saving on cancel', () => {
+    button('Cancel')!.click();
+
+    expect(userServiceMock.updateDisplayName).not.toHaveBeenCalled();
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/user/display');
   });
 
-  it('shows the form as editable', () => {
-    expect(component.editableForm()).toBe(true);
+  it('asks Keycloak to update the password, then come back to the profile', () => {
+    button('Change password')!.click();
 
-    const controls = formDebug().nativeElement.querySelectorAll('input, select');
-    expect(controls.length).toBeGreaterThan(0);
-    controls.forEach((c: HTMLInputElement) => expect(c.disabled).toBe(false));
+    expect(keycloakMock.login).toHaveBeenCalledWith({
+      action: 'UPDATE_PASSWORD',
+      redirectUri: window.location.origin + '/user/display',
+    });
   });
 });

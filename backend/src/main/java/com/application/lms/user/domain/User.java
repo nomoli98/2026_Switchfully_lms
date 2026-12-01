@@ -36,6 +36,14 @@ public class User {
         this.displayName = displayName;
     }
 
+    public void changeDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public void changeEmail(String email) {
+        this.email = email;
+    }
+
     public Long getId() {
         return id;
     }
