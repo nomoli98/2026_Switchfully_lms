@@ -1,12 +1,25 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { EMPTY } from 'rxjs';
+import Keycloak from 'keycloak-js';
+import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
+import { UserService } from '@core/services/user.service';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: Keycloak, useValue: { login: () => undefined, logout: () => undefined } },
+        { provide: UserService, useValue: { getCurrentUser: () => EMPTY } },
+        {
+          provide: KEYCLOAK_EVENT_SIGNAL,
+          useValue: signal({ type: KeycloakEventType.Ready, args: false }),
+        },
+      ],
     }).compileComponents();
   });
 

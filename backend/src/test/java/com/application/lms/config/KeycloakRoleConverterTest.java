@@ -25,7 +25,7 @@ class KeycloakRoleConverterTest {
     @Test
     void convert_givenRolesOfOurClient_returnsThem() {
         Jwt jwt = token(Map.of("resource_access",
-                Map.of("lms-frontend", Map.of("roles", List.of("student")))));
+                Map.of("lms-frontend-group1", Map.of("roles", List.of("student")))));
 
         assertThat(converter.convert(jwt))
                 .extracting(GrantedAuthority::getAuthority)
