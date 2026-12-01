@@ -1,4 +1,6 @@
 export const environment = {
-  BACKEND_URL: '',
-  KEYCLOAK_URL : ''
+  BACKEND_URL: 'http://localhost:8080',
+  KEYCLOAK_URL: 'https://keycloak.switchfully.com',
+  KEYCLOAK_REALM: 'javafin-2026-09',
+  KEYCLOAK_CLIENT_ID: 'lms-frontend-group1',
 };

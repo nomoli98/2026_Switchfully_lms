@@ -11,10 +11,14 @@
           <a class="nav-link active" aria-current="page" routerLink="">Home</a>
         </li>
       </ul>
-      <form class="d-flex" role="search">
-        <button class="btn btn-primary m-1" type="button" routerLink="auth/login">Login</button>
-        <button class="btn btn-outline-primary m-1" type="button" routerLink="auth/register">Register</button>
-      </form>
+      <div class="d-flex align-items-center">
+        @if (authenticated()) {
+          <span class="navbar-text me-2">Logged in as {{ role() }} {{ currentUser()?.displayName }}</span>
+          <button class="btn btn-outline-primary m-1" type="button" (click)="logout()">Logout</button>
+        } @else {
+          <button class="btn btn-primary m-1" type="button" (click)="login()">Login</button>
+        }
+      </div>
     </div>
   </div>
 </nav>

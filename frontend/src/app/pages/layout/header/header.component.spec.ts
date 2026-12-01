@@ -1,57 +1,95 @@
-import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import Keycloak from 'keycloak-js';
+import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
+import { environment } from '@env/environment';
+import { UserService } from '@core/services/user.service';
 import { HeaderComponent } from './header.component';
 
-@Component({ template: '' })
-class DummyComponent {}
-
-describe('HeaderComponent', () => {
-  let component: HeaderComponent;
+describe('HeaderComponent (login)', () => {
   let fixture: ComponentFixture<HeaderComponent>;
   let el: HTMLElement;
-  let router: Router;
 
-  beforeEach(async () => {
+  const keycloakMock = {
+    login: vi.fn(),
+    logout: vi.fn(),
+    tokenParsed: { resource_access: { [environment.KEYCLOAK_CLIENT_ID]: { roles: ['student'] } } },
+  };
+  const userServiceMock = {
+    getCurrentUser: vi.fn(() => of({ id: 1, email: 'anna@example.com', displayName: 'Anna' })),
+  };
+
+  async function setUp(authenticated: boolean) {
     await TestBed.configureTestingModule({
       imports: [HeaderComponent],
       providers: [
-        provideRouter([
-          { path: '', component: DummyComponent },
-          { path: 'auth/login', component: DummyComponent },
-          { path: 'auth/register', component: DummyComponent },
-        ]),
+        provideRouter([{ path: '**', children: [] }]),
+        { provide: Keycloak, useValue: keycloakMock },
+        { provide: UserService, useValue: userServiceMock },
+        {
+          provide: KEYCLOAK_EVENT_SIGNAL,
+          useValue: signal({ type: KeycloakEventType.Ready, args: authenticated }),
+        },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HeaderComponent);
-    component = fixture.componentInstance;
     el = fixture.nativeElement as HTMLElement;
-    router = TestBed.inject(Router);
     await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  const button = (label: string) =>
+    Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.trim() === label);
+
+  beforeEach(() => vi.clearAllMocks());
+
+  describe('when not logged in', () => {
+    it('shows a Login button and no Logout button', async () => {
+      await setUp(false);
+
+      expect(button('Login')).toBeDefined();
+      expect(button('Logout')).toBeUndefined();
+    });
+
+    it('redirects to Keycloak when clicking Login', async () => {
+      await setUp(false);
+
+      button('Login')!.click();
+
+      expect(keycloakMock.login).toHaveBeenCalled();
+    });
+
+    it('does not call the backend', async () => {
+      await setUp(false);
+
+      expect(userServiceMock.getCurrentUser).not.toHaveBeenCalled();
+    });
   });
 
-  // ...your other tests unchanged...
+  describe('when logged in', () => {
+    it('shows "Logged in as student Anna"', async () => {
+      await setUp(true);
 
-  describe('auth buttons', () => {
-    let buttons: HTMLButtonElement[];
-
-    beforeEach(() => {
-      buttons = Array.from(el.querySelectorAll('form[role="search"] button'));
+      expect(el.textContent).toContain('Logged in as student Anna');
     });
 
-    // ...render/style tests unchanged...
+    it('shows Logout instead of Login', async () => {
+      await setUp(true);
 
-    it('should navigate to /auth/login when Login is clicked', async () => {
-      buttons[0].click();
-      await fixture.whenStable();
-      expect(router.url).toBe('/auth/login');
+      expect(button('Logout')).toBeDefined();
+      expect(button('Login')).toBeUndefined();
     });
 
-    it('should navigate to /auth/register when Register is clicked', async () => {
-      buttons[1].click();
-      await fixture.whenStable();
-      expect(router.url).toBe('/auth/register');
+    it('logs out through Keycloak when clicking Logout', async () => {
+      await setUp(true);
+
+      button('Logout')!.click();
+
+      expect(keycloakMock.logout).toHaveBeenCalled();
     });
   });
 });
