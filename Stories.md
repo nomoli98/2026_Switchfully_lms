@@ -92,14 +92,15 @@
 **As a coach I can log into my account**
 
 #### Screen
+
 ![Login](images/login.png)
 
-### CLA-1  - (MUST)
+### CLA-1 - (MUST)
 
 **As a coach I can create a class**
 
     Every coach can create a class. This class will be tied to that specific coach.
-    
+
 | Given                               | When                                                | Then                                        |
 |-------------------------------------|-----------------------------------------------------|---------------------------------------------|
 | A coach is viewing his profile page | When clicking the 'create class' button             | The coach is taken to the create class page |
@@ -121,7 +122,7 @@
 **As a student/coach I can view the class overview screen**
 
     Every class has an overview screen. Both students and coaches can see the overview screen of their corresponding class. A class overview screen shows all students and coaches that are part of the class. Coaches should be able to click through to a specific student's profile page.
-    
+
 | Given                                     | When                                      | Then                                          |
 |-------------------------------------------|-------------------------------------------|-----------------------------------------------|
 | A coach is viewing his/her profile page   | When clicking a class tied to the coach   | The coach is taken to the class overview page |
@@ -132,7 +133,7 @@
 **As a coach I can create a module**
 
     Every coach can create a module. A module is a collection of sub-modules and codelabs connected to a specific course. For example: "Java Fundamentals"
-    
+
 | Given                                  | When                                     | Then                                         |
 |----------------------------------------|------------------------------------------|----------------------------------------------|
 | A coach is on the course overview page | When clicking the "create module" button | The coach is taken to the create module page |
@@ -155,7 +156,7 @@
 **As a coach I can create a sub-module**
 
     Every coach can create sub-modules. A sub-module is a specific part of an upper-lying module. For example: Java Fundamentals is a module, Object-Oriented Programming is a sub-module of said Java Fundamentals module.
-    
+
 | Given                                    | When                                         | Then                                                 |
 |------------------------------------------|----------------------------------------------|------------------------------------------------------|
 | A coach is on a module's overview page   | When clicking the "create sub-module" button | The coach is taken to the create sub-module page     |
@@ -166,6 +167,7 @@
 **As a coach I can edit the name of a sub-module**
 
     Every coach can edit a sub-module's name.
+
 ### SUB-3
 
 **As a student I can get an overview of all sub-modules**
@@ -177,7 +179,7 @@
 **As a coach I can create a course**
 
     Every coach can create a course. A course contains connected modules and their sub-modules and codelabs.
-    
+
 | Given                                | When                                     | Then                                         |
 |--------------------------------------|------------------------------------------|----------------------------------------------|
 | A coach is on the main dashboard     | When clicking the "create course" button | The coach is taken to the create course page |
@@ -220,50 +222,51 @@
     As a student I want to see a list of codelabs when selecting a course.
 
 #### Screen
+
 ![Codelabs-overview](images/codelabs-overview.png)
 
 | Given | When                         | Then                                 |
 |-------|------------------------------|--------------------------------------|
 |       | I click on the overview link | I see an overview of all the courses |
 
-
 ### PRO-1
 
 **As a student I can mark my progress of a codelab**
-    
+
     When visiting the codelabs overview page, you can select your progression for each codelab.
     This progression will be saved if you press the 'save' button.
     The options you can choose from are: Not started, Busy, Feedback needed, Stuck, Testing, Refactoring, Done
 
 #### Screen
-![Codelabs-overview](images/codelabs-overview.png)
 
+![Codelabs-overview](images/codelabs-overview.png)
 
 | Given                                                                    | When                                                   | Then                                                                         |
 |--------------------------------------------------------------------------|--------------------------------------------------------|------------------------------------------------------------------------------|
 | I am in the codelabs overview page<br/>All codelabs are in 'Not Started' | I select 'Done' for the first codelab and press 'save' | I refresh the codelab overview page. I see that the first codelab is in done |
 | Scenario#1 + I log in as a different student with no progression         | I navigate to the codelab overview page                | All codelabs are still in 'Not Started'                                      |
 
-
 ### PRO-2
 
 **As a student a sub-module is marked as done if I have marked all codelabs of that course as done**
 
-### PRO-3 
+### PRO-3
 
 **As a student a module is marked as done if I have marked all codelabs of that module as done**
 
-### PRO-4 
+### PRO-4
 
 **As a student a course is marked as done if I have marked all modules of that course as done**
 
 ### PRO-5
+
 **As a coach I can get an overview of the progress of all the students**
 
     When visiting the progress overview page as a coach. I see an overview of all students.
     Under each student name there will be a progress bar showing the progression of that student.
 
 #### Screen
+
 ![Progression-overview](images/progression-overview.png)
 
 | Given                                                                                                       | When                                | Then                                              |
