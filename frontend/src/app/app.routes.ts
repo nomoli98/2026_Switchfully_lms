@@ -7,6 +7,10 @@ export const routes: Routes = [
     component: HomeComponent,
   },
   {
+    path: 'dashboard',
+    loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+  },
+  {
     path: 'auth',
     loadChildren: () => import('./pages/auth/auth.routes').then((r) => r.routes),
   },

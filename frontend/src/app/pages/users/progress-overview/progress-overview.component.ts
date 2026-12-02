@@ -1,4 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
+import {
+  ClassProgressResponse,
+  StudentProgressResponse,
+} from '@core/dtos/responses/class-progress.response';
 
 @Component({
   imports: [],
@@ -7,13 +11,21 @@ import { Component, signal } from '@angular/core';
   templateUrl: './progress-overview.component.html',
 })
 export class ProgressOverviewComponent {
-  students = signal([
-    { name: 'Alice', current: 1, max: 4 },
-    { name: 'Bob', current: 4, max: 7 },
-  ]);
+  readonly classes = input<ClassProgressResponse[]>([]);
 
-  percent(s: { name: string; current: number; max: number }): number {
-    if (!s.max) return 0; // avoid dividing by 0
-    return Math.min(100, (s.current / s.max) * 100);
+  private readonly selectedClassId = signal<number | null>(null);
+
+  readonly selectedClass = computed(() => {
+    const classes = this.classes();
+    return classes.find((c) => c.classId === this.selectedClassId()) ?? classes[0] ?? null;
+  });
+
+  selectClass(event: Event): void {
+    this.selectedClassId.set(Number((event.target as HTMLSelectElement).value));
+  }
+
+  percent(student: StudentProgressResponse): number {
+    if (!student.totalCount) return 0; // avoid dividing by 0
+    return Math.min(100, (student.doneCount / student.totalCount) * 100);
   }
 }

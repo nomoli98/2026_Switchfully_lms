@@ -1,1 +1,34 @@
-<p>overview works!</p>
+<section class="h-100 p-3 border border-primary bg-primary-subtle rounded d-flex flex-column gap-3">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h2 class="h4 mb-0">{{ heading() }}</h2>
+    <a class="btn btn-primary" routerLink="/class/new" data-testid="create-class">+ Create class</a>
+  </div>
+
+  @if (classes().length) {
+    <ul
+      class="list-unstyled mb-0 d-flex flex-column gap-3"
+      [class.overview-list-compact]="compact()"
+      [attr.tabindex]="compact() ? 0 : null"
+      aria-label="Classes"
+    >
+      @for (schoolClass of classes(); track schoolClass.id) {
+        <li class="card" data-testid="class-card">
+          <div class="card-body d-flex flex-column gap-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+              <h3 class="h5 card-title mb-0">{{ schoolClass.name }}</h3>
+              <span class="small text-body-secondary text-nowrap">
+                {{ schoolClass.startDate | date: 'dd/MM/yyyy' }} → {{ schoolClass.endDate | date: 'dd/MM/yyyy' }}
+              </span>
+            </div>
+            <p class="small text-body-secondary mb-0">
+              Students: {{ schoolClass.studentCount }} · Courses: {{ schoolClass.courseCount }} · Coaches: {{ schoolClass.coachCount }}
+            </p>
+            <a class="small align-self-start" [routerLink]="['/class/details', schoolClass.id]">Open class overview</a>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="mb-0">{{ emptyMessage() }}</p>
+  }
+</section>
