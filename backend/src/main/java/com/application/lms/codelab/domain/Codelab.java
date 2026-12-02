@@ -1,6 +1,5 @@
 package com.application.lms.codelab.domain;
 
-import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.subModule.domain.SubModule;
 import jakarta.persistence.*;
 

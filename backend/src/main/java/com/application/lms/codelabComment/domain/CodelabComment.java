@@ -4,7 +4,7 @@ import com.application.lms.classEnrollment.domain.ClassEnrollment;
 import com.application.lms.codelab.domain.Codelab;
 import com.application.lms.user.domain.User;
 import jakarta.persistence.*;
-import java.time.LocalDate;
+
 import java.time.LocalDateTime;
 
 @Entity
