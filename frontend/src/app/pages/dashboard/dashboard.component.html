@@ -1,0 +1,44 @@
+<div class="container py-3 d-flex flex-column gap-4">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <h1 class="h2 mb-1">Dashboard</h1>
+      <p class="text-body-secondary mb-0">
+        @if (view() === 'active') {
+          Your classes and courses that are still running.
+        } @else {
+          Classes whose end date has passed. Their courses are read-only.
+        }
+      </p>
+    </div>
+
+    <div class="btn-group" role="group" aria-label="Show active or past classes and courses">
+      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
+             [checked]="view() === 'active'" (change)="view.set('active')" />
+      <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
+      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
+             [checked]="view() === 'past'" (change)="view.set('past')" />
+      <label class="btn btn-outline-primary" for="dashboard-view-past">Past</label>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <app-class-overview
+        [classes]="visibleClasses()"
+        [heading]="view() === 'active' ? 'My active classes' : 'My past classes'"
+        [emptyMessage]="view() === 'active' ? 'No active class.' : 'No past class.'"
+        [compact]="true"
+      />
+    </div>
+    <div class="col-12 col-lg-6">
+      <app-course-overview
+        [courses]="visibleCourses()"
+        [heading]="view() === 'active' ? 'Active courses' : 'Past courses'"
+        [emptyMessage]="view() === 'active' ? 'No active course.' : 'No past course.'"
+        [compact]="true"
+      />
+    </div>
+  </div>
+
+  <app-progress-overview [classes]="visibleProgress()" />
+</div>

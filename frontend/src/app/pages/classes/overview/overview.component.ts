@@ -1,9 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ClassSummaryResponse } from '@core/dtos/responses/class-summary.response';
 
 @Component({
-  imports: [],
-  selector: 'app-overview',
+  imports: [DatePipe, RouterLink],
+  selector: 'app-class-overview',
   styleUrl: './overview.component.css',
   templateUrl: './overview.component.html',
 })
-export class OverviewComponent {}
+export class ClassOverviewComponent {
+  readonly classes = input<ClassSummaryResponse[]>([]);
+  readonly heading = input('My classes');
+  readonly emptyMessage = input('No class yet.');
+  readonly compact = input(false);
+}
