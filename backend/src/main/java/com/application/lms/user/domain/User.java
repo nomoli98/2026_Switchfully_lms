@@ -1,6 +1,9 @@
 package com.application.lms.user.domain;
 
+import com.application.lms.schoolClass.domain.SchoolClass;
 import jakarta.persistence.*;
+
+import java.util.Set;
 
 @Entity
 @Table(name = "APP_USER")
@@ -20,6 +23,9 @@ public class User {
     @Column(name = "DISPLAY_NAME")
     private String displayName;
 
+    @ManyToMany(mappedBy = "coaches")
+    private Set<SchoolClass> classesCoached;
+
     protected User() {
     }
 
@@ -30,10 +36,25 @@ public class User {
         this.displayName = displayName;
     }
 
+    public User(Long id, String keycloakId, String email, String displayName, Set<SchoolClass> classesCoached) {
+        this.id = id;
+        this.keycloakId = keycloakId;
+        this.email = email;
+        this.displayName = displayName;
+        this.classesCoached = classesCoached;
+    }
+
     public User(String keycloakId, String email, String displayName) {
         this.keycloakId = keycloakId;
         this.email = email;
         this.displayName = displayName;
+    }
+
+    public User(String keycloakId, String email, String displayName, Set<SchoolClass> classesCoached) {
+        this.keycloakId = keycloakId;
+        this.email = email;
+        this.displayName = displayName;
+        this.classesCoached = classesCoached;
     }
 
     public void changeDisplayName(String displayName) {
@@ -59,4 +80,10 @@ public class User {
     public String getDisplayName() {
         return displayName;
     }
+
+    public Set<SchoolClass> getClassesCoached() {
+        return classesCoached;
+    }
+
+
 }
