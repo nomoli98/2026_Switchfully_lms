@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from '@pages/home/home.component';
 import { roleRedirectGuard } from '@core/guards/role-redirect/role-redirect.guard';
 import { coachGuard } from '@core/guards/coach/coach.guard';
+import { authGuard } from '@core/guards/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -22,6 +23,12 @@ export const routes: Routes = [
   {
     path: 'auth',
     loadChildren: () => import('./pages/auth/auth.routes').then((r) => r.routes),
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/users/display/display.component').then((m) => m.DisplayComponent),
   },
   {
     path: 'user',
