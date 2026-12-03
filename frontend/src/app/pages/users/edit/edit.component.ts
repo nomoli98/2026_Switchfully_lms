@@ -6,7 +6,7 @@ import { environment } from '@env/environment';
 import { UserService } from '@core/services/user/user.service';
 import { FormComponent } from '@pages/users/form/form.component';
 
-const PROFILE_URL = '/user/display';
+import { PROFILE_URL } from '@core/auth/auth';
 
 @Component({
   imports: [FormComponent],

@@ -47,14 +47,14 @@ describe('EditComponent', () => {
     component.save('Anna B');
 
     expect(userServiceMock.updateDisplayName).toHaveBeenCalledWith({ displayName: 'Anna B' });
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/user/display');
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/profile');
   });
 
   it('goes back to the profile without saving on cancel', () => {
     button('Cancel')!.click();
 
     expect(userServiceMock.updateDisplayName).not.toHaveBeenCalled();
-    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/user/display');
+    expect(routerMock.navigateByUrl).toHaveBeenCalledWith('/profile');
   });
 
   it('asks Keycloak to update the password, then come back to the profile', () => {
@@ -62,7 +62,7 @@ describe('EditComponent', () => {
 
     expect(keycloakMock.login).toHaveBeenCalledWith({
       action: 'UPDATE_PASSWORD',
-      redirectUri: window.location.origin + '/user/display',
+      redirectUri: window.location.origin + '/profile',
     });
   });
 });

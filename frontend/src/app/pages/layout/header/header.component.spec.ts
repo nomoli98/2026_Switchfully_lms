@@ -91,7 +91,7 @@ describe('HeaderComponent (login)', () => {
     it('shows a link to the profile page', async () => {
       await setUp(true);
 
-      expect(el.querySelector('a[href="/user/display"]')).not.toBeNull();
+      expect(el.querySelector('a[href="/profile"]')).not.toBeNull();
     });
 
     it('greets the student by name', async () => {

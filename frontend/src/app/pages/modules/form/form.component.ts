@@ -1,5 +1,5 @@
 import { Component, input, signal } from '@angular/core';
-import { FormField } from '@angular/forms/signals';
+import { form, FormField, required } from '@angular/forms/signals';
 
 @Component({
   imports: [FormField],
@@ -11,7 +11,9 @@ export class FormComponent {
   protected method = input('Create new module');
   protected isLoading = signal(false);
 
-  protected createForm: any;
-
+  protected readonly model = signal({ name: '' });
+  protected readonly createForm = form(this.model, (field) => {
+    required(field.name, { message: 'Name is required' });
+  });
   protected onSubmit($event: SubmitEvent) {}
 }

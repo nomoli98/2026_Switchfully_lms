@@ -10,7 +10,7 @@ import {
 import { environment } from '@env/environment';
 import { UserService } from '@core/services/user/user.service';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
-import {AUTH_REDIRECT_URL} from '@core/auth/auth';
+import { AUTH_REDIRECT_URL, PROFILE_URL } from '@core/auth/auth';
 
 const KNOWN_ROLES = ['admin', 'coach', 'student'];
 
@@ -21,7 +21,7 @@ const KNOWN_ROLES = ['admin', 'coach', 'student'];
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {
-  PROFILE_URL = '/user/display';
+  readonly PROFILE_URL = PROFILE_URL;
 
   private readonly keycloak = inject(Keycloak);
   private readonly userService = inject(UserService);
