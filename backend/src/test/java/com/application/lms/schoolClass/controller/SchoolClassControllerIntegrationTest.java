@@ -1,0 +1,172 @@
+package com.application.lms.schoolClass.controller;
+
+import com.application.lms.classEnrollment.domain.ClassEnrollment;
+import com.application.lms.course.domain.Course;
+import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.user.domain.User;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.bean.override.convention.TestBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class SchoolClassControllerIntegrationTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @TestBean
+    private Clock clock;
+
+    static Clock clock() {
+        return Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC);
+    }
+
+    @Test
+    void getMyClasses_asCoach_returnsSummaryOfTheirClass() throws Exception {
+        User coach = persistUser("kc-coach");
+        User coCoach = persistUser("kc-co-coach");
+        SchoolClass schoolClass = persistClass("Java Fall 2026", LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
+                Set.of(coach, coCoach), Set.of(persistCourse("Java"), persistCourse("Angular"), persistCourse("SQL")));
+        enroll("kc-s1", schoolClass, null);
+        enroll("kc-s2", schoolClass, null);
+        enroll("kc-left", schoolClass, LocalDate.of(2026, 10, 1));
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(schoolClass.getId()))
+                .andExpect(jsonPath("$[0].name").value("Java Fall 2026"))
+                .andExpect(jsonPath("$[0].startDate").value("2026-09-01"))
+                .andExpect(jsonPath("$[0].endDate").value("2027-01-31"))
+                .andExpect(jsonPath("$[0].studentCount").value(2))
+                .andExpect(jsonPath("$[0].courseCount").value(3))
+                .andExpect(jsonPath("$[0].coachCount").value(2))
+                .andExpect(jsonPath("$[0].active").value(true));
+    }
+
+    @Test
+    void getMyClasses_asCoach_doesNotReturnClassesOfOtherCoaches() throws Exception {
+        User coach = persistUser("kc-coach");
+        User other = persistUser("kc-other");
+        persistClass("Mine", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(coach), Set.of());
+        persistClass("Shared", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(coach, other), Set.of());
+        persistClass("Not mine", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(other), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", containsInAnyOrder("Mine", "Shared")));
+    }
+
+    @Test
+    void getMyClasses_marksClassesThatEndedBeforeTodayAsInactive() throws Exception {
+        User coach = persistUser("kc-coach");
+        persistClass("Ended yesterday", TODAY.minusMonths(6), TODAY.minusDays(1), Set.of(coach), Set.of());
+        persistClass("Ends today", TODAY.minusMonths(6), TODAY, Set.of(coach), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name == 'Ended yesterday')].active").value(false))
+                .andExpect(jsonPath("$[?(@.name == 'Ends today')].active").value(true));
+    }
+
+    @Test
+    void getMyClasses_coachWithoutClasses_returnsEmptyArray() throws Exception {
+        persistUser("kc-coach");
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void getMyClasses_coachNotInDatabase_returns404() throws Exception {
+        mockMvc.perform(get("/classes/mine").with(coachToken("kc-ghost")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No coach was found for id: kc-ghost"));
+    }
+
+    @Test
+    void getMyClasses_asStudent_returns403() throws Exception {
+        persistUser("kc-student");
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/mine")
+                        .with(jwt().jwt(token -> token.subject("kc-student"))
+                                .authorities(new SimpleGrantedAuthority("student"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getMyClasses_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/classes/mine"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private RequestPostProcessor coachToken(String keycloakId) {
+        return jwt().jwt(token -> token.subject(keycloakId))
+                .authorities(new SimpleGrantedAuthority("coach"));
+    }
+
+    private User persistUser(String keycloakId) {
+        User user = new User(keycloakId, keycloakId + "@example.com", keycloakId);
+        entityManager.persist(user);
+        return user;
+    }
+
+    private Course persistCourse(String name) {
+        Course course = new Course(null, name);
+        entityManager.persist(course);
+        return course;
+    }
+
+    private SchoolClass persistClass(String name, LocalDate start, LocalDate end, Set<User> coaches, Set<Course> courses) {
+        SchoolClass schoolClass = new SchoolClass(name, start, end, new HashSet<>(coaches), new HashSet<>(courses));
+        entityManager.persist(schoolClass);
+        return schoolClass;
+    }
+
+    private void enroll(String studentKeycloakId, SchoolClass schoolClass, LocalDate leftAt) {
+        User student = persistUser(studentKeycloakId);
+        entityManager.persist(new ClassEnrollment(null, student, schoolClass, LocalDate.of(2026, 9, 1), leftAt));
+    }
+
+    private void flushAndClear() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}

@@ -36,11 +36,12 @@ public class SchoolClass {
     protected SchoolClass() {
     }
 
-    public SchoolClass(Long id, String name, LocalDate startDate, LocalDate endDate) {
-        this.id = id;
+    public SchoolClass(String name, LocalDate startDate, LocalDate endDate, Set<User> coaches, Set<Course> classCourses) {
         this.name = name;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.coaches = coaches;
+        this.classCourses = classCourses;
     }
 
     public Long getId() {
@@ -61,5 +62,9 @@ public class SchoolClass {
 
     public Set<User> getCoaches() {
         return coaches;
+    }
+
+    public Set<Course> getClassCourses() {
+        return classCourses;
     }
 }
