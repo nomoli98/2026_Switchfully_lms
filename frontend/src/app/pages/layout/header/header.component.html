@@ -7,14 +7,29 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" routerLink="">Home</a>
-        </li>
+        <!--        <li class="nav-item">-->
+        <!--          <a class="nav-link active" aria-current="page" routerLink="">Home</a>-->
+        <!--        </li>-->
+        @if (role() === 'coach') {
+          <li>
+            <a class="nav-link active" routerLink="/dashboard">Dashboard</a>
+          </li>
+        }
       </ul>
       <div class="d-flex align-items-center">
         @if (authenticated()) {
-          <span class="navbar-text me-2">Logged in as {{ role() }} {{ currentUser()?.displayName }}</span>
-          <a class="nav-link me-2" routerLink="/user/display">My profile</a>
+          <span class="navbar-text me-2 text-capitalize">Hello
+            @if (role() === 'coach') {
+            {{role()}}
+            }
+            {{ currentUser()?.displayName }}!</span>
+          <a class="nav-link me-2" routerLink="/user/display">
+            <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" fill="#6f42c1"
+                 class="bi bi-person-badge-fill" viewBox="0 0 16 16">
+              <path
+                d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm4.5 0a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m5 2.755C12.146 12.825 10.623 12 8 12s-4.146.826-5 1.755V14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1z"/>
+            </svg>
+          </a>
           <button class="btn btn-outline-primary m-1" type="button" (click)="logout()">Logout</button>
         } @else {
           <button class="btn btn-primary m-1" type="button" (click)="login()">Login</button>
