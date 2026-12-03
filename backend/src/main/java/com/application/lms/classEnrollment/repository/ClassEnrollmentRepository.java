@@ -1,0 +1,9 @@
+package com.application.lms.classEnrollment.repository;
+
+import com.application.lms.classEnrollment.domain.ClassEnrollment;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ClassEnrollmentRepository extends JpaRepository<ClassEnrollment, Long> {
+
+    Long countBySchoolClass_IdAndLeftAtIsNull(Long classId);
+}
