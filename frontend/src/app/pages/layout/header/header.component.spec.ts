@@ -73,12 +73,6 @@ describe('HeaderComponent (login)', () => {
   });
 
   describe('when logged in', () => {
-    it('shows "Logged in as student Anna"', async () => {
-      await setUp(true);
-
-      expect(el.textContent).toContain('Logged in as student Anna');
-    });
-
     it('shows Logout instead of Login', async () => {
       await setUp(true);
 
@@ -98,6 +92,12 @@ describe('HeaderComponent (login)', () => {
       await setUp(true);
 
       expect(el.querySelector('a[href="/user/display"]')).not.toBeNull();
+    });
+
+    it('greets the student by name', async () => {
+      await setUp(true);
+
+      expect(el.textContent?.replace(/\s+/g, ' ')).toContain('Hello Anna!');
     });
   });
 });
