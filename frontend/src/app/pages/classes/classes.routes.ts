@@ -11,6 +11,7 @@ export const routes: Routes = [
   },
   {
     path: 'overview',
-    loadComponent: () => import('./overview/overview.component').then((m) => m.ClassOverviewComponent),
+    loadComponent: () =>
+      import('./overview/overview.component').then((m) => m.ClassOverviewComponent),
   },
 ];

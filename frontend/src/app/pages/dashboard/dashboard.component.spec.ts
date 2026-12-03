@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ClassSummaryResponse } from '@core/dtos/responses/class-summary.response';
-import { CourseSummaryResponse } from '@core/dtos/responses/course-summary.response';
-import { ClassProgressResponse } from '@core/dtos/responses/class-progress.response';
+import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
+import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
+import { ClassProgressResponse } from '@core/dtos/responses/classes/class-progress.response';
 import { DashboardComponent } from './dashboard.component';
+import { ClassesService } from '@core/services/classes/classes.service';
+import { of } from 'rxjs';
 
 const activeClass: ClassSummaryResponse = {
   id: 1,
@@ -47,13 +49,18 @@ describe('DashboardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ClassesService,
+          useValue: { getClassesByCoaches: () => of([activeClass, pastClass]) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
     element = fixture.nativeElement;
     const dashboard = fixture.componentInstance;
-    dashboard.classes.set([activeClass, pastClass]);
     dashboard.courses.set([activeCourse, pastCourse]);
     dashboard.progress.set(progress);
     fixture.detectChanges();

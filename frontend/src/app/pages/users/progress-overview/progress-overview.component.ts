@@ -2,7 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 import {
   ClassProgressResponse,
   StudentProgressResponse,
-} from '@core/dtos/responses/class-progress.response';
+} from '@core/dtos/responses/classes/class-progress.response';
 
 @Component({
   imports: [],

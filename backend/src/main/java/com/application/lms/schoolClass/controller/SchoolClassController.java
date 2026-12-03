@@ -1,13 +1,14 @@
 package com.application.lms.schoolClass.controller;
 
+import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
+import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
 import com.application.lms.schoolClass.service.SchoolClassService;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -23,7 +24,16 @@ public class SchoolClassController {
 
     @GetMapping(path = "/mine", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
-    public List<SchoolClassSummaryResponseDto> getAllClassesByCoach(@AuthenticationPrincipal Jwt jwt) {
+    public List<SchoolClassSummaryResponseDto> getAllClassesByCoach(
+            @AuthenticationPrincipal Jwt jwt) {
         return schoolClassService.getAllClassesByCoach(jwt.getSubject());
+    }
+
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SchoolClassResponseDto createClass(@AuthenticationPrincipal Jwt jwt, @RequestBody
+    SchoolClassRequestDto requestDto) {
+        return schoolClassService.createSchoolClass(requestDto, jwt.getSubject());
     }
 }

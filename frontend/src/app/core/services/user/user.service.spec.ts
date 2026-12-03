@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from '@env/environment';
-import { UserResponse } from '@core/dtos/responses/user.response';
+import { UserResponse } from '@core/dtos/responses/users/user.response';
 import { UserService } from './user.service';
 
 describe('UserService', () => {

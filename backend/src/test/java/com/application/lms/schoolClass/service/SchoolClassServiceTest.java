@@ -5,16 +5,20 @@ import com.application.lms.course.domain.Course;
 import com.application.lms.exception.CoachNotFoundException;
 import com.application.lms.exception.NotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
+import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.user.domain.User;
+import com.application.lms.user.dtos.UserResponseDto;
 import com.application.lms.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -29,6 +33,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -38,6 +43,8 @@ class SchoolClassServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
     private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC);
     private static final String COACH_KEYCLOAK_ID = "kc-coach";
+    private static final SchoolClassRequestDto CREATE_REQUEST = new SchoolClassRequestDto(
+            "Java Bootcamp 2027", LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30));
 
     @Mock
     private SchoolClassRepository schoolClassRepository;
@@ -59,7 +66,7 @@ class SchoolClassServiceTest {
     @BeforeEach
     void setUp() {
         schoolClassService = new SchoolClassService(schoolClassRepository, userRepository,
-                classEnrollmentRepository, new SchoolClassMapper(), FIXED_CLOCK);
+                                                    classEnrollmentRepository, new SchoolClassMapper(), FIXED_CLOCK);
     }
 
     @Test
@@ -100,8 +107,8 @@ class SchoolClassServiceTest {
     void getAllClassesByCoach_mapsEveryFieldOfTheClass() {
         givenKnownCoach();
         SchoolClass schoolClass = schoolClass(5L, "Java Fall 2026",
-                LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                Set.of(coach, otherCoach), Set.of(java, angular, sql));
+                                              LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
+                                              Set.of(coach, otherCoach), Set.of(java, angular, sql));
         when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(schoolClass));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(5L)).thenReturn(12L);
 
@@ -137,13 +144,62 @@ class SchoolClassServiceTest {
     void getAllClassesByCoach_activeDependsOnEndDateComparedToToday(long daysFromToday, boolean expectedActive) {
         givenKnownCoach();
         SchoolClass schoolClass = schoolClass(3L, "Class", TODAY.minusYears(2), TODAY.plusDays(daysFromToday),
-                Set.of(coach), Set.of(java));
+                                              Set.of(coach), Set.of(java));
         when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(schoolClass));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(3L)).thenReturn(1L);
 
         SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID).getFirst();
 
         assertThat(result.active()).isEqualTo(expectedActive);
+    }
+
+    @Test
+    void createSchoolClass_savesClassWithRequestDataAndCreatorAsOnlyCoach() {
+        givenKnownCoach();
+        givenSaveReturnsItsArgument();
+
+        schoolClassService.createSchoolClass(CREATE_REQUEST, COACH_KEYCLOAK_ID);
+
+        ArgumentCaptor<SchoolClass> captor = ArgumentCaptor.forClass(SchoolClass.class);
+        verify(schoolClassRepository).save(captor.capture());
+        SchoolClass saved = captor.getValue();
+        assertThat(saved.getName()).isEqualTo("Java Bootcamp 2027");
+        assertThat(saved.getStartDate()).isEqualTo(LocalDate.of(2027, 1, 4));
+        assertThat(saved.getEndDate()).isEqualTo(LocalDate.of(2027, 6, 30));
+        assertThat(saved.getCoaches()).containsExactly(coach);
+        assertThat(saved.getClassCourses()).isEmpty();
+    }
+
+    @Test
+    void createSchoolClass_returnsTheSavedClassAsDto() {
+        givenKnownCoach();
+        when(schoolClassRepository.save(any(SchoolClass.class))).thenAnswer(invocation -> {
+            SchoolClass toSave = invocation.getArgument(0);
+            ReflectionTestUtils.setField(toSave, "id", 99L);
+            return toSave;
+        });
+
+        SchoolClassResponseDto result = schoolClassService.createSchoolClass(CREATE_REQUEST, COACH_KEYCLOAK_ID);
+
+        assertThat(result).isEqualTo(new SchoolClassResponseDto(99L, "Java Bootcamp 2027",
+                                                                LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30),
+                                                                Set.of(new UserResponseDto(1L, "coach@example.com", "Coach")),
+                                                                Set.of()));
+    }
+
+    @Test
+    void createSchoolClass_whenCoachUnknown_throwsCoachNotFoundAndSavesNothing() {
+        when(userRepository.findByKeycloakId("kc-ghost")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> schoolClassService.createSchoolClass(CREATE_REQUEST, "kc-ghost"))
+                .isInstanceOf(CoachNotFoundException.class)
+                .hasMessage("No coach was found for id: kc-ghost");
+
+        verifyNoInteractions(schoolClassRepository);
+    }
+
+    private void givenSaveReturnsItsArgument() {
+        when(schoolClassRepository.save(any(SchoolClass.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     private void givenKnownCoach() {

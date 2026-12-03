@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CourseSummaryResponse } from '@core/dtos/responses/course-summary.response';
+import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
 
 @Component({
   imports: [RouterLink],

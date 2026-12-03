@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from '@pages/home/home.component';
+import { roleRedirectGuard } from '@core/guards/role-redirect/role-redirect.guard';
+import { coachGuard } from '@core/guards/coach/coach.guard';
 
 export const routes: Routes = [
   {
@@ -7,8 +9,15 @@ export const routes: Routes = [
     component: HomeComponent,
   },
   {
+    path: 'auth-redirect',
+    canActivate: [roleRedirectGuard],
+    children: [],
+  },
+  {
     path: 'dashboard',
-    loadComponent: () => import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+    canActivate: [coachGuard],
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
     path: 'auth',
