@@ -3,6 +3,8 @@ package com.application.lms.schoolClass.service;
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
 import com.application.lms.exception.CoachNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
+import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
@@ -15,6 +17,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Transactional
 @Service
@@ -40,23 +43,34 @@ public class SchoolClassService {
 
     public List<SchoolClassSummaryResponseDto> getAllClassesByCoach(String keycloakId) {
         List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
-        User coach = userRepository.findByKeycloakId(keycloakId)
-                                   .orElseThrow(() -> new CoachNotFoundException(keycloakId));
         List<SchoolClass> classes = schoolClassRepository.findAllByCoachesKeycloakId(keycloakId);
 
         for (SchoolClass schoolClass : classes) {
-            Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(schoolClass.getId());
+            Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(
+                    schoolClass.getId());
             int courseCount = schoolClass.getClassCourses().size();
             int coachCount = schoolClass.getCoaches().size();
             boolean active = !schoolClass.getEndDate().isBefore(LocalDate.now(clock));
-            SchoolClassSummaryResponseDto responseClass = schoolClassMapper.toDto(schoolClass,
-                                                                                  studentCount,
-                                                                                  courseCount,
-                                                                                  coachCount,
-                                                                                  active);
+            SchoolClassSummaryResponseDto responseClass = schoolClassMapper.toSummaryDto(schoolClass,
+                                                                                         studentCount,
+                                                                                         courseCount,
+                                                                                         coachCount,
+                                                                                         active);
             responseClasses.add(responseClass);
         }
         return responseClasses;
+    }
+
+    public SchoolClassResponseDto createSchoolClass(SchoolClassRequestDto requestDto,
+                                                    String keycloakId) {
+        User coach = getCoachByKeycloak(keycloakId);
+        SchoolClass newClass = schoolClassMapper.toDomain(requestDto, Set.of(coach));
+        return schoolClassMapper.toDto(schoolClassRepository.save(newClass));
+    }
+
+    private User getCoachByKeycloak(String keycloakId) {
+        return userRepository.findByKeycloakId(keycloakId)
+                             .orElseThrow(() -> new CoachNotFoundException(keycloakId));
     }
 
 

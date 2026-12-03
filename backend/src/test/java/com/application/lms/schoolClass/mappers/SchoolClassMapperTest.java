@@ -20,7 +20,7 @@ class SchoolClassMapperTest {
                 LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of(), Set.of());
         ReflectionTestUtils.setField(schoolClass, "id", 42L);
 
-        SchoolClassSummaryResponseDto dto = mapper.toDto(schoolClass, 15L, 4, 2, true);
+        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 15L, 4, 2, true);
 
         assertThat(dto.id()).isEqualTo(42L);
         assertThat(dto.name()).isEqualTo("Java Fall 2026");
@@ -37,7 +37,7 @@ class SchoolClassMapperTest {
         SchoolClass schoolClass = new SchoolClass("Class", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 6, 30),
                 Set.of(), Set.of());
 
-        SchoolClassSummaryResponseDto dto = mapper.toDto(schoolClass, 0L, 7, 3, false);
+        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 0L, 7, 3, false);
 
         assertThat(dto.courseCount()).isEqualTo(7);
         assertThat(dto.coachCount()).isEqualTo(3);
