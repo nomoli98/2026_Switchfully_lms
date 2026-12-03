@@ -1,7 +1,13 @@
 package com.application.lms.schoolClass.mappers;
 
+import com.application.lms.course.domain.Course;
+import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
+import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
+import com.application.lms.user.domain.User;
+import com.application.lms.user.dtos.UserResponseDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -15,9 +21,9 @@ class SchoolClassMapperTest {
     private final SchoolClassMapper mapper = new SchoolClassMapper();
 
     @Test
-    void toDto_copiesClassFieldsAndGivenCounts() {
+    void toSummaryDto_copiesClassFieldsAndGivenCounts() {
         SchoolClass schoolClass = new SchoolClass("Java Fall 2026",
-                LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of(), Set.of());
+                                                  LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of(), Set.of());
         ReflectionTestUtils.setField(schoolClass, "id", 42L);
 
         SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 15L, 4, 2, true);
@@ -33,9 +39,9 @@ class SchoolClassMapperTest {
     }
 
     @Test
-    void toDto_usesTheGivenCountsRatherThanTheClassCollections() {
+    void toSummaryDto_usesTheGivenCountsRatherThanTheClassCollections() {
         SchoolClass schoolClass = new SchoolClass("Class", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 6, 30),
-                Set.of(), Set.of());
+                                                  Set.of(), Set.of());
 
         SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 0L, 7, 3, false);
 
@@ -43,5 +49,37 @@ class SchoolClassMapperTest {
         assertThat(dto.coachCount()).isEqualTo(3);
         assertThat(dto.studentCount()).isZero();
         assertThat(dto.active()).isFalse();
+    }
+
+    @Test
+    void toDto_copiesClassFieldsCoachesAndCourses() {
+        User coach = new User(1L, "kc-coach", "coach@example.com", "Coach");
+        Course java = new Course(10L, "Java");
+        SchoolClass schoolClass = new SchoolClass("Java Fall 2026",
+                                                  LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of(coach), Set.of(java));
+        ReflectionTestUtils.setField(schoolClass, "id", 42L);
+
+        SchoolClassResponseDto dto = mapper.toDto(schoolClass);
+
+        assertThat(dto).isEqualTo(new SchoolClassResponseDto(42L, "Java Fall 2026",
+                                                             LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
+                                                             Set.of(new UserResponseDto(1L, "coach@example.com", "Coach")),
+                                                             Set.of(new CourseResponseDto(10L, "Java"))));
+    }
+
+    @Test
+    void toDomain_copiesRequestFieldsAndGivenCoachesWithoutCourses() {
+        User coach = new User(1L, "kc-coach", "coach@example.com", "Coach");
+        SchoolClassRequestDto request = new SchoolClassRequestDto("Java Bootcamp 2027",
+                                                                  LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30));
+
+        SchoolClass schoolClass = mapper.toDomain(request, Set.of(coach));
+
+        assertThat(schoolClass.getId()).isNull();
+        assertThat(schoolClass.getName()).isEqualTo("Java Bootcamp 2027");
+        assertThat(schoolClass.getStartDate()).isEqualTo(LocalDate.of(2027, 1, 4));
+        assertThat(schoolClass.getEndDate()).isEqualTo(LocalDate.of(2027, 6, 30));
+        assertThat(schoolClass.getCoaches()).containsExactly(coach);
+        assertThat(schoolClass.getClassCourses()).isEmpty();
     }
 }

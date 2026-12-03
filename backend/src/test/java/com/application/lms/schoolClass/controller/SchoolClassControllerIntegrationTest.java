@@ -23,10 +23,12 @@ import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,6 +39,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SchoolClassControllerIntegrationTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
+    private static final String CREATE_BODY = """
+            {
+              "name": "Java Bootcamp 2027",
+              "startDate": "2027-01-04",
+              "endDate": "2027-06-30"
+            }
+            """;
 
     @Autowired
     private MockMvc mockMvc;
@@ -56,24 +65,24 @@ class SchoolClassControllerIntegrationTest {
         User coach = persistUser("kc-coach");
         User coCoach = persistUser("kc-co-coach");
         SchoolClass schoolClass = persistClass("Java Fall 2026", LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                Set.of(coach, coCoach), Set.of(persistCourse("Java"), persistCourse("Angular"), persistCourse("SQL")));
+                                               Set.of(coach, coCoach), Set.of(persistCourse("Java"), persistCourse("Angular"), persistCourse("SQL")));
         enroll("kc-s1", schoolClass, null);
         enroll("kc-s2", schoolClass, null);
         enroll("kc-left", schoolClass, LocalDate.of(2026, 10, 1));
         flushAndClear();
 
         mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].id").value(schoolClass.getId()))
-                .andExpect(jsonPath("$[0].name").value("Java Fall 2026"))
-                .andExpect(jsonPath("$[0].startDate").value("2026-09-01"))
-                .andExpect(jsonPath("$[0].endDate").value("2027-01-31"))
-                .andExpect(jsonPath("$[0].studentCount").value(2))
-                .andExpect(jsonPath("$[0].courseCount").value(3))
-                .andExpect(jsonPath("$[0].coachCount").value(2))
-                .andExpect(jsonPath("$[0].active").value(true));
+               .andExpect(status().isOk())
+               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$", hasSize(1)))
+               .andExpect(jsonPath("$[0].id").value(schoolClass.getId()))
+               .andExpect(jsonPath("$[0].name").value("Java Fall 2026"))
+               .andExpect(jsonPath("$[0].startDate").value("2026-09-01"))
+               .andExpect(jsonPath("$[0].endDate").value("2027-01-31"))
+               .andExpect(jsonPath("$[0].studentCount").value(2))
+               .andExpect(jsonPath("$[0].courseCount").value(3))
+               .andExpect(jsonPath("$[0].coachCount").value(2))
+               .andExpect(jsonPath("$[0].active").value(true));
     }
 
     @Test
@@ -86,8 +95,8 @@ class SchoolClassControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name", containsInAnyOrder("Mine", "Shared")));
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$[*].name", containsInAnyOrder("Mine", "Shared")));
     }
 
     @Test
@@ -98,9 +107,9 @@ class SchoolClassControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.name == 'Ended yesterday')].active").value(false))
-                .andExpect(jsonPath("$[?(@.name == 'Ends today')].active").value(true));
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$[?(@.name == 'Ended yesterday')].active").value(false))
+               .andExpect(jsonPath("$[?(@.name == 'Ends today')].active").value(true));
     }
 
     @Test
@@ -109,15 +118,15 @@ class SchoolClassControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
-                .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+               .andExpect(status().isOk())
+               .andExpect(content().json("[]"));
     }
 
     @Test
     void getMyClasses_coachNotInDatabase_returns404() throws Exception {
         mockMvc.perform(get("/classes/mine").with(coachToken("kc-ghost")))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value("No coach was found for id: kc-ghost"));
+               .andExpect(status().isNotFound())
+               .andExpect(jsonPath("$.detail").value("No coach was found for id: kc-ghost"));
     }
 
     @Test
@@ -126,20 +135,115 @@ class SchoolClassControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/classes/mine")
-                        .with(jwt().jwt(token -> token.subject("kc-student"))
-                                .authorities(new SimpleGrantedAuthority("student"))))
-                .andExpect(status().isForbidden());
+                                .with(jwt().jwt(token -> token.subject("kc-student"))
+                                           .authorities(new SimpleGrantedAuthority("student"))))
+               .andExpect(status().isForbidden());
     }
 
     @Test
     void getMyClasses_withoutToken_returns401() throws Exception {
         mockMvc.perform(get("/classes/mine"))
-                .andExpect(status().isUnauthorized());
+               .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createClass_asCoach_returns201WithTheNewClass() throws Exception {
+        persistUser("kc-coach");
+        flushAndClear();
+
+        mockMvc.perform(post("/classes")
+                                .with(coachToken("kc-coach"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CREATE_BODY))
+               .andExpect(status().isCreated())
+               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.id").isNumber())
+               .andExpect(jsonPath("$.name").value("Java Bootcamp 2027"))
+               .andExpect(jsonPath("$.startDate").value("2027-01-04"))
+               .andExpect(jsonPath("$.endDate").value("2027-06-30"))
+               .andExpect(jsonPath("$.coaches", hasSize(1)))
+               .andExpect(jsonPath("$.coaches[0].email").value("kc-coach@example.com"))
+               .andExpect(jsonPath("$.courses", hasSize(0)));
+    }
+
+    @Test
+    void createClass_asCoach_newClassShowsUpInTheirClasses() throws Exception {
+        persistUser("kc-coach");
+        flushAndClear();
+
+        mockMvc.perform(post("/classes")
+                                .with(coachToken("kc-coach"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CREATE_BODY))
+               .andExpect(status().isCreated());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$", hasSize(1)))
+               .andExpect(jsonPath("$[0].name").value("Java Bootcamp 2027"))
+               .andExpect(jsonPath("$[0].coachCount").value(1))
+               .andExpect(jsonPath("$[0].courseCount").value(0))
+               .andExpect(jsonPath("$[0].studentCount").value(0))
+               .andExpect(jsonPath("$[0].active").value(true));
+    }
+
+    @Test
+    void createClass_coachNotInDatabase_returns404AndCreatesNothing() throws Exception {
+        mockMvc.perform(post("/classes")
+                                .with(coachToken("kc-ghost"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CREATE_BODY))
+               .andExpect(status().isNotFound())
+               .andExpect(jsonPath("$.detail").value("No coach was found for id: kc-ghost"));
+
+        assertThat(countClasses()).isZero();
+    }
+
+    @Test
+    void createClass_asStudent_returns403AndCreatesNothing() throws Exception {
+        persistUser("kc-student");
+        flushAndClear();
+
+        mockMvc.perform(post("/classes")
+                                .with(jwt().jwt(token -> token.subject("kc-student"))
+                                           .authorities(new SimpleGrantedAuthority("student")))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CREATE_BODY))
+               .andExpect(status().isForbidden());
+
+        assertThat(countClasses()).isZero();
+    }
+
+    @Test
+    void createClass_withoutToken_returns401() throws Exception {
+        mockMvc.perform(post("/classes")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CREATE_BODY))
+               .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void createClass_withMalformedJson_returns400() throws Exception {
+        persistUser("kc-coach");
+        flushAndClear();
+
+        mockMvc.perform(post("/classes")
+                                .with(coachToken("kc-coach"))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{ not json"))
+               .andExpect(status().isBadRequest());
+
+        assertThat(countClasses()).isZero();
+    }
+
+    private long countClasses() {
+        return entityManager.createQuery("select count(c) from SchoolClass c", Long.class).getSingleResult();
     }
 
     private RequestPostProcessor coachToken(String keycloakId) {
         return jwt().jwt(token -> token.subject(keycloakId))
-                .authorities(new SimpleGrantedAuthority("coach"));
+                    .authorities(new SimpleGrantedAuthority("coach"));
     }
 
     private User persistUser(String keycloakId) {
