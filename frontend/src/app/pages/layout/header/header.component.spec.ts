@@ -61,7 +61,7 @@ describe('HeaderComponent (login)', () => {
       button('Login')!.click();
 
       expect(keycloakMock.login).toHaveBeenCalledWith({
-        redirectUri: window.location.origin + '/user/display',
+        redirectUri: window.location.origin + '/auth-redirect',
       });
     });
 
