@@ -42,6 +42,7 @@ public class SchoolClassService {
     }
 
     public List<SchoolClassSummaryResponseDto> getAllClassesByCoach(String keycloakId) {
+        getCoachByKeycloak(keycloakId);
         List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
         List<SchoolClass> classes = schoolClassRepository.findAllByCoachesKeycloakId(keycloakId);
 
