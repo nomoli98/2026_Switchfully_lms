@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ClassSummaryResponse } from '@core/dtos/responses/class-summary.response';
-import { CourseSummaryResponse } from '@core/dtos/responses/course-summary.response';
-import { ClassProgressResponse } from '@core/dtos/responses/class-progress.response';
+import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
+import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
+import { ClassProgressResponse } from '@core/dtos/responses/classes/class-progress.response';
 import { DashboardComponent } from './dashboard.component';
 
 const activeClass: ClassSummaryResponse = {

@@ -9,7 +9,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { UserResponse } from '@core/dtos/responses/user.response';
+import { UserResponse } from '@core/dtos/responses/users/user.response';
 
 interface ProfileFormModel {
   displayName: string;

@@ -9,7 +9,7 @@ import {
 } from 'keycloak-angular';
 import { environment } from '@env/environment';
 import { UserService } from '@core/services/user/user.service';
-import { UserResponse } from '@core/dtos/responses/user.response';
+import { UserResponse } from '@core/dtos/responses/users/user.response';
 
 const KNOWN_ROLES = ['admin', 'coach', 'student'];
 

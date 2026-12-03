@@ -24,7 +24,7 @@
   <div class="row g-4">
     <div class="col-12 col-lg-6">
       <app-class-overview
-        [classes]="visibleClasses()"
+        [classes]="visibleClasses() || []"
         [heading]="view() === 'active' ? 'My active classes' : 'My past classes'"
         [emptyMessage]="view() === 'active' ? 'No active class.' : 'No past class.'"
         [compact]="true"

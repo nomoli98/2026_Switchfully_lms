@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CourseSummaryResponse } from '@core/dtos/responses/course-summary.response';
+import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
 import { CourseOverviewComponent } from './overview.component';
 
 const JAVA_FUNDAMENTALS: CourseSummaryResponse = {

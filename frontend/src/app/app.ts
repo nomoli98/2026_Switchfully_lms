@@ -5,6 +5,7 @@ import { FooterComponent } from '@pages/layout/footer/footer.component';
 
 @Component({
   imports: [RouterOutlet, HeaderComponent, FooterComponent],
+  providers: [],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ClassProgressResponse,
   StudentProgressResponse,
-} from '@core/dtos/responses/class-progress.response';
+} from '@core/dtos/responses/classes/class-progress.response';
 import { ProgressOverviewComponent } from './progress-overview.component';
 
 const student = (studentId: number, displayName: string, doneCount: number, totalCount = 6) =>
