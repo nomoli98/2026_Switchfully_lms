@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { CreateClassRequest } from '@core/dtos/requests/classes/create-class.request';
 import { form, FormField, maxLength, required, validate } from '@angular/forms/signals';
 import { ClassesService } from '@core/services/classes/classes.service';
@@ -12,6 +12,8 @@ import { ClassesService } from '@core/services/classes/classes.service';
 export class FormComponent {
   protected readonly _classesService = inject(ClassesService);
   isLoading = signal(false);
+
+  readonly method = input('Create new Class')
 
   protected emptyForm = signal<CreateClassRequest>({
     name: '',
