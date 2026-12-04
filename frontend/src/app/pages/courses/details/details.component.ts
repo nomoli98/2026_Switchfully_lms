@@ -1,7 +1,7 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, numberAttribute } from '@angular/core';
 import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
 import { CoursesService } from '@core/services/courses/courses.service';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 
 @Component({
@@ -13,12 +13,15 @@ import { tap } from 'rxjs';
 export class DetailsComponent {
   private readonly _coursesService = inject(CoursesService);
 
-  readonly courseId = input.required<number>();
+  readonly courseId = input.required({ transform: numberAttribute });
 
-  private currentCourse = toSignal(this._coursesService.getCurrentCourse(this.courseId()));
-  private title = signal<string | undefined>(this.currentCourse()?.name);
+  readonly course = rxResource({
+    params: () => this.courseId(),
+    stream: ({ params: id }) => this._coursesService.getCurrentCourse(id),
+  });
 
-  readonly editName = (updatedName: string) => {
-    this._coursesService.updateCourseName(this.courseId(), { name: updatedName }).pipe(tap((response) => this.title.set(response.name)))
-  };
+  readonly editName = (updatedName: string) =>
+    this._coursesService
+      .updateCourseName(this.courseId(), { name: updatedName })
+      .pipe(tap((response) => this.course.value.set(response)));
 }
