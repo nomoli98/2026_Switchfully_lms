@@ -17,7 +17,7 @@ public class CourseContoller {
 
     public CourseContoller(CourseService courseService) {this.courseService = courseService;}
 
-    @GetMapping(path = "/{id}", produces = "application/json")
+    @GetMapping(path = "/class/{id}", produces = "application/json")
     @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<CourseSummaryResponseDto> getAllCoursesByClass(@PathVariable("id") Long classId) {
         return courseService.getAllCoursesByClass(classId);

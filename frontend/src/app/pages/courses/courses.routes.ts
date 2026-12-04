@@ -10,7 +10,7 @@ export const routes: Routes = [
     loadComponent: () => import('./edit/edit.component').then((m) => m.EditComponent),
   },
   {
-    path: 'overview',
-    loadComponent: () => import('./overview/overview.component').then((m) => m.CourseOverviewComponent),
+    path: 'listing',
+    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
   },
 ];
