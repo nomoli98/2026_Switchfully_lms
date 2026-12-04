@@ -3,12 +3,15 @@ package com.application.lms.schoolClass.mappers;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.dtos.UserResponseDto;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
@@ -26,7 +29,7 @@ class SchoolClassMapperTest {
                                                   LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of(), Set.of());
         ReflectionTestUtils.setField(schoolClass, "id", 42L);
 
-        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 15L, 4, 2, true);
+        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 15L, 4, 2, Status.ACTIVE);
 
         assertThat(dto.id()).isEqualTo(42L);
         assertThat(dto.name()).isEqualTo("Java Fall 2026");
@@ -35,7 +38,7 @@ class SchoolClassMapperTest {
         assertThat(dto.studentCount()).isEqualTo(15L);
         assertThat(dto.courseCount()).isEqualTo(4);
         assertThat(dto.coachCount()).isEqualTo(2);
-        assertThat(dto.active()).isTrue();
+        assertThat(dto.status()).isEqualTo(Status.ACTIVE);
     }
 
     @Test
@@ -43,12 +46,23 @@ class SchoolClassMapperTest {
         SchoolClass schoolClass = new SchoolClass("Class", LocalDate.of(2025, 1, 1), LocalDate.of(2025, 6, 30),
                                                   Set.of(), Set.of());
 
-        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 0L, 7, 3, false);
+        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 0L, 7, 3, Status.PAST);
 
         assertThat(dto.courseCount()).isEqualTo(7);
         assertThat(dto.coachCount()).isEqualTo(3);
         assertThat(dto.studentCount()).isZero();
-        assertThat(dto.active()).isFalse();
+        assertThat(dto.status()).isEqualTo(Status.PAST);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Status.class)
+    void toSummaryDto_copiesTheGivenStatus(Status status) {
+        SchoolClass schoolClass = new SchoolClass("Class", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30),
+                                                  Set.of(), Set.of());
+
+        SchoolClassSummaryResponseDto dto = mapper.toSummaryDto(schoolClass, 0L, 0, 0, status);
+
+        assertThat(dto.status()).isEqualTo(status);
     }
 
     @Test
