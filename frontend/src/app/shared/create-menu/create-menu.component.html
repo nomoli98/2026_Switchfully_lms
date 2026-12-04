@@ -1,0 +1,19 @@
+<div class="dropdown">
+  <button
+    type="button"
+    class="btn btn-primary dropdown-toggle"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    + Create
+  </button>
+
+  <ul class="dropdown-menu dropdown-menu-end" data-bs-popper="static" [class.show]="open()" role="menu" aria-label="Create">
+    @for (item of items; track item.link) {
+      <li role="none">
+        <a class="dropdown-item" role="menuitem" [routerLink]="item.link" (click)="close()">{{ item.label }}</a>
+      </li>
+    }
+  </ul>
+</div>

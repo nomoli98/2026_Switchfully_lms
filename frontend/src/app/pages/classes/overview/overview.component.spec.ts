@@ -47,19 +47,18 @@ describe('ClassOverviewComponent', () => {
     expect(cards[0].textContent).toContain('Students: 14 · Courses: 2 · Coaches: 2');
   });
 
-  it('links "Open class overview" to the details page of that class', () => {
+  it('links "Open class page" to the page of that class', () => {
     render({ classes: [JAVA] });
 
     const link = element.querySelector<HTMLAnchorElement>('[data-testid="class-card"] a');
-    expect(link?.textContent?.trim()).toBe('Open class overview');
-    expect(link?.getAttribute('href')).toBe('/class/details/1');
+    expect(link?.textContent?.trim()).toBe('Open class page');
+    expect(link?.getAttribute('href')).toBe('/class/page/1');
   });
 
-  it('links the "+ Create class" button to the create class page', () => {
+  it('has no create button anymore (the dashboard has a general "+ Create" menu)', () => {
     render({ classes: [] });
 
-    const button = element.querySelector<HTMLAnchorElement>('[data-testid="create-class"]');
-    expect(button?.getAttribute('href')).toBe('/class/new');
+    expect(element.querySelector('[data-testid="create-class"]')).toBeNull();
   });
 
   it('shows the heading it receives', () => {

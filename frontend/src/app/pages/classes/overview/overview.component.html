@@ -1,8 +1,5 @@
 <section class="h-100 p-3 border border-primary bg-primary-subtle rounded d-flex flex-column gap-3">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-    <h2 class="h4 mb-0">{{ heading() }}</h2>
-    <a class="btn btn-primary" routerLink="/class/new" data-testid="create-class">+ Create class</a>
-  </div>
+  <h2 class="h4 mb-0">{{ heading() }}</h2>
 
   @if (classes().length) {
     <ul
@@ -23,7 +20,7 @@
             <p class="small text-body-secondary mb-0">
               Students: {{ schoolClass.studentCount }} · Courses: {{ schoolClass.courseCount }} · Coaches: {{ schoolClass.coachCount }}
             </p>
-            <a class="small align-self-start" [routerLink]="['/class/details', schoolClass.id]">Open class overview</a>
+            <a class="small align-self-start" [routerLink]="['/class/page', schoolClass.id]">Open class page</a>
           </div>
         </li>
       }

@@ -11,23 +11,26 @@
       </p>
     </div>
 
-    <div class="btn-group" role="group" aria-label="Show past, active or future classes and courses">
-      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
-             [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
-      <label class="btn btn-outline-primary" for="dashboard-view-past">Past</label>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="btn-group" role="group" aria-label="Show past, active or future classes">
+        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
+               [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
+        <label class="btn btn-outline-primary" for="dashboard-view-past">Past</label>
 
-      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
-             [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
-      <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
+        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
+               [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
+        <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
 
-      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
-             [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
-      <label class="btn btn-outline-primary" for="dashboard-view-future">Future</label>
+        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
+               [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
+        <label class="btn btn-outline-primary" for="dashboard-view-future">Future</label>
+      </div>
+      <app-create-menu />
     </div>
   </div>
 
-  <div class="row g-4">
-    <div class="col-12 col-lg-6">
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-5">
       <app-class-overview
         [classes]="visibleClasses()"
         [heading]="'My ' + label() + ' classes'"
@@ -35,15 +38,8 @@
         [compact]="true"
       />
     </div>
-    <div class="col-12 col-lg-6">
-      <app-course-overview
-        [courses]="visibleCourses()"
-        [heading]="'Courses'"
-        [emptyMessage]="'No course.'"
-        [compact]="true"
-      />
+    <div class="col-12 col-lg-7">
+      <app-progress-overview [classes]="visibleProgress()" />
     </div>
   </div>
-
-  <app-progress-overview [classes]="visibleProgress()" />
 </div>

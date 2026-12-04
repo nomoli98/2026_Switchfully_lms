@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
-import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
 import { ClassProgressResponse } from '@core/dtos/responses/classes/class-progress.response';
 import { StatusEnum } from '@core/enums/status.enum';
 import { DashboardComponent } from './dashboard.component';
@@ -34,20 +33,6 @@ const futureClass: ClassSummaryResponse = {
   endDate: '2027-06-30',
   status: StatusEnum.FUTURE,
 };
-const activeCourse: CourseSummaryResponse = {
-  id: 1,
-  name: 'Spring Boot',
-  classNames: ['Java 2026-09'],
-  moduleCount: 4,
-  codelabCount: 22,
-  active: true,
-};
-const pastCourse: CourseSummaryResponse = {
-  ...activeCourse,
-  id: 2,
-  name: 'Java Basics',
-  active: false,
-};
 const progress: ClassProgressResponse[] = [
   { classId: 1, className: 'Java 2026-09', students: [] },
   { classId: 2, className: 'Java 2026-03', students: [] },
@@ -72,9 +57,7 @@ describe('DashboardComponent', () => {
 
     fixture = TestBed.createComponent(DashboardComponent);
     element = fixture.nativeElement;
-    const dashboard = fixture.componentInstance;
-    dashboard.courses.set([activeCourse, pastCourse]);
-    dashboard.progress.set(progress);
+    fixture.componentInstance.progress.set(progress);
     fixture.detectChanges();
   });
 
@@ -89,25 +72,21 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
   };
 
-  it('shows only the active classes, courses and their students by default', () => {
+  it('shows only the active classes and their students by default', () => {
     expect(classHeading()).toBe('My active classes');
     expect(text()).toContain('Current classes.');
     expect(text()).toContain('Java 2026-09');
     expect(text()).not.toContain('Java 2026-03');
     expect(text()).not.toContain('Java 2027-02');
-    expect(text()).toContain('Spring Boot');
-    expect(text()).not.toContain('Java Basics');
     expect(classOptions()).toEqual(['Java 2026-09']);
   });
 
-  it('shows only the past classes, courses and their students after choosing "Past"', () => {
+  it('shows only the past classes and their students after choosing "Past"', () => {
     choose('past');
 
     expect(classHeading()).toBe('My past classes');
     expect(text()).toContain('Class archive.');
     expect(text()).toContain('Java 2026-03');
-    expect(text()).toContain('Java Basics');
-    expect(text()).not.toContain('Spring Boot');
     expect(classOptions()).toEqual(['Java 2026-03']);
   });
 
@@ -117,7 +96,6 @@ describe('DashboardComponent', () => {
     expect(classHeading()).toBe('My upcoming classes');
     expect(text()).toContain('Incoming classes.');
     expect(text()).toContain('Java 2027-02');
-    expect(text()).not.toContain('Spring Boot');
     expect(classOptions()).toEqual(['Java 2027-02']);
   });
 
@@ -129,7 +107,15 @@ describe('DashboardComponent', () => {
     expect(classOptions()).toEqual(['Java 2026-09']);
   });
 
-  it('shows the class and course lists in compact (scrollable) mode', () => {
-    expect(element.querySelectorAll('ul.overview-list-compact').length).toBe(2);
+  it('shows the general "+ Create" menu', () => {
+    expect(element.querySelector('app-create-menu')).not.toBeNull();
+  });
+
+  it('no longer shows a courses tile', () => {
+    expect(element.querySelector('app-course-overview')).toBeNull();
+  });
+
+  it('shows the class list in compact (scrollable) mode', () => {
+    expect(element.querySelectorAll('app-class-overview ul.overview-list-compact').length).toBe(1);
   });
 });
