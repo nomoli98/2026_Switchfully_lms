@@ -68,7 +68,7 @@ class SchoolClassMapperTest {
     @Test
     void toDto_copiesClassFieldsCoachesAndCourses() {
         User coach = new User(1L, "kc-coach", "coach@example.com", "Coach");
-        Course java = new Course(10L, "Java");
+        Course java = courseWithId(10L, "Java");
         SchoolClass schoolClass = new SchoolClass("Java Fall 2026",
                                                   LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of(coach), Set.of(java));
         ReflectionTestUtils.setField(schoolClass, "id", 42L);
@@ -95,5 +95,11 @@ class SchoolClassMapperTest {
         assertThat(schoolClass.getEndDate()).isEqualTo(LocalDate.of(2027, 6, 30));
         assertThat(schoolClass.getCoaches()).containsExactly(coach);
         assertThat(schoolClass.getClassCourses()).isEmpty();
+    }
+
+    private static Course courseWithId(Long id, String name) {
+        Course course = new Course(name);
+        ReflectionTestUtils.setField(course, "id", id);
+        return course;
     }
 }

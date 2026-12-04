@@ -1,0 +1,20 @@
+import { inject, Service } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '@env/environment';
+import { CreateCourseRequest } from '@core/dtos/requests/courses/create-course.request';
+import { CourseResponse } from '@core/dtos/responses/courses/course.response';
+import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
+
+@Service()
+export class CoursesService {
+  private readonly _http = inject(HttpClient);
+
+  public createCourse(request: CreateCourseRequest): Observable<CourseResponse> {
+    return this._http.post<CourseResponse>(`${environment.BACKEND_URL}/courses`, request);
+  }
+
+  public getCoursesByClass(id: number): Observable<CourseSummaryResponse[]> {
+    return this._http.get<CourseSummaryResponse[]>(`${environment.BACKEND_URL}/class/${id}`);
+  }
+}

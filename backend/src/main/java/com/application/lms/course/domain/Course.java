@@ -23,8 +23,7 @@ public class Course {
     protected Course() {
     }
 
-    public Course(Long id, String name) {
-        this.id = id;
+    public Course(String name) {
         this.name = name;
     }
 
@@ -34,5 +33,9 @@ public class Course {
 
     public String getName() {
         return name;
+    }
+
+    public Set<SchoolClass> getClasses() {
+        return classes;
     }
 }

@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SchoolClassTest {
 
     private final User coach = new User(1L, "kc-coach", "coach@example.com", "Coach");
-    private final Course java = new Course(10L, "Java");
+    private final Course java = new Course("Java");
     private final SchoolClass schoolClass = new SchoolClass("Java Fall 2026",
                                                             LocalDate.of(2026, 9, 1),
                                                             LocalDate.of(2027, 1, 31),

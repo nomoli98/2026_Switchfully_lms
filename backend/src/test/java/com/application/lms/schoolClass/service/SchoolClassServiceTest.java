@@ -61,9 +61,9 @@ class SchoolClassServiceTest {
 
     private final User coach = new User(1L, COACH_KEYCLOAK_ID, "coach@example.com", "Coach");
     private final User otherCoach = new User(2L, "kc-other", "other@example.com", "Other Coach");
-    private final Course java = new Course(10L, "Java");
-    private final Course angular = new Course(11L, "Angular");
-    private final Course sql = new Course(12L, "SQL");
+    private final Course java = courseWithId(10L, "Java");
+    private final Course angular = courseWithId(11L, "Angular");
+    private final Course sql = courseWithId(12L, "SQL");
 
     @BeforeEach
     void setUp() {
@@ -251,5 +251,11 @@ class SchoolClassServiceTest {
         SchoolClass schoolClass = new SchoolClass(name, start, end, coaches, courses);
         ReflectionTestUtils.setField(schoolClass, "id", id);
         return schoolClass;
+    }
+
+    private static Course courseWithId(Long id, String name) {
+        Course course = new Course(name);
+        ReflectionTestUtils.setField(course, "id", id);
+        return course;
     }
 }

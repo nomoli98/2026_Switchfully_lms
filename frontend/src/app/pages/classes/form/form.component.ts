@@ -2,6 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { CreateClassRequest } from '@core/dtos/requests/classes/create-class.request';
 import { form, FormField, maxLength, required, validate } from '@angular/forms/signals';
 import { ClassesService } from '@core/services/classes/classes.service';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [FormField],
@@ -12,8 +13,9 @@ import { ClassesService } from '@core/services/classes/classes.service';
 export class FormComponent {
   protected readonly _classesService = inject(ClassesService);
   isLoading = signal(false);
+  private router = inject(Router);
 
-  readonly method = input('Create new Class')
+  readonly method = input('Create new Class');
 
   protected emptyForm = signal<CreateClassRequest>({
     name: '',
@@ -62,6 +64,7 @@ export class FormComponent {
         alert('New class created');
         this.resetForm();
         this.isLoading.set(false);
+        this.router.navigate(['/course', created.id]);
       },
       error: (err) => {
         console.error('Create class failed', err);

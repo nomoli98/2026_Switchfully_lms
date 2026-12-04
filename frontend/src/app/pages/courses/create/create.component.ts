@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
+import { FormComponent } from '@pages/courses/form/form.component';
 
 @Component({
-  imports: [],
+  imports: [FormComponent],
   selector: 'app-create',
   styleUrl: './create.component.css',
   templateUrl: './create.component.html',

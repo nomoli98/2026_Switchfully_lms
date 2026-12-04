@@ -1,0 +1,32 @@
+package com.application.lms.course.controller;
+
+import com.application.lms.course.dtos.CourseRequestDto;
+import com.application.lms.course.dtos.CourseResponseDto;
+import com.application.lms.course.dtos.CourseSummaryResponseDto;
+import com.application.lms.course.service.CourseService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(path = "courses")
+public class CourseContoller {
+    private final CourseService courseService;
+
+    public CourseContoller(CourseService courseService) {this.courseService = courseService;}
+
+    @GetMapping(path = "/class/{id}", produces = "application/json")
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
+    public List<CourseSummaryResponseDto> getAllCoursesByClass(@PathVariable("id") Long classId) {
+        return courseService.getAllCoursesByClass(classId);
+    }
+
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CourseResponseDto createCourse(@RequestBody CourseRequestDto requestDto) {
+        return courseService.createCourse(requestDto);
+    }
+}

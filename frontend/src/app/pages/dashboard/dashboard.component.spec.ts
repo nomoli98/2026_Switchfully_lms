@@ -62,7 +62,7 @@ describe('DashboardComponent', () => {
   });
 
   const text = () => element.textContent ?? '';
-  const classHeading = () => element.querySelector('app-class-overview h2')?.textContent;
+  const classHeading = () => element.querySelector('app-class-overview h2')?.textContent?.trim();
   const classOptions = () =>
     Array.from(element.querySelectorAll('app-progress-overview option')).map((o) =>
       o.textContent?.trim(),
@@ -104,6 +104,7 @@ describe('DashboardComponent', () => {
     choose('active');
 
     expect(classHeading()).toBe('My active classes');
+    expect(text()).toContain('Current classes.');
     expect(classOptions()).toEqual(['Java 2026-09']);
   });
 
