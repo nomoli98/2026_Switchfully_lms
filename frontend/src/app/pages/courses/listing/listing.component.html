@@ -1,6 +1,6 @@
 <section class="h-100 p-3 m-3 border border-primary bg-primary-subtle rounded d-flex flex-column gap-3">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-    @if (courses()) {
+    @if (courses()?.length) {
       <ul
         class="list-unstyled mb-0 d-flex flex-column gap-3"
         aria-label="Courses"
