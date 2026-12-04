@@ -1,3 +1,5 @@
-<div class="container">
-  <app-editable-title [title]="title() || ''" [editName]="editName()"/>
-</div>
+@if (course.value(); as c) {
+  <div class="container">
+    <app-editable-title [title]="c.name" [editName]="editName"/>
+  </div>
+}
