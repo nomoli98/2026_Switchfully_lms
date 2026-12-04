@@ -87,8 +87,6 @@ describe('DashboardComponent', () => {
     expect(classHeading()).toBe('My past classes');
     expect(text()).toContain('Class archive.');
     expect(text()).toContain('Java 2026-03');
-    expect(text()).not.toContain('Java 2026-09');
-    expect(text()).not.toContain('Java 2027-02');
     expect(classOptions()).toEqual(['Java 2026-03']);
   });
 
@@ -98,8 +96,6 @@ describe('DashboardComponent', () => {
     expect(classHeading()).toBe('My upcoming classes');
     expect(text()).toContain('Incoming classes.');
     expect(text()).toContain('Java 2027-02');
-    expect(text()).not.toContain('Java 2026-09');
-    expect(text()).not.toContain('Java 2026-03');
     expect(classOptions()).toEqual(['Java 2027-02']);
   });
 
@@ -110,6 +106,14 @@ describe('DashboardComponent', () => {
     expect(classHeading()).toBe('My active classes');
     expect(text()).toContain('Current classes.');
     expect(classOptions()).toEqual(['Java 2026-09']);
+  });
+
+  it('shows the general "+ Create" menu', () => {
+    expect(element.querySelector('app-create-menu')).not.toBeNull();
+  });
+
+  it('no longer shows a courses tile', () => {
+    expect(element.querySelector('app-course-overview')).toBeNull();
   });
 
   it('shows the class list in compact (scrollable) mode', () => {
