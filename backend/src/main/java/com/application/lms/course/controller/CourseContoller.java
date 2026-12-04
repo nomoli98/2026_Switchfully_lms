@@ -4,11 +4,8 @@ import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.service.CourseService;
-import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +18,7 @@ public class CourseContoller {
     public CourseContoller(CourseService courseService) {this.courseService = courseService;}
 
     @GetMapping(path = "/{id}", produces = "application/json")
-    @PreAuthorize("hasAnyRole('coach', 'student')")
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<CourseSummaryResponseDto> getAllCoursesByClass(@PathVariable("id") Long classId) {
         return courseService.getAllCoursesByClass(classId);
     }

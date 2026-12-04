@@ -257,7 +257,7 @@ class SchoolClassControllerIntegrationTest {
     }
 
     private Course persistCourse(String name) {
-        Course course = new Course(null, name);
+        Course course = new Course(name);
         entityManager.persist(course);
         return course;
     }
