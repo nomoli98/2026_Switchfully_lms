@@ -3,6 +3,7 @@ package com.application.lms.schoolClass.mappers;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
@@ -37,7 +38,7 @@ public class SchoolClassMapper {
                                                       Long studentCount,
                                                       Integer courseCount,
                                                       Integer coachCount,
-                                                      boolean active) {
+                                                      Status status) {
         return new SchoolClassSummaryResponseDto(schoolClass.getId(),
                                                  schoolClass.getName(),
                                                  schoolClass.getStartDate(),
@@ -45,7 +46,7 @@ public class SchoolClassMapper {
                                                  studentCount,
                                                  courseCount,
                                                  coachCount,
-                                                 active);
+                                                 status);
     }
 
     public SchoolClass toDomain(SchoolClassRequestDto requestDto, Set<User> coaches) {

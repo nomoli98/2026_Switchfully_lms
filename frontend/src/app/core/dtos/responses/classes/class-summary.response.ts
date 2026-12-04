@@ -1,3 +1,5 @@
+import { StatusEnum } from '@core/enums/status.enum';
+
 export interface ClassSummaryResponse {
   id: number;
   name: string;
@@ -6,5 +8,5 @@ export interface ClassSummaryResponse {
   studentCount: number;
   courseCount: number;
   coachCount: number;
-  active: boolean;
+  status: StatusEnum;
 }
