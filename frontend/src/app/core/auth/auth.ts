@@ -8,7 +8,7 @@ export const Role = {
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 
-export const PROFILE_URL = '/user/display';
+export const PROFILE_URL = '/profile';
 export const DASHBOARD_URL = '/dashboard';
 export const AUTH_REDIRECT_URL = '/auth-redirect';
 

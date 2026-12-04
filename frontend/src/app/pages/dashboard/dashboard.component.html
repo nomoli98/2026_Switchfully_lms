@@ -3,38 +3,43 @@
     <div>
       <h1 class="h2 mb-1">Dashboard</h1>
       <p class="text-body-secondary mb-0">
-        @if (view() === 'active') {
-          Your classes and courses that are still running.
-        } @else {
-          Classes whose end date has passed. Their courses are read-only.
+        @switch (view()) {
+          @case (StatusEnum.ACTIVE) { Current classes. }
+          @case (StatusEnum.PAST) { Class archive. }
+          @case (StatusEnum.FUTURE) { Incoming classes. }
         }
       </p>
     </div>
 
-    <div class="btn-group" role="group" aria-label="Show active or past classes and courses">
-      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
-             [checked]="view() === 'active'" (change)="view.set('active')" />
-      <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
+    <div class="btn-group" role="group" aria-label="Show past, active or future classes and courses">
       <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
-             [checked]="view() === 'past'" (change)="view.set('past')" />
+             [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
       <label class="btn btn-outline-primary" for="dashboard-view-past">Past</label>
+
+      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
+             [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
+      <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
+
+      <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
+             [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
+      <label class="btn btn-outline-primary" for="dashboard-view-future">Future</label>
     </div>
   </div>
 
   <div class="row g-4">
     <div class="col-12 col-lg-6">
       <app-class-overview
-        [classes]="visibleClasses() || []"
-        [heading]="view() === 'active' ? 'My active classes' : 'My past classes'"
-        [emptyMessage]="view() === 'active' ? 'No active class.' : 'No past class.'"
+        [classes]="visibleClasses()"
+        [heading]="'My ' + label() + ' classes'"
+        [emptyMessage]="'No ' + label() + ' class.'"
         [compact]="true"
       />
     </div>
     <div class="col-12 col-lg-6">
       <app-course-overview
         [courses]="visibleCourses()"
-        [heading]="view() === 'active' ? 'Active courses' : 'Past courses'"
-        [emptyMessage]="view() === 'active' ? 'No active course.' : 'No past course.'"
+        [heading]="'Courses'"
+        [emptyMessage]="'No course.'"
         [compact]="true"
       />
     </div>

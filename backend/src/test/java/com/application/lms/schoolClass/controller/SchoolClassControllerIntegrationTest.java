@@ -82,7 +82,7 @@ class SchoolClassControllerIntegrationTest {
                .andExpect(jsonPath("$[0].studentCount").value(2))
                .andExpect(jsonPath("$[0].courseCount").value(3))
                .andExpect(jsonPath("$[0].coachCount").value(2))
-               .andExpect(jsonPath("$[0].active").value(true));
+               .andExpect(jsonPath("$[0].status").value("ACTIVE"));
     }
 
     @Test
@@ -100,16 +100,20 @@ class SchoolClassControllerIntegrationTest {
     }
 
     @Test
-    void getMyClasses_marksClassesThatEndedBeforeTodayAsInactive() throws Exception {
+    void getMyClasses_marksEachClassAsPastActiveOrFuture() throws Exception {
         User coach = persistUser("kc-coach");
         persistClass("Ended yesterday", TODAY.minusMonths(6), TODAY.minusDays(1), Set.of(coach), Set.of());
         persistClass("Ends today", TODAY.minusMonths(6), TODAY, Set.of(coach), Set.of());
+        persistClass("Starts today", TODAY, TODAY.plusMonths(6), Set.of(coach), Set.of());
+        persistClass("Starts tomorrow", TODAY.plusDays(1), TODAY.plusMonths(6), Set.of(coach), Set.of());
         flushAndClear();
 
         mockMvc.perform(get("/classes/mine").with(coachToken("kc-coach")))
                .andExpect(status().isOk())
-               .andExpect(jsonPath("$[?(@.name == 'Ended yesterday')].active").value(false))
-               .andExpect(jsonPath("$[?(@.name == 'Ends today')].active").value(true));
+               .andExpect(jsonPath("$[?(@.name == 'Ended yesterday')].status").value("PAST"))
+               .andExpect(jsonPath("$[?(@.name == 'Ends today')].status").value("ACTIVE"))
+               .andExpect(jsonPath("$[?(@.name == 'Starts today')].status").value("ACTIVE"))
+               .andExpect(jsonPath("$[?(@.name == 'Starts tomorrow')].status").value("FUTURE"));
     }
 
     @Test
@@ -185,7 +189,7 @@ class SchoolClassControllerIntegrationTest {
                .andExpect(jsonPath("$[0].coachCount").value(1))
                .andExpect(jsonPath("$[0].courseCount").value(0))
                .andExpect(jsonPath("$[0].studentCount").value(0))
-               .andExpect(jsonPath("$[0].active").value(true));
+               .andExpect(jsonPath("$[0].status").value("FUTURE"));
     }
 
     @Test

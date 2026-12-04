@@ -5,6 +5,7 @@ import com.application.lms.course.domain.Course;
 import com.application.lms.exception.CoachNotFoundException;
 import com.application.lms.exception.NotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
@@ -33,6 +34,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -116,7 +118,7 @@ class SchoolClassServiceTest {
 
         assertThat(result).containsExactly(new SchoolClassSummaryResponseDto(
                 5L, "Java Fall 2026", LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                12L, 3, 2, true));
+                12L, 3, 2, Status.ACTIVE));
     }
 
     @Test
@@ -133,15 +135,15 @@ class SchoolClassServiceTest {
         assertThat(result.coachCount()).isEqualTo(1);
     }
 
-    @ParameterizedTest(name = "end date {0} day(s) from today -> active = {1}")
+    @ParameterizedTest(name = "end date {0} day(s) from today -> status = {1}")
     @CsvSource({
-            "-365, false",
-            "-1,   false",
-            "0,    true",
-            "1,    true",
-            "365,  true"
+            "-365, PAST",
+            "-1,   PAST",
+            "0,    ACTIVE",
+            "1,    ACTIVE",
+            "365,  ACTIVE"
     })
-    void getAllClassesByCoach_activeDependsOnEndDateComparedToToday(long daysFromToday, boolean expectedActive) {
+    void getAllClassesByCoach_statusDependsOnEndDateComparedToToday(long daysFromToday, Status expectedStatus) {
         givenKnownCoach();
         SchoolClass schoolClass = schoolClass(3L, "Class", TODAY.minusYears(2), TODAY.plusDays(daysFromToday),
                                               Set.of(coach), Set.of(java));
@@ -150,7 +152,45 @@ class SchoolClassServiceTest {
 
         SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID).getFirst();
 
-        assertThat(result.active()).isEqualTo(expectedActive);
+        assertThat(result.status()).isEqualTo(expectedStatus);
+    }
+
+    @ParameterizedTest(name = "start date {0} day(s) from today -> status = {1}")
+    @CsvSource({
+            "-365, ACTIVE",
+            "-1,   ACTIVE",
+            "0,    ACTIVE",
+            "1,    FUTURE",
+            "365,  FUTURE"
+    })
+    void getAllClassesByCoach_statusDependsOnStartDateComparedToToday(long daysFromToday, Status expectedStatus) {
+        givenKnownCoach();
+        SchoolClass schoolClass = schoolClass(3L, "Class", TODAY.plusDays(daysFromToday), TODAY.plusYears(2),
+                                              Set.of(coach), Set.of(java));
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(schoolClass));
+        when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(3L)).thenReturn(1L);
+
+        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID).getFirst();
+
+        assertThat(result.status()).isEqualTo(expectedStatus);
+    }
+
+    @Test
+    void getAllClassesByCoach_returnsTheStatusOfEachClass() {
+        givenKnownCoach();
+        SchoolClass past = schoolClass(1L, "Past", TODAY.minusMonths(6), TODAY.minusDays(1), Set.of(coach), Set.of());
+        SchoolClass active = schoolClass(2L, "Active", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(coach), Set.of());
+        SchoolClass future = schoolClass(3L, "Future", TODAY.plusDays(1), TODAY.plusMonths(6), Set.of(coach), Set.of());
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(past, active, future));
+        when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(any())).thenReturn(0L);
+
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID);
+
+        assertThat(result).extracting(SchoolClassSummaryResponseDto::name, SchoolClassSummaryResponseDto::status)
+                          .containsExactly(
+                                  tuple("Past", Status.PAST),
+                                  tuple("Active", Status.ACTIVE),
+                                  tuple("Future", Status.FUTURE));
     }
 
     @Test

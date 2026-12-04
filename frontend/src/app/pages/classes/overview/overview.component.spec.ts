@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
 import { ClassOverviewComponent } from './overview.component';
+import {StatusEnum} from '@core/enums/status.enum';
 
 const JAVA: ClassSummaryResponse = {
   id: 1,
@@ -11,7 +12,7 @@ const JAVA: ClassSummaryResponse = {
   studentCount: 14,
   courseCount: 2,
   coachCount: 2,
-  active: true,
+  status: StatusEnum.ACTIVE
 };
 const DOTNET: ClassSummaryResponse = { ...JAVA, id: 2, name: '.NET 2026-10' };
 

@@ -1,32 +1,40 @@
-<form (submit)="onSubmit($event)">
-  <div [class.has-error]="createForm.name().touched() && createForm.name().invalid()">
-    <label>Name</label>
-    <input type="text" [formField]="createForm.name"/>
-    @if (createForm.name().touched() && createForm.name().invalid()) {
-      @for (error of createForm.name().errors(); track error.kind) {
-        <span class="help-block">{{ error.message }}</span>
+<div class="container bg-primary-subtle border border-1 border-primary rounded-2 p-3 mt-3">
+
+  <h3>{{ method() }}</h3>
+
+  <form (submit)="onSubmit($event)">
+    <div class="form-field">
+      <label>Name</label>
+      <input type="text" [formField]="createForm.name" class="form-control"
+             [class.is-invalid]="createForm.name().touched() && createForm.name().invalid()"/>
+      @if (createForm.name().touched() && createForm.name().invalid()) {
+        @for (error of createForm.name().errors(); track error.kind) {
+          <span class="invalid-feedback">{{ error.message }}</span>
+        }
       }
-    }
-  </div>
-  <div [class.has-error]="createForm.startDate().touched() && createForm.startDate().invalid()">
-    <label>Start date</label>
-    <input type="date" [formField]="createForm.startDate"/>
-    @if (createForm.startDate().touched() && createForm.startDate().invalid()) {
-      @for (error of createForm.startDate().errors(); track error.kind) {
-        <span class="help-block">{{ error.message }}</span>
+    </div>
+    <div class="form-field">
+      <label>Start date</label>
+      <input type="date" [formField]="createForm.startDate" class="form-control"
+             [class.is-invalid]="createForm.startDate().touched() && createForm.startDate().invalid()"/>
+      @if (createForm.startDate().touched() && createForm.startDate().invalid()) {
+        @for (error of createForm.startDate().errors(); track error.kind) {
+          <span class="invalid-feedback">{{ error.message }}</span>
+        }
       }
-    }
-  </div>
-  <div [class.has-error]="createForm.endDate().touched() && createForm.endDate().invalid()">
-    <label>End date</label>
-    <input type="date" [formField]="createForm.endDate"/>
-    @if (createForm.endDate().touched() && createForm.endDate().invalid()) {
-      @for (error of createForm.endDate().errors(); track error.kind) {
-        <span class="help-block">{{ error.message }}</span>
+    </div>
+    <div class="form-field">
+      <label>End date</label>
+      <input type="date" [formField]="createForm.endDate" class="form-control"
+             [class.is-invalid]="createForm.endDate().touched() && createForm.endDate().invalid()"/>
+      @if (createForm.endDate().touched() && createForm.endDate().invalid()) {
+        @for (error of createForm.endDate().errors(); track error.kind) {
+          <span class="invalid-feedback">{{ error.message }}</span>
+        }
       }
-    }
-  </div>
-  <button type="submit" class="btn btn-primary" [disabled]="isLoading() || createForm().invalid()">
-    Submit
-  </button>
-</form>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3" [disabled]="isLoading() || createForm().invalid()">
+      Submit
+    </button>
+  </form>
+</div>

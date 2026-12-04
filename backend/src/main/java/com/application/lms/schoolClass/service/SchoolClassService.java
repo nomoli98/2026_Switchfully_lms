@@ -3,6 +3,7 @@ package com.application.lms.schoolClass.service;
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
 import com.application.lms.exception.CoachNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
@@ -51,12 +52,19 @@ public class SchoolClassService {
                     schoolClass.getId());
             int courseCount = schoolClass.getClassCourses().size();
             int coachCount = schoolClass.getCoaches().size();
-            boolean active = !schoolClass.getEndDate().isBefore(LocalDate.now(clock));
-            SchoolClassSummaryResponseDto responseClass = schoolClassMapper.toSummaryDto(schoolClass,
-                                                                                         studentCount,
-                                                                                         courseCount,
-                                                                                         coachCount,
-                                                                                         active);
+            Status status = Status.ACTIVE;
+            if (schoolClass.getEndDate().isBefore(LocalDate.now(clock))) {
+                status = Status.PAST;
+            }
+            if (schoolClass.getStartDate().isAfter(LocalDate.now(clock))) {
+                status = Status.FUTURE;
+            }
+            SchoolClassSummaryResponseDto responseClass
+                    = schoolClassMapper.toSummaryDto(schoolClass,
+                                                     studentCount,
+                                                     courseCount,
+                                                     coachCount,
+                                                     status);
             responseClasses.add(responseClass);
         }
         return responseClasses;
