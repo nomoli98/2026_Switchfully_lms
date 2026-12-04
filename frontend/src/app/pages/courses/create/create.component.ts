@@ -3,7 +3,7 @@ import { FormComponent } from '@pages/courses/form/form.component';
 
 @Component({
   imports: [FormComponent],
-  selector: 'app-create',
+  selector: 'app-course-create',
   styleUrl: './create.component.css',
   templateUrl: './create.component.html',
 })

@@ -5,7 +5,7 @@ import {CreateCourseRequest} from '@core/dtos/requests/courses/create-course.req
 
 @Component({
   imports: [FormField],
-  selector: 'app-form',
+  selector: 'app-course-form',
   styleUrl: './form.component.css',
   templateUrl: './form.component.html',
 })

@@ -64,7 +64,7 @@ describe('DashboardComponent', () => {
   const text = () => element.textContent ?? '';
   const classHeading = () => element.querySelector('app-class-overview h2')?.textContent?.trim();
   const classOptions = () =>
-    Array.from(element.querySelectorAll('app-progress-overview option')).map((o) =>
+    Array.from(element.querySelectorAll('app-student-progress-overview option')).map((o) =>
       o.textContent?.trim(),
     );
   const choose = (view: 'past' | 'active' | 'future') => {

@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 
 @Component({
   imports: [FormField],
-  selector: 'app-form',
+  selector: 'app-class-form',
   styleUrl: './form.component.css',
   templateUrl: './form.component.html',
 })

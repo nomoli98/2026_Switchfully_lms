@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ClassProgressResponse } from '@core/dtos/responses/classes/class-progress.response';
-import { ClassOverviewComponent } from '@pages/classes/overview/overview.component';
-import { ProgressOverviewComponent } from '@pages/users/progress-overview/progress-overview.component';
+import { ClassOverviewComponent } from '@pages/dashboard/classes-overview/overview.component';
+import { ProgressOverviewComponent } from '@pages/dashboard/student-progress-overview/progress-overview.component';
 import { ClassesService } from '@core/services/classes/classes.service';
 import { StatusEnum } from '@core/enums/status.enum';
 import { CreateMenuComponent } from '@shared/create-menu/create-menu.component';

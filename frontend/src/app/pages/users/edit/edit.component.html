@@ -1,5 +1,5 @@
 @if (user(); as user) {
-  <app-form [user]="user" [editable]="true" (saved)="save($event)" (cancelled)="cancel()" />
+  <app-user-form [user]="user" [editable]="true" (saved)="save($event)" (cancelled)="cancel()" />
 
   <div class="d-flex justify-content-center gap-2">
     <button type="button" class="btn btn-outline-primary" (click)="changePassword()">Change password</button>

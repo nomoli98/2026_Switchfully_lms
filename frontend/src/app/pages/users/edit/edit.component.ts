@@ -10,7 +10,7 @@ import { PROFILE_URL } from '@core/auth/auth';
 
 @Component({
   imports: [FormComponent],
-  selector: 'app-update',
+  selector: 'app-user-edit',
   styleUrl: './edit.component.css',
   templateUrl: './edit.component.html',
 })

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   imports: [],
-  selector: 'app-details',
+  selector: 'app-codelab-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
 })

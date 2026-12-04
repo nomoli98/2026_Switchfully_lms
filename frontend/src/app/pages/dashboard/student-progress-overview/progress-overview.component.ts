@@ -6,7 +6,7 @@ import {
 
 @Component({
   imports: [],
-  selector: 'app-progress-overview',
+  selector: 'app-student-progress-overview',
   styleUrl: './progress-overview.component.css',
   templateUrl: './progress-overview.component.html',
 })

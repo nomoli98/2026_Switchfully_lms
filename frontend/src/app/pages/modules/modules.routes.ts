@@ -9,8 +9,4 @@ export const routes: Routes = [
     path: 'edit',
     loadComponent: () => import('./edit/edit.component').then((m) => m.EditComponent),
   },
-  {
-    path: 'overview',
-    loadComponent: () => import('./overview/overview.component').then((m) => m.OverviewComponent),
-  },
 ];
