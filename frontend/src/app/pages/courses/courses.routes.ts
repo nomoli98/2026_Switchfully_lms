@@ -14,7 +14,7 @@ export const routes: Routes = [
     loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
   },
   {
-    path: '{:courseId}/details',
+    path: ':courseId/details',
     loadComponent: () => import('./details/details.component').then((m) => m.DetailsComponent),
   },
 ];
