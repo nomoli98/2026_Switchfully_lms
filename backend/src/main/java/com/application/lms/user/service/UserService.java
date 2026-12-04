@@ -25,7 +25,7 @@ public class UserService {
 
     public UserResponseDto getOrCreateUser(UserKeycloakDto userKeycloakDto) {
         User user = userRepository.findByKeycloakId(userKeycloakDto.keycloakId())
-                .orElseGet(() -> userRepository.save(userMapper.toDomain(userKeycloakDto)));
+                                  .orElseGet(() -> userRepository.save(userMapper.toDomain(userKeycloakDto)));
         if (userKeycloakDto.email() != null && !userKeycloakDto.email().equals(user.getEmail())) {
             user.changeEmail(userKeycloakDto.email());
         }
@@ -34,7 +34,8 @@ public class UserService {
 
     public UserResponseDto updateDisplayName(String keycloakId, UpdateDisplayNameRequestDto request) {
         User user = userRepository.findByKeycloakId(keycloakId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                                                 "User not found"));
         user.changeDisplayName(request.displayName().trim());
         return userMapper.toDto(user);
     }

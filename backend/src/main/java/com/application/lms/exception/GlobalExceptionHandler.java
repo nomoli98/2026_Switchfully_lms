@@ -1,5 +1,6 @@
 package com.application.lms.exception;
 
+import com.application.lms.exception.notFound.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

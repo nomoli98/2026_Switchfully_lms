@@ -1,4 +1,4 @@
-package com.application.lms.exception;
+package com.application.lms.exception.notFound;
 
 public class CoachNotFoundException extends NotFoundException {
     public CoachNotFoundException(String id) {

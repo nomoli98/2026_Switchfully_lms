@@ -3,6 +3,7 @@ package com.application.lms.course.controller;
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.CourseSummaryResponseDto;
+import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.service.CourseService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,10 +13,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping(path = "courses")
-public class CourseContoller {
+public class CourseController {
     private final CourseService courseService;
 
-    public CourseContoller(CourseService courseService) {this.courseService = courseService;}
+    public CourseController(CourseService courseService) {this.courseService = courseService;}
 
     @GetMapping(path = "/class/{id}", produces = "application/json")
     @PreAuthorize("hasAnyAuthority('coach', 'student')")
@@ -28,5 +29,18 @@ public class CourseContoller {
     @ResponseStatus(HttpStatus.CREATED)
     public CourseResponseDto createCourse(@RequestBody CourseRequestDto requestDto) {
         return courseService.createCourse(requestDto);
+    }
+
+    @GetMapping(path = "/{id}", produces = "application/json")
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
+    public CourseResponseDto getCourse(@PathVariable("id") Long courseId) {
+        return courseService.getCourseById(courseId);
+    }
+
+    @PutMapping(path = "/{id}", produces = "application/json", consumes = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public CourseResponseDto updateCourse(@PathVariable("id") Long courseId,
+                                          @RequestBody UpdateCourseNameRequestDto updateDto) {
+        return courseService.updateCourse(courseId, updateDto);
     }
 }
