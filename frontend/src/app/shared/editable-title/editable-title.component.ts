@@ -8,7 +8,6 @@ import { Observable } from 'rxjs';
 export class EditableTitleComponent {
   /** The title to display. */
   readonly title = input.required<string>();
-  /** Called with the new name when the tick is clicked; should return the PATCH call. */
   readonly editName = input.required<(name: string) => Observable<unknown>>();
   readonly maxLength = input<number>(100);
 
