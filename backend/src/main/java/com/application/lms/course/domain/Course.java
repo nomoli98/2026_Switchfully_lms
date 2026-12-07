@@ -38,4 +38,8 @@ public class Course {
     public Set<SchoolClass> getClasses() {
         return classes;
     }
+
+    public void changeName(String name) {
+        this.name = name;
+    }
 }

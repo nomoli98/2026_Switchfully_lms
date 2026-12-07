@@ -4,11 +4,13 @@ import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.CourseSummaryResponseDto;
+import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
-import jakarta.transaction.Transactional;
+import com.application.lms.exception.notFound.CourseNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +29,7 @@ public class CourseService {
         this.courseMapper = courseMapper;
     }
 
+    @Transactional(readOnly = true)
     public List<CourseSummaryResponseDto> getAllCoursesByClass(Long classId) {
         List<Course> courses = courseRepository.getAllByClassesId(classId);
         List<CourseSummaryResponseDto> responseCourses = new ArrayList<>();
@@ -44,5 +47,22 @@ public class CourseService {
     public CourseResponseDto createCourse(CourseRequestDto requestDto) {
         Course newCourse = courseMapper.toDomain(requestDto);
         return courseMapper.toDto(courseRepository.save(newCourse));
+    }
+
+    @Transactional(readOnly = true)
+    public CourseResponseDto getCourseById(Long courseId) {
+        Course course = findById(courseId);
+        return courseMapper.toDto(course);
+    }
+
+    public CourseResponseDto updateCourse(Long courseId, UpdateCourseNameRequestDto updateDto) {
+        Course course = findById(courseId);
+        course.changeName(updateDto.name().trim());
+        return courseMapper.toDto(course);
+    }
+
+    private Course findById(Long courseId) {
+        return courseRepository.findById(courseId)
+                               .orElseThrow(() -> new CourseNotFoundException(courseId));
     }
 }

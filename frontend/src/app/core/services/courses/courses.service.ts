@@ -5,6 +5,7 @@ import { environment } from '@env/environment';
 import { CreateCourseRequest } from '@core/dtos/requests/courses/create-course.request';
 import { CourseResponse } from '@core/dtos/responses/courses/course.response';
 import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
+import { UpdateCourseNameRequest } from '@core/dtos/requests/courses/update-course-name.request';
 
 @Service()
 export class CoursesService {
@@ -16,5 +17,16 @@ export class CoursesService {
 
   public getCoursesByClass(id: number): Observable<CourseSummaryResponse[]> {
     return this._http.get<CourseSummaryResponse[]>(`${environment.BACKEND_URL}/class/${id}`);
+  }
+
+  public getCurrentCourse(id: number): Observable<CourseResponse> {
+    return this._http.get<CourseResponse>(`${environment.BACKEND_URL}/courses/${id}`);
+  }
+
+  public updateCourseName(
+    id: number,
+    request: UpdateCourseNameRequest,
+  ): Observable<CourseResponse> {
+    return this._http.put<CourseResponse>(`${environment.BACKEND_URL}/courses/${id}`, request);
   }
 }
