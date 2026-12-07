@@ -1,5 +1,5 @@
-@if (course.value(); as c) {
+@if (course.hasValue()) {
   <div class="container">
-    <app-editable-title [title]="c.name" [editName]="editName"/>
+    <app-editable-title [title]="course.value().name" [editName]="editName"/>
   </div>
 }
