@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { CoursesService } from '@core/services/courses/courses.service';
+import { LearningModulesService } from '@core/services/modules/learningModulesService';
 import { routes } from '../courses.routes';
 import { DetailsComponent } from './details.component';
 
@@ -16,6 +17,11 @@ describe('DetailsComponent', () => {
   const coursesServiceMock = {
     getCurrentCourse: vi.fn((id: number) => of({ ...java, id })),
     updateCourseName: vi.fn((id: number, request: { name: string }) => of({ id, ...request })),
+  };
+  const learningModulesServiceMock = {
+    getLearningModulesByCourse: vi.fn((_courseId: number) =>
+      of([{ id: 1, name: 'Basics', subModuleCount: 2, position: 1 }]),
+    ),
   };
 
   const heading = () => el.querySelector('h1')?.textContent?.trim();
@@ -32,7 +38,10 @@ describe('DetailsComponent', () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [DetailsComponent],
-      providers: [{ provide: CoursesService, useValue: coursesServiceMock }],
+      providers: [
+        { provide: CoursesService, useValue: coursesServiceMock },
+        { provide: LearningModulesService, useValue: learningModulesServiceMock },
+      ],
     }).compileComponents();
   });
 
@@ -64,6 +73,25 @@ describe('DetailsComponent', () => {
     await create();
 
     expect(el.querySelector('app-editable-title')).toBeNull();
+  });
+
+  it('shows the modules of the course', async () => {
+    await create('5');
+
+    expect(el.querySelector('app-module-listing')).not.toBeNull();
+    expect(learningModulesServiceMock.getLearningModulesByCourse).toHaveBeenCalledExactlyOnceWith(
+      5,
+    );
+    expect(el.querySelector('app-module-listing h3')?.textContent?.trim()).toBe('Basics');
+  });
+
+  it('loads the modules of the new course when the id changes', async () => {
+    await create('5');
+
+    fixture.componentRef.setInput('courseId', '6');
+    await fixture.whenStable();
+
+    expect(learningModulesServiceMock.getLearningModulesByCourse).toHaveBeenLastCalledWith(6);
   });
 
   it('editName sends the new name for the current course', async () => {

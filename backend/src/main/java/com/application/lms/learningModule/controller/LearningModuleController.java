@@ -23,7 +23,7 @@ public class LearningModuleController {
         this.learningModuleService = learningModuleService;
     }
 
-    @GetMapping(path = "/modules/{id}", produces = "application/json")
+    @GetMapping(path = "/courses/{id}", produces = "application/json")
     @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<LearningModuleSummaryResponseDto> getAllLearningModulesByCourse(@PathVariable("id") Long courseId) {
         return learningModuleService.getAllLearningModulesByCourse(courseId);
