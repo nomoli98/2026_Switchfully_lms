@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { ClassProgressResponse } from '@core/dtos/responses/classes/class-progress.response';
 import { ClassOverviewComponent } from '@pages/dashboard/classes-overview/overview.component';
 import { ProgressOverviewComponent } from '@pages/dashboard/student-progress-overview/progress-overview.component';
@@ -18,7 +19,10 @@ export class DashboardComponent {
 
   protected readonly StatusEnum = StatusEnum;
 
-  readonly classes = toSignal(this._classesService.getClassesByCoaches(), { initialValue: [] });
+  readonly classes = toSignal(
+    this._classesService.getClassesByCoaches().pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
   readonly progress = signal<ClassProgressResponse[]>([]);
 
   readonly view = signal<StatusEnum>(StatusEnum.ACTIVE);

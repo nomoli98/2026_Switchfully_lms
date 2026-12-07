@@ -4,9 +4,11 @@ import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.CourseSummaryResponseDto;
+import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
+import com.application.lms.exception.notFound.CourseNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,8 +18,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -140,6 +144,77 @@ class CourseServiceTest {
         courseService.createCourse(new CourseRequestDto("Spring Boot"));
 
         verifyNoInteractions(courseModuleRepository);
+    }
+
+    // ---------- getCourseById ----------
+
+    @Test
+    void getCourseById_existingCourse_returnsIt() {
+        when(courseRepository.findById(5L)).thenReturn(Optional.of(courseWithId(5L, "Java")));
+
+        CourseResponseDto result = courseService.getCourseById(5L);
+
+        assertThat(result).isEqualTo(new CourseResponseDto(5L, "Java"));
+    }
+
+    @Test
+    void getCourseById_unknownCourse_throwsCourseNotFound() {
+        when(courseRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> courseService.getCourseById(404L))
+                .isInstanceOf(CourseNotFoundException.class)
+                .hasMessageContaining("404");
+    }
+
+    // ---------- updateCourse ----------
+
+    @Test
+    void updateCourse_changesTheNameOfTheLoadedCourse() {
+        Course course = courseWithId(5L, "Java");
+        when(courseRepository.findById(5L)).thenReturn(Optional.of(course));
+
+        courseService.updateCourse(5L, new UpdateCourseNameRequestDto("Java Advanced"));
+
+        assertThat(course.getName()).isEqualTo("Java Advanced");
+    }
+
+    @Test
+    void updateCourse_returnsTheUpdatedCourse() {
+        when(courseRepository.findById(5L)).thenReturn(Optional.of(courseWithId(5L, "Java")));
+
+        CourseResponseDto result = courseService.updateCourse(5L, new UpdateCourseNameRequestDto("Java Advanced"));
+
+        assertThat(result).isEqualTo(new CourseResponseDto(5L, "Java Advanced"));
+    }
+
+    @Test
+    void updateCourse_trimsTheName() {
+        Course course = courseWithId(5L, "Java");
+        when(courseRepository.findById(5L)).thenReturn(Optional.of(course));
+
+        CourseResponseDto result = courseService.updateCourse(5L, new UpdateCourseNameRequestDto("  Java Advanced  "));
+
+        assertThat(course.getName()).isEqualTo("Java Advanced");
+        assertThat(result.name()).isEqualTo("Java Advanced");
+    }
+
+    @Test
+    void updateCourse_doesNotCallSave_reliesOnDirtyChecking() {
+        when(courseRepository.findById(5L)).thenReturn(Optional.of(courseWithId(5L, "Java")));
+
+        courseService.updateCourse(5L, new UpdateCourseNameRequestDto("Java Advanced"));
+
+        verify(courseRepository, never()).save(any());
+        verifyNoInteractions(courseModuleRepository);
+    }
+
+    @Test
+    void updateCourse_unknownCourse_throwsCourseNotFoundAndChangesNothing() {
+        when(courseRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> courseService.updateCourse(404L, new UpdateCourseNameRequestDto("Anything")))
+                .isInstanceOf(CourseNotFoundException.class);
+        verify(courseRepository, never()).save(any());
     }
 
     // ---------- helpers ----------
