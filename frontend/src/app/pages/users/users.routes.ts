@@ -11,7 +11,7 @@ export const routes: Routes = [
   {
     path: 'progress-overview',
     loadComponent: () =>
-      import('./progress-overview/progress-overview.component').then(
+      import('@pages/dashboard/student-progress-overview/progress-overview.component').then(
         (m) => m.ProgressOverviewComponent,
       ),
   },

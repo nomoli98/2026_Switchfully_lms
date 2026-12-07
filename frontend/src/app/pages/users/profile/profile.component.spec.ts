@@ -2,15 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { UserService } from '@core/services/user/user.service';
-import { DisplayComponent } from './display.component';
+import { ProfileComponent } from './profile.component';
 
 describe('DisplayComponent', () => {
-  let fixture: ComponentFixture<DisplayComponent>;
+  let fixture: ComponentFixture<ProfileComponent>;
   let el: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DisplayComponent],
+      imports: [ProfileComponent],
       providers: [
         provideRouter([{ path: '**', children: [] }]),
         {
@@ -22,7 +22,7 @@ describe('DisplayComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DisplayComponent);
+    fixture = TestBed.createComponent(ProfileComponent);
     el = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
   });

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   imports: [],
-  selector: 'app-comment',
+  selector: 'app-codelab-comment',
   styleUrl: './comment.component.css',
   templateUrl: './comment.component.html',
 })

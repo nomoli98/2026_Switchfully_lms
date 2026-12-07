@@ -5,7 +5,7 @@ import { CoursesService } from '@core/services/courses/courses.service';
 
 @Component({
   imports: [],
-  selector: 'app-listing',
+  selector: 'app-course-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',
 })

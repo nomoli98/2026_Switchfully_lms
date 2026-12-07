@@ -3,7 +3,7 @@ import { form, FormField, required } from '@angular/forms/signals';
 
 @Component({
   imports: [FormField],
-  selector: 'app-form',
+  selector: 'app-module-form',
   styleUrl: './form.component.css',
   templateUrl: './form.component.html',
 })

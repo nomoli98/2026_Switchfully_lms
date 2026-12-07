@@ -1,40 +1,48 @@
 <div class="container bg-primary-subtle border border-1 border-primary rounded-2 p-3 mt-3">
-
   <h3>{{ method() }}</h3>
 
   <form (submit)="onSubmit($event)">
     <div class="form-field">
       <label>Name</label>
-      <input type="text" [formField]="createForm.name" class="form-control"
-             [class.is-invalid]="createForm.name().touched() && createForm.name().invalid()"/>
-      @if (createForm.name().touched() && createForm.name().invalid()) {
-        @for (error of createForm.name().errors(); track error.kind) {
+      <input type="text" [formField]="classForm.name"
+             [class.form-control]="editable()" [class.form-control-plaintext]="!editable()"
+             [class.is-invalid]="editable() && classForm.name().touched() && classForm.name().invalid()"/>
+      @if (editable() && classForm.name().touched() && classForm.name().invalid()) {
+        @for (error of classForm.name().errors(); track error.kind) {
           <span class="invalid-feedback">{{ error.message }}</span>
         }
       }
     </div>
+
     <div class="form-field">
       <label>Start date</label>
-      <input type="date" [formField]="createForm.startDate" class="form-control"
-             [class.is-invalid]="createForm.startDate().touched() && createForm.startDate().invalid()"/>
-      @if (createForm.startDate().touched() && createForm.startDate().invalid()) {
-        @for (error of createForm.startDate().errors(); track error.kind) {
+      <input type="date" [formField]="classForm.startDate"
+             [class.form-control]="editable()" [class.form-control-plaintext]="!editable()"
+             [class.is-invalid]="editable() && classForm.startDate().touched() && classForm.startDate().invalid()"/>
+      @if (editable() && classForm.startDate().touched() && classForm.startDate().invalid()) {
+        @for (error of classForm.startDate().errors(); track error.kind) {
           <span class="invalid-feedback">{{ error.message }}</span>
         }
       }
     </div>
+
     <div class="form-field">
       <label>End date</label>
-      <input type="date" [formField]="createForm.endDate" class="form-control"
-             [class.is-invalid]="createForm.endDate().touched() && createForm.endDate().invalid()"/>
-      @if (createForm.endDate().touched() && createForm.endDate().invalid()) {
-        @for (error of createForm.endDate().errors(); track error.kind) {
+      <input type="date" [formField]="classForm.endDate"
+             [class.form-control]="editable()" [class.form-control-plaintext]="!editable()"
+             [class.is-invalid]="editable() && classForm.endDate().touched() && classForm.endDate().invalid()"/>
+      @if (editable() && classForm.endDate().touched() && classForm.endDate().invalid()) {
+        @for (error of classForm.endDate().errors(); track error.kind) {
           <span class="invalid-feedback">{{ error.message }}</span>
         }
       }
     </div>
-    <button type="submit" class="btn btn-primary mt-3" [disabled]="isLoading() || createForm().invalid()">
-      Submit
-    </button>
+
+    @if (editable()) {
+      <button type="submit" class="btn btn-primary mt-3" [disabled]="loading() || classForm().invalid()">
+        {{ submitLabel() }}
+      </button>
+    }
+    <ng-content />
   </form>
 </div>
