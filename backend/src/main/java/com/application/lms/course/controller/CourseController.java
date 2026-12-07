@@ -5,6 +5,7 @@ import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.service.CourseService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -40,7 +41,7 @@ public class CourseController {
     @PutMapping(path = "/{id}", produces = "application/json", consumes = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     public CourseResponseDto updateCourse(@PathVariable("id") Long courseId,
-                                          @RequestBody UpdateCourseNameRequestDto updateDto) {
+                                          @Valid @RequestBody UpdateCourseNameRequestDto updateDto) {
         return courseService.updateCourse(courseId, updateDto);
     }
 }
