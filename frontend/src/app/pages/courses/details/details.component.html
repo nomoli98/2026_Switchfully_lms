@@ -1,5 +1,8 @@
-@if (course.hasValue()) {
-  <div class="container">
+<div class="container m-3 p-3 bg-primary-subtle border border-primary rounded-2">
+  @if (course.hasValue()) {
     <app-editable-title [title]="course.value().name" [editName]="editName"/>
-  </div>
-}
+  }
+  @if (module()) {
+    <!--  <app-module-listing>  -->
+  }
+</div>

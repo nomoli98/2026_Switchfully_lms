@@ -1,4 +1,4 @@
-import { Component, inject, input, numberAttribute } from '@angular/core';
+import { Component, inject, input, numberAttribute, signal } from '@angular/core';
 import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
 import { CoursesService } from '@core/services/courses/courses.service';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -12,6 +12,8 @@ import { tap } from 'rxjs';
 })
 export class DetailsComponent {
   private readonly _coursesService = inject(CoursesService);
+
+  module = signal([])
 
   readonly courseId = input.required({ transform: numberAttribute });
 
