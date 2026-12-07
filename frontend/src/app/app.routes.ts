@@ -31,27 +31,27 @@ export const routes: Routes = [
       import('@pages/users/profile/profile.component').then((m) => m.ProfileComponent),
   },
   {
-    path: 'user',
+    path: 'users',
     loadChildren: () => import('@pages/users/users.routes').then((r) => r.routes),
   },
   {
-    path: 'class',
+    path: 'classes',
     loadChildren: () => import('./pages/classes/classes.routes').then((r) => r.routes),
   },
   {
-    path: 'course',
+    path: 'courses',
     loadChildren: () => import('./pages/courses/courses.routes').then((r) => r.routes),
   },
   {
-    path: 'module',
+    path: 'modules',
     loadChildren: () => import('./pages/modules/modules.routes').then((r) => r.routes),
   },
   {
-    path: 'sub-module',
+    path: 'sub-modules',
     loadChildren: () => import('./pages/sub-modules/sub-modules.routes').then((r) => r.routes),
   },
   {
-    path: 'codelab',
+    path: 'codelabs',
     loadChildren: () => import('./pages/codelabs/codelab.routes').then((r) => r.routes),
   },
   {
