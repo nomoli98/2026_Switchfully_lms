@@ -37,7 +37,7 @@ public class SecurityConfig {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter(
-            @Value("${app.security.keycloak-client-id:lms-frontend}") String clientId) {
+            @Value("${app.security.keycloak-client-id:frontend}") String clientId) {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(new KeycloakRoleConverter(clientId));
         return converter;
