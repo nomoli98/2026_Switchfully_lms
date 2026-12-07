@@ -1,5 +1,6 @@
 package com.application.lms.subModule.mapper;
 
+import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.subModule.dtos.SubModuleRequestDto;
 import com.application.lms.subModule.dtos.SubModuleResponseDto;
@@ -18,19 +19,19 @@ public class SubModuleMapper {
     }
 
     public SubModuleSummaryResponseDto toSummaryDto(SubModule subModule,
-                                                    Long codelabCount,
-                                                    Integer position) {
+                                                    Long codelabCount) {
         return new SubModuleSummaryResponseDto(
                 subModule.getId(),
                 subModule.getName(),
-                codelabCount,
-                position
+                codelabCount
         );
     }
 
-    public SubModule toDomain(SubModuleRequestDto subModuleRequestDto) {
+    public SubModule toDomain(SubModuleRequestDto subModuleRequestDto, LearningModule module, Long position) {
         return new SubModule(
-                subModuleRequestDto.name()
+                subModuleRequestDto.name(),
+                module,
+                position
         );
     }
 }

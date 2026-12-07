@@ -32,7 +32,7 @@ public class LearningModuleController {
     @PostMapping(consumes = "application/json", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)
-    public LearningModuleResponseDto createLearningModule(@RequestBody LearningModuleRequestDto requestDto) {
+    public LearningModuleResponseDto createLearningModule(@Valid @RequestBody LearningModuleRequestDto requestDto) {
         return learningModuleService.createLearningModule(requestDto);
     }
 
