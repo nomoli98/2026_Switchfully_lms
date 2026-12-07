@@ -411,7 +411,7 @@ class LearningModuleControllerIntegrationTest {
 
     private void addSubModules(LearningModule module, int count) {
         for (int position = 1; position <= count; position++) {
-            entityManager.persist(new SubModule(null, module.getName() + " sub-module " + position, module, position));
+            entityManager.persist(new SubModule(module.getName() + " sub-module " + position, module, position));
         }
     }
 

@@ -32,6 +32,10 @@ public class SubModule {
         this.position = position;
     }
 
+    public SubModule(String name) {
+        this.name = name;
+    }
+
     public Long getId() {
         return id;
     }
@@ -46,5 +50,9 @@ public class SubModule {
 
     public Integer getPosition() {
         return position;
+    }
+
+    public void changeName(String name) {
+        this.name = name;
     }
 }
