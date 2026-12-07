@@ -1,5 +1,6 @@
 package com.application.lms.exception;
 
+import com.application.lms.exception.notFound.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

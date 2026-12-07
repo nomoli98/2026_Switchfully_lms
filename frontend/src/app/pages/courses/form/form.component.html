@@ -1,20 +1,24 @@
 <div class="container bg-primary-subtle border border-1 border-primary rounded-2 p-3 mt-3">
-
   <h3>{{ method() }}</h3>
 
   <form (submit)="onSubmit($event)">
     <div class="form-field">
       <label>Name</label>
-      <input type="text" [formField]="createForm.name" class="form-control"
-             [class.is-invalid]="createForm.name().touched() && createForm.name().invalid()"/>
-      @if (createForm.name().touched() && createForm.name().invalid()) {
-        @for (error of createForm.name().errors(); track error.kind) {
+      <input type="text" [formField]="courseForm.name"
+             [class.form-control]="editable()" [class.form-control-plaintext]="!editable()"
+             [class.is-invalid]="editable() && courseForm.name().touched() && courseForm.name().invalid()"/>
+      @if (editable() && courseForm.name().touched() && courseForm.name().invalid()) {
+        @for (error of courseForm.name().errors(); track error.kind) {
           <span class="invalid-feedback">{{ error.message }}</span>
         }
       }
     </div>
-    <button type="submit" class="btn btn-primary mt-3" [disabled]="isLoading() || createForm().invalid()">
-      Submit
-    </button>
+
+    @if (editable()) {
+      <button type="submit" class="btn btn-primary mt-3" [disabled]="loading() || courseForm().invalid()">
+        {{ submitLabel() }}
+      </button>
+    }
+    <ng-content />
   </form>
 </div>

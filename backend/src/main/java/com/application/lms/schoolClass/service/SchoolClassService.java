@@ -1,7 +1,7 @@
 package com.application.lms.schoolClass.service;
 
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
-import com.application.lms.exception.CoachNotFoundException;
+import com.application.lms.exception.notFound.CoachNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;

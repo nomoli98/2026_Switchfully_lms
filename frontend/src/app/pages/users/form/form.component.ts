@@ -17,7 +17,7 @@ interface ProfileFormModel {
 
 @Component({
   imports: [FormField, RouterLink],
-  selector: 'app-form',
+  selector: 'app-user-form',
   styleUrl: './form.component.css',
   templateUrl: './form.component.html',
 })
