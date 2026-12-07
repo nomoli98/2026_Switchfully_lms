@@ -3,6 +3,6 @@
     <app-editable-title [title]="course.value().name" [editName]="editName"/>
   }
   @if (module()) {
-    <!--  <app-module-listing>  -->
+    <app-module-listing [courseId]="courseId()"/>
   }
 </div>

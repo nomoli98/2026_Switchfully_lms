@@ -24,12 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -367,9 +363,9 @@ class CourseControllerIntegrationTest {
 
     private void addModules(Course course, int count) {
         for (int position = 1; position <= count; position++) {
-            LearningModule module = new LearningModule(null, course.getName() + " module " + position);
+            LearningModule module = new LearningModule(course.getName() + " module " + position);
             entityManager.persist(module);
-            entityManager.persist(new CourseModule(null, course, module, position));
+            entityManager.persist(new CourseModule(course, module, position));
         }
     }
 

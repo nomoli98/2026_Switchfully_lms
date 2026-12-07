@@ -49,11 +49,11 @@ describe('CreateMenuComponent', () => {
     );
 
     expect(items).toEqual([
-      ['Class', '/class/new'],
-      ['Course', '/course/new'],
-      ['Module', '/module/new'],
-      ['Sub-module', '/sub-module/new'],
-      ['Codelab', '/codelab/new'],
+      ['Class', '/classes/new'],
+      ['Course', '/courses/new'],
+      ['Module', '/modules/new'],
+      ['Sub-module', '/sub-modules/new'],
+      ['Codelab', '/codelabs/new'],
     ]);
   });
 
