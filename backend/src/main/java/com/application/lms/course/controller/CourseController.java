@@ -20,13 +20,13 @@ public class CourseController {
     public CourseController(CourseService courseService) {this.courseService = courseService;}
 
     @GetMapping(path = "/class/{id}", produces = "application/json")
-//    @PreAuthorize("hasAnyAuthority('coach', 'student')")
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<CourseSummaryResponseDto> getAllCoursesByClass(@PathVariable("id") Long classId) {
         return courseService.getAllCoursesByClass(classId);
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")
-//    @PreAuthorize("hasAuthority('coach')")
+    @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)
     public CourseResponseDto createCourse(@RequestBody CourseRequestDto requestDto) {
         return courseService.createCourse(requestDto);
