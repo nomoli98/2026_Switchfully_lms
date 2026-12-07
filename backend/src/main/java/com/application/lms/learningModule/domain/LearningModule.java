@@ -17,8 +17,7 @@ public class LearningModule {
     protected LearningModule() {
     }
 
-    public LearningModule(Long id, String name) {
-        this.id = id;
+    public LearningModule(String name) {
         this.name = name;
     }
 

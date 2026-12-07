@@ -27,8 +27,7 @@ public class CourseModule {
     protected CourseModule() {
     }
 
-    public CourseModule(Long id, Course course, LearningModule learningModule, Integer position) {
-        this.id = id;
+    public CourseModule(Course course, LearningModule learningModule, Integer position) {
         this.course = course;
         this.learningModule = learningModule;
         this.position = position;

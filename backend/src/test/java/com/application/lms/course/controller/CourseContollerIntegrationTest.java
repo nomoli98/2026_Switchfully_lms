@@ -168,9 +168,9 @@ class CourseControllerIntegrationTest {
 
     private void addModules(Course course, int count) {
         for (int position = 1; position <= count; position++) {
-            LearningModule module = new LearningModule(null, course.getName() + " module " + position);
+            LearningModule module = new LearningModule(course.getName() + " module " + position);
             entityManager.persist(module);
-            entityManager.persist(new CourseModule(null, course, module, position));
+            entityManager.persist(new CourseModule(course, module, position));
         }
     }
 
