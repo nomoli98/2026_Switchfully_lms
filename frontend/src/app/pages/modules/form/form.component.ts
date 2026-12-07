@@ -11,7 +11,7 @@ const EMPTY_LEARNING_MODULE: CreateLearningModuleRequest = { name: '' };
   templateUrl: './form.component.html',
 })
 export class FormComponent {
-  protected method = input('Create new module');
+  readonly method = input('Create new module');
   readonly initialValue = input<CreateLearningModuleRequest | null | undefined>(null);
   readonly editable = input(true);
   readonly loading = input(false);

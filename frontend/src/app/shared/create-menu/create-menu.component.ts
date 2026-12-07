@@ -21,11 +21,11 @@ export class CreateMenuComponent {
   readonly open = signal(false);
 
   readonly items: CreateMenuItem[] = [
-    { label: 'Class', link: '/class/new' },
-    { label: 'Course', link: '/course/new' },
-    { label: 'Module', link: '/module/new' },
-    { label: 'Sub-module', link: '/sub-module/new' },
-    { label: 'Codelab', link: '/codelab/new' },
+    { label: 'Class', link: '/classes/new' },
+    { label: 'Course', link: '/courses/new' },
+    { label: 'Module', link: '/modules/new' },
+    { label: 'Sub-module', link: '/sub-modules/new' },
+    { label: 'Codelab', link: '/codelabs/new' },
   ];
 
   toggle(): void {

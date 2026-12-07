@@ -1,0 +1,8 @@
+<div class="container m-3 p-3 bg-primary-subtle border border-primary rounded-2">
+  @if (learningModule.hasValue()) {
+    <app-editable-title [title]="learningModule.value().name" [editName]="editName"/>
+  }
+  @if (subModule()) {
+    <!--  <app-module-listing>  -->
+  }
+</div>

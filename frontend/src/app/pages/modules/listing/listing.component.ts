@@ -5,7 +5,7 @@ import { switchMap } from 'rxjs';
 
 @Component({
   imports: [],
-  selector: 'app-listing',
+  selector: 'app-module-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',
 })

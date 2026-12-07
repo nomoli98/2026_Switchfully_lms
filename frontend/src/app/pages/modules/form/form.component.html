@@ -5,15 +5,15 @@
   <form (submit)="onSubmit($event)">
     <div class="form-field">
       <label>Name</label>
-      <input type="text" [formField]="createForm.name" class="form-control"
-             [class.is-invalid]="createForm.name().touched() && createForm.name().invalid()"/>
-      @if (createForm.name().touched() && createForm.name().invalid()) {
-        @for (error of createForm.name().errors(); track error.kind) {
+      <input type="text" [formField]="learningModuleForm.name" class="form-control"
+             [class.is-invalid]="learningModuleForm.name().touched() && learningModuleForm.name().invalid()"/>
+      @if (learningModuleForm.name().touched() && learningModuleForm.name().invalid()) {
+        @for (error of learningModuleForm.name().errors(); track error.kind) {
           <span class="invalid-feedback">{{ error.message }}</span>
         }
       }
     </div>
-    <button type="submit" class="btn btn-primary mt-3" [disabled]="isLoading() || createForm().invalid()">
+    <button type="submit" class="btn btn-primary mt-3" [disabled]="loading() || learningModuleForm().invalid()">
       Submit
     </button>
   </form>

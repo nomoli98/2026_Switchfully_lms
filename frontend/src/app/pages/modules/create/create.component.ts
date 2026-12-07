@@ -1,11 +1,11 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
-import { FormComponent } from '@pages/modules/form/form.component';
 import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
 import { finalize } from 'rxjs';
+import { FormComponent } from '@pages/modules/form/form.component';
 
 @Component({
-  imports: [],
+  imports: [FormComponent],
   selector: 'app-module-create',
   styleUrl: './create.component.css',
   templateUrl: './create.component.html',
@@ -25,7 +25,7 @@ export class CreateComponent {
           alert('New learning module created');
           this.form().reset();
         },
-    error: (err) => console.error('Create learning module failed', err),
+        error: (err) => console.error('Create learning module failed', err),
       });
   }
 }

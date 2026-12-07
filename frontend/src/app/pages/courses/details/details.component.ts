@@ -3,9 +3,10 @@ import { EditableTitleComponent } from '@shared/editable-title/editable-title.co
 import { CoursesService } from '@core/services/courses/courses.service';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
+import { ListingComponent } from '@pages/modules/listing/listing.component';
 
 @Component({
-  imports: [EditableTitleComponent],
+  imports: [EditableTitleComponent, ListingComponent],
   selector: 'app-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
@@ -13,7 +14,7 @@ import { tap } from 'rxjs';
 export class DetailsComponent {
   private readonly _coursesService = inject(CoursesService);
 
-  module = signal([])
+  module = signal([]);
 
   readonly courseId = input.required({ transform: numberAttribute });
 
