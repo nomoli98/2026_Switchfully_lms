@@ -30,7 +30,7 @@ public class SchoolClassCourseController {
         classCourseService.addCourseToClass(classId, courseId);
     }
 
-    @PostMapping(path="/{classId}/course/{courseId}")
+    @DeleteMapping(path="/{classId}/course/{courseId}")
     @PreAuthorize("hasAuthority('coach')")
     public void removeCourseFromClass(@PathVariable("classId") Long classId, @PathVariable("courseId") Long courseId){
         classCourseService.removeCourseFromClass(classId, courseId);

@@ -3,13 +3,10 @@ package com.application.lms.course.service;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
-import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
-import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.notFound.CourseNotFoundException;
-import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,88 +25,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class CourseServiceTest {
 
-    private static final Long CLASS_ID = 42L;
-
     @Mock
     private CourseRepository courseRepository;
-
-    @Mock
-    private SchoolClassCourseRepository schoolClassCourseRepository;
-
-    @Mock
-    private CourseModuleRepository courseModuleRepository;
 
     private CourseService courseService;
 
     @BeforeEach
     void setUp() {
         // CourseMapper has no dependencies, so the real one is used instead of a mock
-        courseService = new CourseService(courseRepository,
-                                          courseModuleRepository,
-                                          schoolClassCourseRepository,
-                                          new CourseMapper());
-    }
-
-    // ---------- getAllCoursesByClass ----------
-
-    @Test
-    void getAllCoursesByClass_returnsEachCourseWithItsModuleCount() {
-        Course java = courseWithId(1L, "Java");
-        Course angular = courseWithId(2L, "Angular");
-        when(schoolClassCourseRepository.getAllByClassesId(CLASS_ID)).thenReturn(List.of(java, angular));
-        when(courseModuleRepository.countByCourse_Id(1L)).thenReturn(4L);
-        when(courseModuleRepository.countByCourse_Id(2L)).thenReturn(2L);
-
-        List<CourseSummaryResponseDto> result = courseService.getAllCoursesByClass(CLASS_ID);
-
-        assertThat(result).containsExactly(
-                new CourseSummaryResponseDto(1L, "Java", 4L),
-                new CourseSummaryResponseDto(2L, "Angular", 2L));
-    }
-
-    @Test
-    void getAllCoursesByClass_courseWithoutModules_hasModuleCountZero() {
-        when(schoolClassCourseRepository.getAllByClassesId(CLASS_ID)).thenReturn(List.of(courseWithId(1L, "SQL")));
-        when(courseModuleRepository.countByCourse_Id(1L)).thenReturn(0L);
-
-        List<CourseSummaryResponseDto> result = courseService.getAllCoursesByClass(CLASS_ID);
-
-        assertThat(result).singleElement()
-                          .extracting(CourseSummaryResponseDto::moduleCount)
-                          .isEqualTo(0L);
-    }
-
-    @Test
-    void getAllCoursesByClass_classWithoutCourses_returnsEmptyListAndCountsNothing() {
-        when(schoolClassCourseRepository.getAllByClassesId(CLASS_ID)).thenReturn(List.of());
-
-        List<CourseSummaryResponseDto> result = courseService.getAllCoursesByClass(CLASS_ID);
-
-        assertThat(result).isEmpty();
-        verifyNoInteractions(courseModuleRepository);
-    }
-
-    @Test
-    void getAllCoursesByClass_queriesRepositoryWithTheGivenClassId() {
-        when(schoolClassCourseRepository.getAllByClassesId(CLASS_ID)).thenReturn(List.of());
-
-        courseService.getAllCoursesByClass(CLASS_ID);
-
-        verify(schoolClassCourseRepository).getAllByClassesId(CLASS_ID);
-        verifyNoMoreInteractions(schoolClassCourseRepository);
-        verifyNoInteractions(courseRepository);
-    }
-
-    @Test
-    void getAllCoursesByClass_keepsTheOrderOfTheRepository() {
-        // the repository sorts by position; the service must not reorder
-        when(schoolClassCourseRepository.getAllByClassesId(CLASS_ID)).thenReturn(List.of(
-                courseWithId(3L, "C"), courseWithId(1L, "A"), courseWithId(2L, "B")));
-        when(courseModuleRepository.countByCourse_Id(any())).thenReturn(1L);
-
-        List<CourseSummaryResponseDto> result = courseService.getAllCoursesByClass(CLASS_ID);
-
-        assertThat(result).extracting(CourseSummaryResponseDto::name).containsExactly("C", "A", "B");
+        courseService = new CourseService(courseRepository, new CourseMapper());
     }
 
     // ---------- createCourse ----------
@@ -144,15 +67,6 @@ class CourseServiceTest {
         CourseResponseDto result = courseService.createCourse(new CourseRequestDto("Spring Boot"));
 
         assertThat(result).isEqualTo(new CourseResponseDto(99L, "Stored name"));
-    }
-
-    @Test
-    void createCourse_doesNotTouchCourseModulesOrClassLinks() {
-        when(courseRepository.save(any(Course.class))).thenAnswer(call -> savedCopyOf(call.getArgument(0), 10L));
-
-        courseService.createCourse(new CourseRequestDto("Spring Boot"));
-
-        verifyNoInteractions(courseModuleRepository, schoolClassCourseRepository);
     }
 
     // ---------- getCourseById ----------
@@ -214,7 +128,6 @@ class CourseServiceTest {
         courseService.updateCourse(5L, new UpdateCourseNameRequestDto("Java Advanced"));
 
         verify(courseRepository, never()).save(any());
-        verifyNoInteractions(courseModuleRepository);
     }
 
     @Test
