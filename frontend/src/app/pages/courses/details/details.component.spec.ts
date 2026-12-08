@@ -187,7 +187,7 @@ describe('DetailsComponent', () => {
     it('shows the Assign modules button to a coach', async () => {
       await create();
 
-      expect(button('Assign modules')).toBeDefined();
+      expect(button('+ Assign modules')).toBeDefined();
       expect(el.querySelector('app-assign-modules')).toBeNull();
     });
 
@@ -196,24 +196,24 @@ describe('DetailsComponent', () => {
 
       await create();
 
-      expect(button('Assign modules')).toBeUndefined();
+      expect(button('+ Assign modules')).toBeUndefined();
       expect(button('Remove')).toBeUndefined();
     });
 
     it('opens the panel and greys out the modules the course already has', async () => {
       await create();
 
-      await click(button('Assign modules'));
+      await click(button('+ Assign modules'));
 
       expect(el.querySelector('app-assign-modules')).not.toBeNull();
-      expect(button('Assign modules')).toBeUndefined();
+      expect(button('+ Assign modules')).toBeUndefined();
       expect(el.querySelector<HTMLInputElement>('#assign-module-1')!.disabled).toBe(true);
       expect(el.querySelector<HTMLInputElement>('#assign-module-3')!.disabled).toBe(false);
     });
 
     it('shows the list returned by the backend and closes the panel, without reloading', async () => {
       await create('5');
-      await click(button('Assign modules'));
+      await click(button('+ Assign modules'));
 
       await click(el.querySelector<HTMLInputElement>('#assign-module-3')!);
       await click(button('Assign'));
@@ -238,12 +238,12 @@ describe('DetailsComponent', () => {
 
     it('closes the panel on Cancel', async () => {
       await create();
-      await click(button('Assign modules'));
+      await click(button('+ Assign modules'));
 
       await click(button('Cancel'));
 
       expect(el.querySelector('app-assign-modules')).toBeNull();
-      expect(button('Assign modules')).toBeDefined();
+      expect(button('+ Assign modules')).toBeDefined();
     });
   });
 
@@ -260,7 +260,7 @@ describe('DetailsComponent', () => {
         1,
       );
       expect(learningModulesServiceMock.getLearningModulesByCourse).toHaveBeenCalledTimes(2);
-      expect(el.textContent).toContain('No learning module found.');
+      expect(el.textContent).toContain('No module assigned yet.');
     });
 
     it('shows an error and keeps the list when the removal fails', async () => {
