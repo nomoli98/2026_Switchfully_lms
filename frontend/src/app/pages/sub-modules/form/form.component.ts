@@ -3,6 +3,7 @@ import { form, FormField, maxLength, readonly, required } from '@angular/forms/s
 import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
+import { LearningModuleResponse } from '@core/dtos/responses/learningModules/learning-module.response';
 
 type SubModuleFormModel = { name: string; learningModuleId: string };
 const EMPTY_SUB_MODULE: SubModuleFormModel = { name: '', learningModuleId: '' };
@@ -23,7 +24,8 @@ export class FormComponent {
   readonly initialValue = input<CreateSubModuleRequest | null | undefined>(null);
   readonly editable = input(true);
   readonly loading = input(false);
-  readonly editableModule = input.required<boolean>();
+  readonly editableModule = input<boolean>(true);
+  readonly selectedModule = input<LearningModuleResponse>();
   readonly submitLabel = input('Submit');
   private readonly _learningModuleService = inject(LearningModulesService);
 
@@ -38,6 +40,7 @@ export class FormComponent {
 
   protected readonly subModuleForm = form(this.model, (field) => {
     readonly(field, () => !this.editable());
+    readonly(field.learningModuleId, () => !this.editableModule());
     required(field.name, { message: 'Name is required' });
     maxLength(field.name, 100, { message: 'Sub-module name is too long' });
     required(field.learningModuleId, { message: 'You need to select a module' });
@@ -47,7 +50,11 @@ export class FormComponent {
     event.preventDefault();
     if (!this.editable() || this.subModuleForm().invalid()) return;
     const { name, learningModuleId } = this.subModuleForm().value();
-    this.save.emit({ name, learningModuleId: Number(learningModuleId) });
+    if (!this.editableModule() && this.selectedModule()) {
+      this.save.emit({ name, learningModuleId: Number(this.selectedModule()?.id) });
+    } else {
+      this.save.emit({ name, learningModuleId: Number(learningModuleId) });
+    }
   }
 
   reset() {

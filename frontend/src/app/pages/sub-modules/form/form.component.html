@@ -16,19 +16,17 @@
     <div class="form-field">
       <label>Module</label>
       @if (modules()) {
-        @if (editableModule()) {
-          <select [formField]="subModuleForm.learningModuleId" class="form-control"
-                  [class.is-invalid]="subModuleForm.learningModuleId().touched() && subModuleForm.learningModuleId().invalid()">
+        <select [formField]="subModuleForm.learningModuleId" class="form-control"
+                [class.is-invalid]="subModuleForm.learningModuleId().touched() && subModuleForm.learningModuleId().invalid()">
+          @if (selectedModule()) {
+            <option [value]="0">{{ selectedModule()?.name }}</option>
+          } @else {
             <option [value]="0">Select your module</option>
             @for (m of modules(); track m.id) {
               <option [value]="m.id">{{ m.name }}</option>
             }
-          </select>
-        }
-        // TODO: We still have to look into this with Nora.
-          <!--        @else {-->
-          <!--          <option value="">{{ m.name }}</option>-->
-          <!--        }-->
+          }
+        </select>
         @if (subModuleForm.learningModuleId().touched() && subModuleForm.learningModuleId().invalid()) {
           @for (error of subModuleForm.learningModuleId().errors(); track error.kind) {
             <span class="invalid-feedback">{{ error.message }}</span>
