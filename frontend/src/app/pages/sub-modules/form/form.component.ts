@@ -35,7 +35,7 @@ export class FormComponent {
 
   protected readonly model = linkedSignal<SubModuleFormModel>(() => {
     this.editable();
-    return toFormModel(this.initialValue());
+    return this.defaultModel();
   });
 
   protected readonly subModuleForm = form(this.model, (field) => {
@@ -58,7 +58,13 @@ export class FormComponent {
   }
 
   reset() {
-    this.model.set(toFormModel(this.initialValue()));
+    this.model.set(this.defaultModel());
     this.subModuleForm().reset();
+  }
+
+  private defaultModel(): SubModuleFormModel {
+    const model = toFormModel(this.initialValue());
+    const selectedModule = this.selectedModule();
+    return selectedModule ? { ...model, learningModuleId: String(selectedModule.id) } : model;
   }
 }

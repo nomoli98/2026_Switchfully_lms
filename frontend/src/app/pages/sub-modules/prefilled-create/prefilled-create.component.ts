@@ -3,8 +3,8 @@ import { finalize } from 'rxjs';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';
 import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
 import { FormComponent } from '@pages/sub-modules/form/form.component';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [FormComponent, FormComponent],
@@ -18,9 +18,10 @@ export class PrefilledCreateComponent {
   private readonly form = viewChild.required(FormComponent);
   protected readonly isLoading = signal(false);
   readonly moduleId = input.required({ transform: numberAttribute });
-  readonly module = toSignal(
-    this._learningModulesService.getCurrentLearningModule(this.moduleId()),
-  );
+  readonly module = rxResource({
+    params: () => this.moduleId(),
+    stream: ({ params: id }) => this._learningModulesService.getCurrentLearningModule(id),
+  });
 
   protected create(request: CreateSubModuleRequest) {
     this.isLoading.set(true);

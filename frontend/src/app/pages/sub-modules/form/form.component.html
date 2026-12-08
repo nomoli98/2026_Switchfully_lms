@@ -19,7 +19,7 @@
         <select [formField]="subModuleForm.learningModuleId" class="form-control"
                 [class.is-invalid]="subModuleForm.learningModuleId().touched() && subModuleForm.learningModuleId().invalid()">
           @if (selectedModule()) {
-            <option [value]="0">{{ selectedModule()?.name }}</option>
+            <option [value]="selectedModule()!.id">{{ selectedModule()!.name }}</option>
           } @else {
             <option [value]="0">Select your module</option>
             @for (m of modules(); track m.id) {

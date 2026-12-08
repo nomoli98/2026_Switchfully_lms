@@ -16,8 +16,9 @@
         }
       </div>
 
-      <a class="btn btn-primary" [routerLink]="['sub-modules/module/{{ learningModuleId() }}/new']">+ Add
-        sub-module</a>
+      <a class="btn btn-primary" [routerLink]="['/sub-modules/module', learningModuleId(), 'new']">
+        + Add sub-module
+      </a>
     </div>
   </div>
 

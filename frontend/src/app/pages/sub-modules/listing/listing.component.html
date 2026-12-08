@@ -40,7 +40,7 @@
   } @else {
     <div class="card-body text-center py-5">
       <p class="fw-semibold mb-1">No sub-module found.</p>
-      <a class="btn btn-outline-primary btn-sm" routerLink="/sub-modules/new">Add the first sub-module</a>
+      <a class="btn btn-outline-primary btn-sm" [routerLink]="['/sub-modules/module', learningModuleId(), 'new']">Add the first sub-module</a>
     </div>
   }
 </section>
