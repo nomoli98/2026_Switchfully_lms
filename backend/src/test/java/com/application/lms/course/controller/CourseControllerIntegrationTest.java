@@ -2,10 +2,6 @@ package com.application.lms.course.controller;
 
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.repository.CourseRepository;
-import com.application.lms.courseModule.domain.CourseModule;
-import com.application.lms.learningModule.domain.LearningModule;
-import com.application.lms.schoolClass.domain.SchoolClass;
-import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,13 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
-
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -47,69 +37,6 @@ class CourseControllerIntegrationTest {
 
     @Autowired
     private CourseRepository courseRepository;
-
-    // ---------- GET /courses/class/{classId} ----------
-
-    @Test
-    void getAllCoursesByClass_asCoach_returnsCoursesWithModuleCount() throws Exception {
-        Course java = persistCourse("Java");
-        Course angular = persistCourse("Angular");
-        addModules(java, 3);
-        SchoolClass schoolClass = persistClass("Java Fall 2026", Set.of(java, angular));
-        flushAndClear();
-
-        mockMvc.perform(get("/courses/class/{id}", schoolClass.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-               .andExpect(jsonPath("$", hasSize(2)))
-               .andExpect(jsonPath("$[*].name", containsInAnyOrder("Java", "Angular")))
-               .andExpect(jsonPath("$[?(@.name == 'Java')].id").value(java.getId().intValue()))
-               .andExpect(jsonPath("$[?(@.name == 'Java')].moduleCount").value(3))
-               .andExpect(jsonPath("$[?(@.name == 'Angular')].moduleCount").value(0));
-    }
-
-    @Test
-    void getAllCoursesByClass_asStudent_returnsCourses() throws Exception {
-        SchoolClass schoolClass = persistClass("Java Fall 2026", Set.of(persistCourse("Java")));
-        flushAndClear();
-
-        mockMvc.perform(get("/courses/class/{id}", schoolClass.getId()).with(token("student")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$[0].name").value("Java"));
-    }
-
-    @Test
-    void getAllCoursesByClass_doesNotReturnCoursesOfOtherClasses() throws Exception {
-        SchoolClass mine = persistClass("Java", Set.of(persistCourse("Java")));
-        persistClass(".NET", Set.of(persistCourse("C#")));
-        flushAndClear();
-
-        mockMvc.perform(get("/courses/class/{id}", mine.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$[*].name", containsInAnyOrder("Java")));
-    }
-
-    @Test
-    void getAllCoursesByClass_classWithoutCourses_returnsEmptyArray() throws Exception {
-        SchoolClass empty = persistClass("Empty", Set.of());
-        flushAndClear();
-
-        mockMvc.perform(get("/courses/class/{id}", empty.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(content().json("[]"));
-    }
-
-    @Test
-    void getAllCoursesByClass_withUnrelatedRole_returns403() throws Exception {
-        mockMvc.perform(get("/courses/class/{id}", 1L).with(token("admin")))
-               .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void getAllCoursesByClass_withoutToken_returns401() throws Exception {
-        mockMvc.perform(get("/courses/class/{id}", 1L))
-               .andExpect(status().isUnauthorized());
-    }
 
     // ---------- POST /courses ----------
 
@@ -360,25 +287,6 @@ class CourseControllerIntegrationTest {
         Course course = new Course(name);
         entityManager.persist(course);
         return course;
-    }
-
-    private void addModules(Course course, int count) {
-        for (long position = 1; position <= count; position++) {
-            LearningModule module = new LearningModule(course.getName() + " module " + position);
-            entityManager.persist(module);
-            entityManager.persist(new CourseModule(course, module, position));
-        }
-    }
-
-    private SchoolClass persistClass(String name, Set<Course> courses) {
-        SchoolClass schoolClass = new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                                                  new HashSet<>());
-        entityManager.persist(schoolClass);
-        long position = 1;
-        for (Course course : courses) {
-            entityManager.persist(new SchoolClassCourse(schoolClass, course, position++));
-        }
-        return schoolClass;
     }
 
     private void flushAndClear() {

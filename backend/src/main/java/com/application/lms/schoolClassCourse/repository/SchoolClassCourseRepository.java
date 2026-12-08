@@ -18,4 +18,24 @@ public interface SchoolClassCourseRepository extends JpaRepository<SchoolClassCo
            ORDER BY scc.position
            """)
     List<Course> getAllByClassesId(@Param("classId") Long classId);
+
+    boolean existsByClasses_IdAndCourses_Id(Long classId, Long courseId);
+
+    @Query("SELECT COALESCE(MAX(scc.position), 0) FROM SchoolClassCourse scc WHERE scc.classes.id = :classId")
+    Long findMaxPosition(@Param("classId") Long classId);
+
+    @Query("""
+           SELECT c
+           FROM Course c
+           WHERE NOT EXISTS (
+               SELECT 1
+               FROM SchoolClassCourse scc
+               WHERE scc.courses = c
+                 AND scc.classes.id = :classId
+           )
+           ORDER BY c.name
+           """)
+    List<Course> findAllNotLinkedToClass(@Param("classId") Long classId);
+
+    SchoolClassCourse findByClasses_IdAndCourses_Id(Long classesId, Long coursesId);
 }
