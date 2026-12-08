@@ -29,6 +29,12 @@ public class LearningModuleController {
         return learningModuleService.getAllLearningModulesByCourse(courseId);
     }
 
+    @GetMapping(produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<LearningModuleResponseDto> getAllLearningModules() {
+        return learningModuleService.getAllLearningModules();
+    }
+
     @PostMapping(consumes = "application/json", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)

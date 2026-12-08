@@ -43,7 +43,7 @@ public class SubModuleService {
                                  subModule,
                                  codelabRepository.countBySubModuleId(
                                          subModule.getId()),
-                                 subModuleRepository.countByModule_Id(moduleId) + 1
+                                 subModule.getPosition()
                          )))
                          .toList();
     }

@@ -1,13 +1,15 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
 import { Observable } from 'rxjs';
-import { LearningModuleResponse } from '@core/dtos/responses/learningModules/learning-module.response';
 import { environment } from '@env/environment';
-import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
 import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
 import { SubModuleResponse } from '@core/dtos/responses/subModules/sub-module.response';
 import { SubModuleSummaryResponse } from '@core/dtos/responses/subModules/sub-module-summary.response';
+import {
+  UpdateLearningModuleNameRequest
+} from '@core/dtos/requests/learningModules/update-learning-module-name.request';
+import { LearningModuleResponse } from '@core/dtos/responses/learningModules/learning-module.response';
+import { UpdateSubModuleNameRequest } from '@core/dtos/requests/subModules/update-sub-module-name.request';
 
 @Service()
 export class SubModulesService {
@@ -23,5 +25,12 @@ export class SubModulesService {
 
   public getCurrentSubModule(id: number): Observable<SubModuleResponse> {
     return this._http.get<SubModuleResponse>(`${environment.BACKEND_URL}/submodules/${id}`);
+  }
+
+  public updateSubModuleName(
+    id: number,
+    request: UpdateSubModuleNameRequest,
+  ): Observable<SubModuleResponse> {
+    return this._http.put<SubModuleResponse>(`${environment.BACKEND_URL}/submodules/${id}`, request);
   }
 }

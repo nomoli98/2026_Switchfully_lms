@@ -5,5 +5,12 @@ export const routes: Routes = [
     path: 'new',
     loadComponent: () => import('./create/create.component').then((m) => m.CreateComponent),
   },
-
+  {
+    path: 'listing',
+    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
+  },
+  {
+    path: ':subModuleId/details',
+    loadComponent: () => import('./details/details.component').then((m) => m.DetailsComponent),
+  },
 ];

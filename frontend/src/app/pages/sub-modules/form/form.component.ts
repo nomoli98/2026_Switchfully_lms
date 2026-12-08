@@ -1,5 +1,17 @@
-import { Component, input, signal } from '@angular/core';
-import { form, FormField, required } from '@angular/forms/signals';
+import { Component, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { form, FormField, maxLength, readonly, required } from '@angular/forms/signals';
+import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
+import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { LearningModulesService } from '@core/services/modules/learningModulesService';
+
+type SubModuleFormModel = { name: string; learningModuleId: string };
+const EMPTY_SUB_MODULE: SubModuleFormModel = { name: '', learningModuleId: '' };
+function toFormModel(value: CreateSubModuleRequest | null | undefined): SubModuleFormModel {
+  return value
+    ? { name: value.name, learningModuleId: String(value.learningModuleId) }
+    : { ...EMPTY_SUB_MODULE };
+}
 
 @Component({
   imports: [FormField],
@@ -8,12 +20,38 @@ import { form, FormField, required } from '@angular/forms/signals';
   templateUrl: './form.component.html',
 })
 export class FormComponent {
-  protected method = input('Create new sub-module');
-  protected isLoading = signal(false);
+  readonly method = input('Create new sub-module');
+  readonly initialValue = input<CreateSubModuleRequest | null | undefined>(null);
+  readonly editable = input(true);
+  readonly loading = input(false);
+  readonly submitLabel = input('Submit');
+  private readonly _learningModuleService = inject(LearningModulesService);
 
-  protected readonly model = signal({ name: '' });
-  protected readonly createForm = form(this.model, (field) => {
-    required(field.name, { message: 'Name is required' });
+  readonly save = output<CreateSubModuleRequest>();
+
+  readonly modules = toSignal(this._learningModuleService.getLearningModules());
+
+  protected readonly model = linkedSignal<SubModuleFormModel>(() => {
+    this.editable();
+    return toFormModel(this.initialValue());
   });
-  protected onSubmit($event: SubmitEvent) {}
+
+  protected readonly subModuleForm = form(this.model, (field) => {
+    readonly(field, () => !this.editable());
+    required(field.name, { message: 'Name is required' });
+    maxLength(field.name, 100, { message: 'Learning module name is too long' });
+    required(field.learningModuleId, { message: 'You need to select a module' });
+  });
+
+  protected onSubmit(event: Event) {
+    event.preventDefault();
+    if (!this.editable() || this.subModuleForm().invalid()) return;
+    const { name, learningModuleId } = this.subModuleForm().value();
+    this.save.emit({ name, learningModuleId: Number(learningModuleId) });
+  }
+
+  reset() {
+    this.model.set(toFormModel(this.initialValue()));
+    this.subModuleForm().reset();
+  }
 }
