@@ -405,7 +405,7 @@ class LearningModuleControllerIntegrationTest {
         return module;
     }
 
-    private void linkToCourse(Course course, LearningModule module, int position) {
+    private void linkToCourse(Course course, LearningModule module, long position) {
         entityManager.persist(new CourseModule(course, module, position));
     }
 

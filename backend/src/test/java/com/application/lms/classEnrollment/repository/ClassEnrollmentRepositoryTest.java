@@ -73,7 +73,7 @@ class ClassEnrollmentRepositoryTest {
     }
 
     private SchoolClass persistClass(String name) {
-        SchoolClass schoolClass = new SchoolClass(name, JOINED, LocalDate.of(2027, 1, 31), new HashSet<>(), new HashSet<>());
+        SchoolClass schoolClass = new SchoolClass(name, JOINED, LocalDate.of(2027, 1, 31), new HashSet<>());
         entityManager.persist(schoolClass);
         return schoolClass;
     }

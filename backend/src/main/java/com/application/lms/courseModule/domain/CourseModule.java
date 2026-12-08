@@ -22,12 +22,12 @@ public class CourseModule {
     private LearningModule learningModule;
 
     @Column(name = "POSITION")
-    private Integer position;
+    private Long position;
 
     protected CourseModule() {
     }
 
-    public CourseModule(Course course, LearningModule learningModule, Integer position) {
+    public CourseModule(Course course, LearningModule learningModule, Long position) {
         this.course = course;
         this.learningModule = learningModule;
         this.position = position;
@@ -45,7 +45,7 @@ public class CourseModule {
         return learningModule;
     }
 
-    public Integer getPosition() {
+    public Long getPosition() {
         return position;
     }
 }

@@ -22,13 +22,6 @@ class CourseTest {
     }
 
     @Test
-    void newCourse_isNotLinkedToAnyClass() {
-        Course course = new Course("Java");
-
-        assertThat(course.getClasses()).isNullOrEmpty();
-    }
-
-    @Test
     void changeName_replacesTheName() {
         Course course = new Course("Java");
 
