@@ -19,11 +19,13 @@ public class SubModuleMapper {
     }
 
     public SubModuleSummaryResponseDto toSummaryDto(SubModule subModule,
-                                                    Long codelabCount) {
+                                                    Long codelabCount,
+                                                    Long position) {
         return new SubModuleSummaryResponseDto(
                 subModule.getId(),
                 subModule.getName(),
-                codelabCount
+                codelabCount,
+                position
         );
     }
 

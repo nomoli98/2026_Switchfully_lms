@@ -42,7 +42,9 @@ public class SubModuleService {
                          .map((subModule -> subModuleMapper.toSummaryDto(
                                  subModule,
                                  codelabRepository.countBySubModuleId(
-                                         subModule.getId()))))
+                                         subModule.getId()),
+                                 subModuleRepository.countByModule_Id(moduleId) + 1
+                         )))
                          .toList();
     }
 
@@ -50,7 +52,7 @@ public class SubModuleService {
         LearningModule learningModule = learningModuleRepository.findById(requestDto.learningModuleId())
                                                                 .orElseThrow(() -> new LearningModuleNotFoundException(
                                                                         requestDto.learningModuleId()));
-        Long position = subModuleRepository.countByModule_Id(requestDto.learningModuleId());
+        Long position = subModuleRepository.countByModule_Id(requestDto.learningModuleId()) + 1;
         SubModule newSubModule = subModuleMapper.toDomain(requestDto, learningModule, position);
         return subModuleMapper.toDto(subModuleRepository.save(newSubModule));
     }
