@@ -20,13 +20,12 @@ public class SubModule {
     private LearningModule module;
 
     @Column(name = "POSITION")
-    private Integer position;
+    private Long position;
 
     protected SubModule() {
     }
 
-    public SubModule(Long id, String name, LearningModule module, Integer position) {
-        this.id = id;
+    public SubModule(String name, LearningModule module, Long position) {
         this.name = name;
         this.module = module;
         this.position = position;
@@ -44,7 +43,11 @@ public class SubModule {
         return module;
     }
 
-    public Integer getPosition() {
+    public Long getPosition() {
         return position;
+    }
+
+    public void changeName(String name) {
+        this.name = name;
     }
 }

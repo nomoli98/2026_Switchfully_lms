@@ -107,6 +107,31 @@ describe('LearningModulesService', () => {
     });
   });
 
+  describe('getLearningModules', () => {
+    it('GETs all modules from /modules', () => {
+      const modules = [basics, { id: 6, name: 'OOP' }];
+      let result: unknown;
+      service.getLearningModules().subscribe((response) => (result = response));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/modules`);
+      expect(req.request.method).toBe('GET');
+      req.flush(modules);
+
+      expect(result).toEqual(modules);
+    });
+
+    it('passes a backend error on to the subscriber', () => {
+      let status: number | undefined;
+      service.getLearningModules().subscribe({ error: (err) => (status = err.status) });
+
+      http
+        .expectOne(`${environment.BACKEND_URL}/modules`)
+        .flush(null, { status: 403, statusText: 'Forbidden' });
+
+      expect(status).toBe(403);
+    });
+  });
+
   describe('updateLearningModuleName', () => {
     it('PUTs the new name to the module and returns the updated module', () => {
       let result: unknown;

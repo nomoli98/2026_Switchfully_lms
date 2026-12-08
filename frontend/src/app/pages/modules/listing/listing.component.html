@@ -3,7 +3,7 @@
     @if (learningModules()?.length) {
       <ul
         class="list-unstyled mb-0 d-flex flex-column gap-3"
-        aria-label="Courses"
+        aria-label="Modules"
       >
         @for (learningModule of learningModules(); track learningModule.id) {
           <li class="card" data-testid="course-card">
@@ -12,7 +12,7 @@
                 <h3 class="h5 card-title mb-0">{{ learningModule.name }}</h3>
               </div>
               <p class="small text-body-secondary mb-0">
-                Modules: {{ learningModule.subModuleCount }}
+                Sub-modules: {{ learningModule.subModuleCount }}
               </p>
             </div>
           </li>

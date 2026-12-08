@@ -6,6 +6,8 @@ import com.application.lms.learningModule.dtos.LearningModuleResponseDto;
 import com.application.lms.learningModule.dtos.LearningModuleSummaryResponseDto;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class LearningModuleMapper {
 
@@ -14,6 +16,12 @@ public class LearningModuleMapper {
                 learningModule.getId(),
                 learningModule.getName()
         );
+    }
+
+    public List<LearningModuleResponseDto> toDto(List<LearningModule> learningModules) {
+        return learningModules.stream()
+                .map(this::toDto)
+                .toList();
     }
 
     public LearningModuleSummaryResponseDto toSummaryDto(LearningModule learningModule,

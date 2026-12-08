@@ -52,6 +52,10 @@ public class LearningModuleService {
         return responseLearningModules;
     }
 
+    public List<LearningModuleResponseDto> getAllLearningModules() {
+        return learningModuleMapper.toDto(learningModuleRepository.findAll());
+    }
+
     public LearningModuleResponseDto createLearningModule(LearningModuleRequestDto requestDto) {
         LearningModule newModule = learningModuleMapper.toDomain(requestDto);
         return learningModuleMapper.toDto(learningModuleRepository.save(newModule));
