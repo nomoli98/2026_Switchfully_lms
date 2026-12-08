@@ -1,8 +1,25 @@
-<div class="container m-3 p-3 bg-primary-subtle border border-primary rounded-2">
-  @if (learningModule.hasValue()) {
-    <app-editable-title [title]="learningModule.value().name" [editName]="editName"/>
-  }
-  @if (subModules()) {
-    <app-sub-module-listing [learningModuleId]="learningModuleId()"/>
-  }
+<div class="container py-4">
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="flex-grow-1">
+        <p class="text-uppercase small fw-semibold text-primary mb-1">Module</p>
+        @if (learningModule.hasValue()) {
+          <app-editable-title [title]="learningModule.value().name" [editName]="editName"/>
+        } @else if (learningModule.isLoading()) {
+          <p class="placeholder-glow mb-0" aria-busy="true">
+            <span class="placeholder placeholder-lg col-6"></span>
+          </p>
+        } @else {
+          <div class="alert alert-danger py-2 mb-0" role="alert">
+            This module could not be loaded.
+          </div>
+        }
+      </div>
+
+      <a class="btn btn-primary" [routerLink]="['sub-modules/module/{{ learningModuleId() }}/new']">+ Add
+        sub-module</a>
+    </div>
+  </div>
+
+  <app-sub-module-listing [learningModuleId]="learningModuleId()"/>
 </div>
