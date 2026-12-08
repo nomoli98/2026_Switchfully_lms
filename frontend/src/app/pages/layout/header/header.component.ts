@@ -52,6 +52,10 @@ export class HeaderComponent {
     this.keycloak.login({ redirectUri: window.location.origin + AUTH_REDIRECT_URL });
   }
 
+  register(): void {
+    this.keycloak.register({ redirectUri: window.location.origin + AUTH_REDIRECT_URL });
+  }
+
   logout(): void {
     this.keycloak.logout({ redirectUri: window.location.origin });
   }

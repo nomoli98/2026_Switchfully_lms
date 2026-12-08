@@ -1,13 +1,7 @@
 package com.application.lms.learningModule.service;
 
-import com.application.lms.course.domain.Course;
-import com.application.lms.course.dtos.CourseRequestDto;
-import com.application.lms.course.dtos.CourseResponseDto;
-import com.application.lms.course.dtos.CourseSummaryResponseDto;
-import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.courseModule.domain.CourseModule;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
-import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.exception.notFound.LearningModuleNotFoundException;
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.learningModule.dtos.LearningModuleRequestDto;

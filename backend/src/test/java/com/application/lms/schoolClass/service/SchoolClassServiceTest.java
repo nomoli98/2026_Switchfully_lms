@@ -1,7 +1,6 @@
 package com.application.lms.schoolClass.service;
 
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
-import com.application.lms.course.domain.Course;
 import com.application.lms.exception.notFound.CoachNotFoundException;
 import com.application.lms.exception.notFound.NotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
@@ -11,6 +10,7 @@ import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
+import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.dtos.UserResponseDto;
 import com.application.lms.user.repository.UserRepository;
@@ -43,7 +43,8 @@ import static org.mockito.Mockito.*;
 class SchoolClassServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC);
+    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"),
+                                                         ZoneOffset.UTC);
     private static final String COACH_KEYCLOAK_ID = "kc-coach";
     private static final SchoolClassRequestDto CREATE_REQUEST = new SchoolClassRequestDto(
             "Java Bootcamp 2027", LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30));
@@ -57,18 +58,22 @@ class SchoolClassServiceTest {
     @Mock
     private ClassEnrollmentRepository classEnrollmentRepository;
 
+    @Mock
+    private SchoolClassCourseRepository schoolClassCourseRepository;
+
     private SchoolClassService schoolClassService;
 
     private final User coach = new User(1L, COACH_KEYCLOAK_ID, "coach@example.com", "Coach");
     private final User otherCoach = new User(2L, "kc-other", "other@example.com", "Other Coach");
-    private final Course java = courseWithId(10L, "Java");
-    private final Course angular = courseWithId(11L, "Angular");
-    private final Course sql = courseWithId(12L, "SQL");
 
     @BeforeEach
     void setUp() {
-        schoolClassService = new SchoolClassService(schoolClassRepository, userRepository,
-                                                    classEnrollmentRepository, new SchoolClassMapper(), FIXED_CLOCK);
+        schoolClassService = new SchoolClassService(schoolClassRepository,
+                                                    userRepository,
+                                                    classEnrollmentRepository,
+                                                    schoolClassCourseRepository,
+                                                    new SchoolClassMapper(),
+                                                    FIXED_CLOCK);
     }
 
     @Test
@@ -80,7 +85,9 @@ class SchoolClassServiceTest {
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("No coach was found for id: kc-ghost");
 
-        verifyNoInteractions(schoolClassRepository, classEnrollmentRepository);
+        verifyNoInteractions(schoolClassRepository,
+                             classEnrollmentRepository,
+                             schoolClassCourseRepository);
     }
 
     @Test
@@ -88,10 +95,11 @@ class SchoolClassServiceTest {
         givenKnownCoach();
         when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of());
 
-        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID);
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(
+                COACH_KEYCLOAK_ID);
 
         assertThat(result).isEmpty();
-        verifyNoInteractions(classEnrollmentRepository);
+        verifyNoInteractions(classEnrollmentRepository, schoolClassCourseRepository);
     }
 
     @Test
@@ -110,25 +118,35 @@ class SchoolClassServiceTest {
         givenKnownCoach();
         SchoolClass schoolClass = schoolClass(5L, "Java Fall 2026",
                                               LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                                              Set.of(coach, otherCoach), Set.of(java, angular, sql));
-        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(schoolClass));
+                                              Set.of(coach, otherCoach));
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(
+                schoolClass));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(5L)).thenReturn(12L);
+        when(schoolClassCourseRepository.countByClasses_Id(5L)).thenReturn(3L);
 
-        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID);
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(
+                COACH_KEYCLOAK_ID);
 
         assertThat(result).containsExactly(new SchoolClassSummaryResponseDto(
                 5L, "Java Fall 2026", LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                12L, 3, 2, Status.ACTIVE));
+                12L, 3L, 2, Status.ACTIVE));
     }
 
     @Test
     void getAllClassesByCoach_whenClassHasNoStudentsOrCourses_returnsZeroCounts() {
         givenKnownCoach();
-        SchoolClass emptyClass = schoolClass(7L, "Empty", TODAY, TODAY.plusMonths(3), Set.of(coach), Set.of());
-        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(emptyClass));
+        SchoolClass emptyClass = schoolClass(7L,
+                                             "Empty",
+                                             TODAY,
+                                             TODAY.plusMonths(3),
+                                             Set.of(coach));
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(
+                emptyClass));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(7L)).thenReturn(0L);
+        when(schoolClassCourseRepository.countByClasses_Id(7L)).thenReturn(0L);
 
-        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID).getFirst();
+        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(
+                COACH_KEYCLOAK_ID).getFirst();
 
         assertThat(result.studentCount()).isZero();
         assertThat(result.courseCount()).isZero();
@@ -143,14 +161,21 @@ class SchoolClassServiceTest {
             "1,    ACTIVE",
             "365,  ACTIVE"
     })
-    void getAllClassesByCoach_statusDependsOnEndDateComparedToToday(long daysFromToday, Status expectedStatus) {
+    void getAllClassesByCoach_statusDependsOnEndDateComparedToToday(long daysFromToday,
+                                                                    Status expectedStatus) {
         givenKnownCoach();
-        SchoolClass schoolClass = schoolClass(3L, "Class", TODAY.minusYears(2), TODAY.plusDays(daysFromToday),
-                                              Set.of(coach), Set.of(java));
-        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(schoolClass));
+        SchoolClass schoolClass = schoolClass(3L,
+                                              "Class",
+                                              TODAY.minusYears(2),
+                                              TODAY.plusDays(daysFromToday),
+                                              Set.of(coach));
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(
+                schoolClass));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(3L)).thenReturn(1L);
+        when(schoolClassCourseRepository.countByClasses_Id(3L)).thenReturn(1L);
 
-        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID).getFirst();
+        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(
+                COACH_KEYCLOAK_ID).getFirst();
 
         assertThat(result.status()).isEqualTo(expectedStatus);
     }
@@ -163,14 +188,21 @@ class SchoolClassServiceTest {
             "1,    FUTURE",
             "365,  FUTURE"
     })
-    void getAllClassesByCoach_statusDependsOnStartDateComparedToToday(long daysFromToday, Status expectedStatus) {
+    void getAllClassesByCoach_statusDependsOnStartDateComparedToToday(long daysFromToday,
+                                                                      Status expectedStatus) {
         givenKnownCoach();
-        SchoolClass schoolClass = schoolClass(3L, "Class", TODAY.plusDays(daysFromToday), TODAY.plusYears(2),
-                                              Set.of(coach), Set.of(java));
-        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(schoolClass));
+        SchoolClass schoolClass = schoolClass(3L,
+                                              "Class",
+                                              TODAY.plusDays(daysFromToday),
+                                              TODAY.plusYears(2),
+                                              Set.of(coach));
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(
+                schoolClass));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(3L)).thenReturn(1L);
+        when(schoolClassCourseRepository.countByClasses_Id(3L)).thenReturn(1L);
 
-        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID).getFirst();
+        SchoolClassSummaryResponseDto result = schoolClassService.getAllClassesByCoach(
+                COACH_KEYCLOAK_ID).getFirst();
 
         assertThat(result.status()).isEqualTo(expectedStatus);
     }
@@ -178,15 +210,33 @@ class SchoolClassServiceTest {
     @Test
     void getAllClassesByCoach_returnsTheStatusOfEachClass() {
         givenKnownCoach();
-        SchoolClass past = schoolClass(1L, "Past", TODAY.minusMonths(6), TODAY.minusDays(1), Set.of(coach), Set.of());
-        SchoolClass active = schoolClass(2L, "Active", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(coach), Set.of());
-        SchoolClass future = schoolClass(3L, "Future", TODAY.plusDays(1), TODAY.plusMonths(6), Set.of(coach), Set.of());
-        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(past, active, future));
+        SchoolClass past = schoolClass(1L,
+                                       "Past",
+                                       TODAY.minusMonths(6),
+                                       TODAY.minusDays(1),
+                                       Set.of(coach));
+        SchoolClass active = schoolClass(2L,
+                                         "Active",
+                                         TODAY.minusMonths(1),
+                                         TODAY.plusMonths(1),
+                                         Set.of(coach));
+        SchoolClass future = schoolClass(3L,
+                                         "Future",
+                                         TODAY.plusDays(1),
+                                         TODAY.plusMonths(6),
+                                         Set.of(coach));
+        when(schoolClassRepository.findAllByCoachesKeycloakId(COACH_KEYCLOAK_ID)).thenReturn(List.of(
+                past,
+                active,
+                future));
         when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(any())).thenReturn(0L);
+        when(schoolClassCourseRepository.countByClasses_Id(any())).thenReturn(0L);
 
-        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(COACH_KEYCLOAK_ID);
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByCoach(
+                COACH_KEYCLOAK_ID);
 
-        assertThat(result).extracting(SchoolClassSummaryResponseDto::name, SchoolClassSummaryResponseDto::status)
+        assertThat(result).extracting(SchoolClassSummaryResponseDto::name,
+                                      SchoolClassSummaryResponseDto::status)
                           .containsExactly(
                                   tuple("Past", Status.PAST),
                                   tuple("Active", Status.ACTIVE),
@@ -207,7 +257,6 @@ class SchoolClassServiceTest {
         assertThat(saved.getStartDate()).isEqualTo(LocalDate.of(2027, 1, 4));
         assertThat(saved.getEndDate()).isEqualTo(LocalDate.of(2027, 6, 30));
         assertThat(saved.getCoaches()).containsExactly(coach);
-        assertThat(saved.getClassCourses()).isEmpty();
     }
 
     @Test
@@ -219,12 +268,16 @@ class SchoolClassServiceTest {
             return toSave;
         });
 
-        SchoolClassResponseDto result = schoolClassService.createSchoolClass(CREATE_REQUEST, COACH_KEYCLOAK_ID);
+        SchoolClassResponseDto result = schoolClassService.createSchoolClass(CREATE_REQUEST,
+                                                                             COACH_KEYCLOAK_ID);
 
-        assertThat(result).isEqualTo(new SchoolClassResponseDto(99L, "Java Bootcamp 2027",
-                                                                LocalDate.of(2027, 1, 4), LocalDate.of(2027, 6, 30),
-                                                                Set.of(new UserResponseDto(1L, "coach@example.com", "Coach")),
-                                                                Set.of()));
+        assertThat(result).isEqualTo(new SchoolClassResponseDto(99L,
+                                                                "Java Bootcamp 2027",
+                                                                LocalDate.of(2027, 1, 4),
+                                                                LocalDate.of(2027, 6, 30),
+                                                                Set.of(new UserResponseDto(1L,
+                                                                                           "coach@example.com",
+                                                                                           "Coach"))));
     }
 
     @Test
@@ -239,7 +292,8 @@ class SchoolClassServiceTest {
     }
 
     private void givenSaveReturnsItsArgument() {
-        when(schoolClassRepository.save(any(SchoolClass.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(schoolClassRepository.save(any(SchoolClass.class))).thenAnswer(invocation -> invocation.getArgument(
+                0));
     }
 
     private void givenKnownCoach() {
@@ -247,15 +301,9 @@ class SchoolClassServiceTest {
     }
 
     private static SchoolClass schoolClass(Long id, String name, LocalDate start, LocalDate end,
-                                           Set<User> coaches, Set<Course> courses) {
-        SchoolClass schoolClass = new SchoolClass(name, start, end, coaches, courses);
+                                           Set<User> coaches) {
+        SchoolClass schoolClass = new SchoolClass(name, start, end, coaches);
         ReflectionTestUtils.setField(schoolClass, "id", id);
         return schoolClass;
-    }
-
-    private static Course courseWithId(Long id, String name) {
-        Course course = new Course(name);
-        ReflectionTestUtils.setField(course, "id", id);
-        return course;
     }
 }

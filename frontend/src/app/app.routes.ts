@@ -21,10 +21,6 @@ export const routes: Routes = [
       import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
-    path: 'auth',
-    loadChildren: () => import('./pages/auth/auth.routes').then((r) => r.routes),
-  },
-  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () =>

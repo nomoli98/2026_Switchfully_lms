@@ -9,6 +9,7 @@ import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
+import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -27,17 +28,21 @@ public class SchoolClassService {
     private final SchoolClassRepository schoolClassRepository;
     private final UserRepository userRepository;
     private final ClassEnrollmentRepository classEnrollmentRepository;
+    private final SchoolClassCourseRepository schoolClassCourseRepository;
     private final SchoolClassMapper schoolClassMapper;
+
     private final Clock clock;
 
     public SchoolClassService(SchoolClassRepository schoolClassRepository,
                               UserRepository userRepository,
                               ClassEnrollmentRepository classEnrollmentRepository,
+                              SchoolClassCourseRepository schoolClassCourseRepository,
                               SchoolClassMapper schoolClassMapper,
                               Clock clock) {
         this.schoolClassRepository = schoolClassRepository;
         this.userRepository = userRepository;
         this.classEnrollmentRepository = classEnrollmentRepository;
+        this.schoolClassCourseRepository = schoolClassCourseRepository;
         this.schoolClassMapper = schoolClassMapper;
         this.clock = clock;
     }
@@ -50,7 +55,7 @@ public class SchoolClassService {
         for (SchoolClass schoolClass : classes) {
             Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(
                     schoolClass.getId());
-            int courseCount = schoolClass.getClassCourses().size();
+            Long courseCount = schoolClassCourseRepository.countByClasses_Id(schoolClass.getId());
             int coachCount = schoolClass.getCoaches().size();
             Status status = Status.ACTIVE;
             if (schoolClass.getEndDate().isBefore(LocalDate.now(clock))) {
@@ -81,6 +86,5 @@ public class SchoolClassService {
         return userRepository.findByKeycloakId(keycloakId)
                              .orElseThrow(() -> new CoachNotFoundException(keycloakId));
     }
-
 
 }
