@@ -56,8 +56,8 @@ describe('ListingComponent', () => {
   it('shows the number of sub-modules on each card', async () => {
     await create();
 
-    expect(cards()[0].textContent).toContain('Modules: 3');
-    expect(cards()[1].textContent).toContain('Modules: 0');
+    expect(cards()[0].textContent).toContain('Sub-modules: 3');
+    expect(cards()[1].textContent).toContain('Sub-modules: 0');
   });
 
   it('shows a message when the course has no modules', async () => {

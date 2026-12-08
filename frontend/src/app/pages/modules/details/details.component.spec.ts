@@ -95,10 +95,12 @@ describe('DetailsComponent (learning module)', () => {
     expect(subModulesServiceMock.getSubModulesByModule).toHaveBeenLastCalledWith(6);
   });
 
-  it('has a button to add a sub-module', async () => {
-    await create();
+  it('has a button to add a sub-module to this module', async () => {
+    await create('5');
 
-    const link = el.querySelector<HTMLAnchorElement>('a.btn-primary[href="/sub-modules/new"]');
+    const link = el.querySelector<HTMLAnchorElement>(
+      'a.btn-primary[href="/sub-modules/module/5/new"]',
+    );
     expect(link?.textContent?.trim()).toBe('+ Add sub-module');
   });
 

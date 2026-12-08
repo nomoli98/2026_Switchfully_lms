@@ -109,12 +109,12 @@ describe('ListingComponent (sub-modules)', () => {
     expect(cards()[1].querySelector('a')?.getAttribute('href')).toBe('/sub-modules/4/details');
   });
 
-  it('offers to add the first sub-module when the module is empty', async () => {
+  it('offers to add the first sub-module to this module when it is empty', async () => {
     subModulesServiceMock.getSubModulesByModule.mockReturnValueOnce(of([]));
 
-    await create();
+    await create(1);
 
-    const link = el.querySelector<HTMLAnchorElement>('a[href="/sub-modules/new"]');
+    const link = el.querySelector<HTMLAnchorElement>('a[href="/sub-modules/module/1/new"]');
     expect(link?.textContent?.trim()).toBe('Add the first sub-module');
   });
 

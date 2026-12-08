@@ -130,6 +130,39 @@ class LearningModuleServiceTest {
                           .isEqualTo(7L);
     }
 
+    // ---------- getAllLearningModules ----------
+
+    @Test
+    void getAllLearningModules_returnsEveryModule() {
+        when(learningModuleRepository.findAll()).thenReturn(List.of(
+                moduleWithId(1L, "Basics"),
+                moduleWithId(2L, "OOP")));
+
+        List<LearningModuleResponseDto> result = learningModuleService.getAllLearningModules();
+
+        assertThat(result).containsExactly(
+                new LearningModuleResponseDto(1L, "Basics"),
+                new LearningModuleResponseDto(2L, "OOP"));
+    }
+
+    @Test
+    void getAllLearningModules_noModules_returnsEmptyList() {
+        when(learningModuleRepository.findAll()).thenReturn(List.of());
+
+        List<LearningModuleResponseDto> result = learningModuleService.getAllLearningModules();
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getAllLearningModules_doesNotTouchCourseModulesOrSubModules() {
+        when(learningModuleRepository.findAll()).thenReturn(List.of(moduleWithId(1L, "Basics")));
+
+        learningModuleService.getAllLearningModules();
+
+        verifyNoInteractions(courseModuleRepository, subModuleRepository);
+    }
+
     // ---------- createLearningModule ----------
 
     @Test
