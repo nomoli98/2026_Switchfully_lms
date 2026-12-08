@@ -27,6 +27,12 @@ public class SubModuleController {
         return subModuleService.getAllSubModulesByLearningModule(learningModuleId);
     }
 
+    @GetMapping(produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<SubModuleResponseDto> getAllSubModules() {
+        return subModuleService.getAllSubModules();
+    }
+
     @PostMapping(consumes = "application/json", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)

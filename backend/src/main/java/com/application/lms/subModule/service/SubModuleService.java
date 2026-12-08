@@ -72,4 +72,8 @@ public class SubModuleService {
         return subModuleRepository.findById(subModuleId)
                                   .orElseThrow(() -> new SubModuleNotFoundException(subModuleId));
     }
+
+    public List<SubModuleResponseDto> getAllSubModules() {
+        return subModuleMapper.toDto(subModuleRepository.findAll());
+    }
 }

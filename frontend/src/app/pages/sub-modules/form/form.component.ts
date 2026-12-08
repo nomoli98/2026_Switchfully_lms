@@ -27,6 +27,7 @@ export class FormComponent {
   readonly editableModule = input<boolean>(true);
   readonly selectedModule = input<LearningModuleResponse>();
   readonly submitLabel = input('Submit');
+
   private readonly _learningModuleService = inject(LearningModulesService);
 
   readonly save = output<CreateSubModuleRequest>();
