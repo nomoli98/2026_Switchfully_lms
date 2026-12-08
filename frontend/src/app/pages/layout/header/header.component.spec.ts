@@ -15,6 +15,7 @@ describe('HeaderComponent (login)', () => {
 
   const keycloakMock = {
     login: vi.fn(),
+    register: vi.fn(),
     logout: vi.fn(),
     tokenParsed: { resource_access: { [environment.KEYCLOAK_CLIENT_ID]: { roles: ['student'] } } },
   };
@@ -48,6 +49,22 @@ describe('HeaderComponent (login)', () => {
   beforeEach(() => vi.clearAllMocks());
 
   describe('when not logged in', () => {
+    it('shows a Register button', async () => {
+      await setUp(false);
+
+      expect(button('Register')).toBeDefined();
+    });
+
+    it('opens the Keycloak registration page when clicking Register', async () => {
+      await setUp(false);
+
+      button('Register')!.click();
+
+      expect(keycloakMock.register).toHaveBeenCalledWith({
+        redirectUri: window.location.origin + '/auth-redirect',
+      });
+    });
+
     it('shows a Login button and no Logout button', async () => {
       await setUp(false);
 
@@ -73,11 +90,12 @@ describe('HeaderComponent (login)', () => {
   });
 
   describe('when logged in', () => {
-    it('shows Logout instead of Login', async () => {
+    it('shows Logout instead of Login and Register', async () => {
       await setUp(true);
 
       expect(button('Logout')).toBeDefined();
       expect(button('Login')).toBeUndefined();
+      expect(button('Register')).toBeUndefined();
     });
 
     it('logs out through Keycloak when clicking Logout', async () => {
