@@ -37,7 +37,7 @@ public class SubModuleService {
     }
 
     public List<SubModuleSummaryResponseDto> getAllSubModulesByLearningModule(Long moduleId) {
-        List<SubModule> subModules = subModuleRepository.findAllByModuleId(moduleId);
+        List<SubModule> subModules = subModuleRepository.findAllByModuleIdOrderByPositionAsc(moduleId);
         return subModules.stream()
                          .map((subModule -> subModuleMapper.toSummaryDto(
                                  subModule,

@@ -9,5 +9,5 @@ public interface SubModuleRepository extends JpaRepository<SubModule, Long> {
 
     Long countByModule_Id(Long id);
 
-    List<SubModule> findAllByModuleId(Long moduleId);
+    List<SubModule> findAllByModuleIdOrderByPositionAsc(Long moduleId);
 }

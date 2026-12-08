@@ -1,6 +1,5 @@
-import { Component, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, readonly, required } from '@angular/forms/signals';
-import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
 import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
@@ -24,6 +23,7 @@ export class FormComponent {
   readonly initialValue = input<CreateSubModuleRequest | null | undefined>(null);
   readonly editable = input(true);
   readonly loading = input(false);
+  readonly editableModule = input.required<boolean>();
   readonly submitLabel = input('Submit');
   private readonly _learningModuleService = inject(LearningModulesService);
 
@@ -39,7 +39,7 @@ export class FormComponent {
   protected readonly subModuleForm = form(this.model, (field) => {
     readonly(field, () => !this.editable());
     required(field.name, { message: 'Name is required' });
-    maxLength(field.name, 100, { message: 'Learning module name is too long' });
+    maxLength(field.name, 100, { message: 'Sub-module name is too long' });
     required(field.learningModuleId, { message: 'You need to select a module' });
   });
 
