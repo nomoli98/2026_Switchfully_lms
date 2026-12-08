@@ -17,8 +17,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -49,7 +48,7 @@ class LearningModuleControllerIntegrationTest {
     @Autowired
     private LearningModuleRepository learningModuleRepository;
 
-    // ---------- GET /modules/modules/{courseId} ----------
+    // ---------- GET /modules/courses/{courseId} ----------
 
     @Test
     void getAllLearningModulesByCourse_asCoach_returnsModulesWithSubModuleCountAndPosition() throws Exception {
@@ -139,6 +138,48 @@ class LearningModuleControllerIntegrationTest {
     void getAllLearningModulesByCourse_withoutToken_returns401() throws Exception {
         mockMvc.perform(get(MODULES_OF_COURSE_URL, 1L))
                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void getAllLearningModulesByCourse_returnsModulesSortedByPosition() throws Exception {
+        Course java = persistCourse("Java");
+        LearningModule third = persistModule("Third");
+        LearningModule first = persistModule("First");
+        LearningModule second = persistModule("Second");
+        linkToCourse(java, third, 3);
+        linkToCourse(java, first, 1);
+        linkToCourse(java, second, 2);
+        flushAndClear();
+
+        mockMvc.perform(get(MODULES_OF_COURSE_URL, java.getId()).with(token("coach")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("First", "Second", "Third")));
+    }
+
+    // ---------- GET /modules ----------
+
+    @Test
+    void getAllLearningModules_asCoach_returnsEveryModuleSortedByName() throws Exception {
+        persistModule("OOP");
+        persistModule("Basics");
+        flushAndClear();
+
+        mockMvc.perform(get("/modules").with(token("coach")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$[*].name", contains("Basics", "OOP")));
+    }
+
+    @Test
+    void getAllLearningModules_asStudent_returns403() throws Exception {
+        mockMvc.perform(get("/modules").with(token("student")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getAllLearningModules_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/modules"))
+                .andExpect(status().isUnauthorized());
     }
 
     // ---------- POST /modules ----------

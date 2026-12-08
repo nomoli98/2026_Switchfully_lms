@@ -57,14 +57,11 @@ describe('LearningModulesService', () => {
       { id: 2, name: 'OOP', subModuleCount: 0, position: 2 },
     ];
 
-    // NOTE: this pins the URL the service uses today. The backend serves this list at
-    // /modules/modules/{courseId}; /courses/{id} returns a single course. Update this
-    // expectation together with the service once the two are aligned.
-    it('GETs the modules of the course', () => {
+    it('GETs the modules of the course from /modules/courses/{courseId}', () => {
       let result: unknown;
       service.getLearningModulesByCourse(7).subscribe((modules) => (result = modules));
 
-      const req = http.expectOne(`${environment.BACKEND_URL}/courses/7`);
+      const req = http.expectOne(`${environment.BACKEND_URL}/modules/courses/7`);
       expect(req.request.method).toBe('GET');
       req.flush(summaries);
 
@@ -76,10 +73,71 @@ describe('LearningModulesService', () => {
       service.getLearningModulesByCourse(7).subscribe({ error: (err) => (status = err.status) });
 
       http
-        .expectOne(`${environment.BACKEND_URL}/courses/7`)
+        .expectOne(`${environment.BACKEND_URL}/modules/courses/7`)
         .flush(null, { status: 401, statusText: 'Unauthorized' });
 
       expect(status).toBe(401);
+    });
+  });
+
+  describe('getAllLearningModules', () => {
+    const modules = [
+      { id: 1, name: 'Basics' },
+      { id: 2, name: 'OOP' },
+    ];
+
+    it('GETs every module from /modules', () => {
+      let result: unknown;
+      service.getAllLearningModules().subscribe((all) => (result = all));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/modules`);
+      expect(req.request.method).toBe('GET');
+      req.flush(modules);
+
+      expect(result).toEqual(modules);
+    });
+  });
+
+  describe('assignModulesToCourse', () => {
+    const updatedList = [
+      { id: 1, name: 'Basics', subModuleCount: 3, position: 1 },
+      { id: 4, name: 'Streams', subModuleCount: 0, position: 2 },
+    ];
+
+    it('POSTs the module ids to /courses/{courseId}/modules and returns the updated list', () => {
+      let result: unknown;
+      service.assignModulesToCourse(7, [4]).subscribe((modules) => (result = modules));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/courses/7/modules`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ moduleIds: [4] });
+      req.flush(updatedList);
+
+      expect(result).toEqual(updatedList);
+    });
+
+    it('passes a 409 on to the subscriber', () => {
+      let status: number | undefined;
+      service.assignModulesToCourse(7, [1]).subscribe({ error: (err) => (status = err.status) });
+
+      http
+        .expectOne(`${environment.BACKEND_URL}/courses/7/modules`)
+        .flush(null, { status: 409, statusText: 'Conflict' });
+
+      expect(status).toBe(409);
+    });
+  });
+
+  describe('removeModuleFromCourse', () => {
+    it('DELETEs /courses/{courseId}/modules/{moduleId}', () => {
+      let completed = false;
+      service.removeModuleFromCourse(7, 4).subscribe({ complete: () => (completed = true) });
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/courses/7/modules/4`);
+      expect(req.request.method).toBe('DELETE');
+      req.flush(null, { status: 204, statusText: 'No Content' });
+
+      expect(completed).toBe(true);
     });
   });
 

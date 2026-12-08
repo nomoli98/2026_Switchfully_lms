@@ -16,7 +16,9 @@ export class CoursesService {
   }
 
   public getCoursesByClass(id: number): Observable<CourseSummaryResponse[]> {
-    return this._http.get<CourseSummaryResponse[]>(`${environment.BACKEND_URL}/class/${id}`);
+    return this._http.get<CourseSummaryResponse[]>(
+      `${environment.BACKEND_URL}/courses/class/${id}`,
+    );
   }
 
   public getCurrentCourse(id: number): Observable<CourseResponse> {
