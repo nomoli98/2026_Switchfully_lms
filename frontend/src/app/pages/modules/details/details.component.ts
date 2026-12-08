@@ -3,17 +3,17 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
 import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
+import { ListingComponent } from '@pages/sub-modules/listing/listing.component';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [EditableTitleComponent],
+  imports: [EditableTitleComponent, ListingComponent, RouterLink],
   selector: 'app-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
 })
 export class DetailsComponent {
   private readonly _learningModulesService = inject(LearningModulesService);
-
-  subModule = signal([]);
 
   readonly learningModuleId = input.required({ transform: numberAttribute });
 

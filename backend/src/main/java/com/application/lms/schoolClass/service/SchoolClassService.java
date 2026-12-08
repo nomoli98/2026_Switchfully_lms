@@ -87,4 +87,6 @@ public class SchoolClassService {
                              .orElseThrow(() -> new CoachNotFoundException(keycloakId));
     }
 
+
+
 }

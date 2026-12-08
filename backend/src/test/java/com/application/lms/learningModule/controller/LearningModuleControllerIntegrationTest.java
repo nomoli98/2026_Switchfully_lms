@@ -171,6 +171,29 @@ class LearningModuleControllerIntegrationTest {
     }
 
     @Test
+    void getAllLearningModules_asCoach_returnsEveryModuleWhetherOrNotItIsInACourse() throws Exception {
+        Course java = persistCourse("Java");
+        LearningModule basics = persistModule("Basics");
+        LearningModule oop = persistModule("OOP");
+        linkToCourse(java, basics, 1);
+        flushAndClear();
+
+        mockMvc.perform(get("/modules").with(token("coach")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[*].name", containsInAnyOrder("Basics", "OOP")))
+                .andExpect(jsonPath("$[?(@.name == 'OOP')].id").value(oop.getId().intValue()));
+    }
+
+    @Test
+    void getAllLearningModules_noModules_returnsEmptyArray() throws Exception {
+        mockMvc.perform(get("/modules").with(token("coach")))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
+
+    @Test
     void getAllLearningModules_asStudent_returns403() throws Exception {
         mockMvc.perform(get("/modules").with(token("student")))
                 .andExpect(status().isForbidden());
@@ -452,7 +475,7 @@ class LearningModuleControllerIntegrationTest {
 
     private void addSubModules(LearningModule module, int count) {
         for (int position = 1; position <= count; position++) {
-            entityManager.persist(new SubModule(null, module.getName() + " sub-module " + position, module, position));
+            entityManager.persist(new SubModule(module.getName() + " sub-module " + position, module, (long) position));
         }
     }
 

@@ -152,6 +152,15 @@ class LearningModuleServiceTest {
         assertThat(learningModuleService.getAllLearningModules()).isEmpty();
     }
 
+    @Test
+    void getAllLearningModules_doesNotTouchCourseModulesOrSubModules() {
+        when(learningModuleRepository.findAll()).thenReturn(List.of(moduleWithId(1L, "Basics")));
+
+        learningModuleService.getAllLearningModules();
+
+        verifyNoInteractions(courseModuleRepository, subModuleRepository);
+    }
+
     // ---------- createLearningModule ----------
 
     @Test

@@ -45,6 +45,10 @@ export class LearningModulesService {
     );
   }
 
+  public getLearningModules(): Observable<LearningModuleResponse[]> {
+    return this._http.get<LearningModuleResponse[]>(`${environment.BACKEND_URL}/modules`);
+  }
+
   public getCurrentLearningModule(id: number): Observable<LearningModuleResponse> {
     return this._http.get<LearningModuleResponse>(`${environment.BACKEND_URL}/modules/${id}`);
   }

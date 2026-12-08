@@ -1,0 +1,8 @@
+<div class="container m-3 p-3 bg-primary-subtle border border-primary rounded-2">
+  @if (subModule.hasValue()) {
+    <app-editable-title [title]="subModule.value().name" [editName]="editName"/>
+  }
+  @if (codelabs()) {
+    <!--  <app-module-listing>  -->
+  }
+</div>
