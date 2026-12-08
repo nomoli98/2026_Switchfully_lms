@@ -1,7 +1,5 @@
 package com.application.lms.schoolClass.mappers;
 
-import com.application.lms.course.domain.Course;
-import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
@@ -11,7 +9,6 @@ import com.application.lms.user.domain.User;
 import com.application.lms.user.dtos.UserResponseDto;
 import org.springframework.stereotype.Component;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,19 +21,15 @@ public class SchoolClassMapper {
                                                                            c.getEmail(),
                                                                            c.getDisplayName()))
                                              .collect(Collectors.toSet());
-        Set<CourseResponseDto> courses = entity.getClassCourses().stream()
-                                               .map(c -> new CourseResponseDto(c.getId(),
-                                                                               c.getName()))
-                                               .collect(Collectors.toSet());
         return new SchoolClassResponseDto(
                 entity.getId(), entity.getName(),
                 entity.getStartDate(), entity.getEndDate(),
-                coaches, courses);
+                coaches);
     }
 
     public SchoolClassSummaryResponseDto toSummaryDto(SchoolClass schoolClass,
                                                       Long studentCount,
-                                                      Integer courseCount,
+                                                      Long courseCount,
                                                       Integer coachCount,
                                                       Status status) {
         return new SchoolClassSummaryResponseDto(schoolClass.getId(),
@@ -53,7 +46,6 @@ public class SchoolClassMapper {
         return new SchoolClass(requestDto.name(),
                                requestDto.startDate(),
                                requestDto.endDate(),
-                               coaches,
-                               new HashSet<Course>());
+                               coaches);
     }
 }

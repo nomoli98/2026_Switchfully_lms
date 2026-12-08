@@ -9,7 +9,7 @@ public record SchoolClassSummaryResponseDto(Long id,
                                             LocalDate startDate,
                                             LocalDate endDate,
                                             Long studentCount,
-                                            Integer courseCount,
+                                            Long courseCount,
                                             Integer coachCount,
                                             Status status) {
 }

@@ -34,6 +34,7 @@ class FlywayMigrationTest {
     @ParameterizedTest
     @CsvSource({
             "course_module, course_module_unique",
+            "class_course, class_course_unique",
             "codelab_progress, codelab_progress_unique"
     })
     void migrationCreatesUniqueConstraint(String tableName, String constraintName) {

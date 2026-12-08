@@ -4,6 +4,6 @@ public record LearningModuleSummaryResponseDto(
         Long id,
         String name,
         Long subModuleCount,
-        Integer position
+        Long position
 ) {
 }

@@ -3,6 +3,7 @@ package com.application.lms.schoolClass.controller;
 import com.application.lms.classEnrollment.domain.ClassEnrollment;
 import com.application.lms.course.domain.Course;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import com.application.lms.user.domain.User;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -167,7 +168,7 @@ class SchoolClassControllerIntegrationTest {
                .andExpect(jsonPath("$.endDate").value("2027-06-30"))
                .andExpect(jsonPath("$.coaches", hasSize(1)))
                .andExpect(jsonPath("$.coaches[0].email").value("kc-coach@example.com"))
-               .andExpect(jsonPath("$.courses", hasSize(0)));
+               .andExpect(jsonPath("$.courses").doesNotExist());
     }
 
     @Test
@@ -263,8 +264,12 @@ class SchoolClassControllerIntegrationTest {
     }
 
     private SchoolClass persistClass(String name, LocalDate start, LocalDate end, Set<User> coaches, Set<Course> courses) {
-        SchoolClass schoolClass = new SchoolClass(name, start, end, new HashSet<>(coaches), new HashSet<>(courses));
+        SchoolClass schoolClass = new SchoolClass(name, start, end, new HashSet<>(coaches));
         entityManager.persist(schoolClass);
+        long position = 1;
+        for (Course course : courses) {
+            entityManager.persist(new SchoolClassCourse(schoolClass, course, position++));
+        }
         return schoolClass;
     }
 

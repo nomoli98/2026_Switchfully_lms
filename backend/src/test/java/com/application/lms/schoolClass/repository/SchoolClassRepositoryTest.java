@@ -89,7 +89,7 @@ class SchoolClassRepositoryTest {
 
     private void persistClass(String name, Set<User> coaches) {
         entityManager.persist(new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                new HashSet<>(coaches), new HashSet<>()));
+                new HashSet<>(coaches)));
     }
 
     private void flushAndClear() {

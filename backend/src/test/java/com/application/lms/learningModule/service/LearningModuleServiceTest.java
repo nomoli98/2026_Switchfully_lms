@@ -59,22 +59,22 @@ class LearningModuleServiceTest {
         LearningModule basics = moduleWithId(1L, "Basics");
         LearningModule oop = moduleWithId(2L, "OOP");
         when(courseModuleRepository.getAllByCourse_Id(COURSE_ID)).thenReturn(List.of(
-                new CourseModule(COURSE, basics, 1),
-                new CourseModule(COURSE, oop, 2)));
+                new CourseModule(COURSE, basics, 1L),
+                new CourseModule(COURSE, oop, 2L)));
         when(subModuleRepository.countByModule_Id(1L)).thenReturn(3L);
         when(subModuleRepository.countByModule_Id(2L)).thenReturn(5L);
 
         List<LearningModuleSummaryResponseDto> result = learningModuleService.getAllLearningModulesByCourse(COURSE_ID);
 
         assertThat(result).containsExactly(
-                new LearningModuleSummaryResponseDto(1L, "Basics", 3L, 1),
-                new LearningModuleSummaryResponseDto(2L, "OOP", 5L, 2));
+                new LearningModuleSummaryResponseDto(1L, "Basics", 3L, 1L),
+                new LearningModuleSummaryResponseDto(2L, "OOP", 5L, 2L));
     }
 
     @Test
     void getAllLearningModulesByCourse_moduleWithoutSubModules_hasSubModuleCountZero() {
         when(courseModuleRepository.getAllByCourse_Id(COURSE_ID))
-                .thenReturn(List.of(new CourseModule(COURSE, moduleWithId(1L, "Basics"), 1)));
+                .thenReturn(List.of(new CourseModule(COURSE, moduleWithId(1L, "Basics"), 1L)));
         when(subModuleRepository.countByModule_Id(1L)).thenReturn(0L);
 
         List<LearningModuleSummaryResponseDto> result = learningModuleService.getAllLearningModulesByCourse(COURSE_ID);
@@ -107,9 +107,9 @@ class LearningModuleServiceTest {
     @Test
     void getAllLearningModulesByCourse_keepsTheOrderOfTheRepository() {
         when(courseModuleRepository.getAllByCourse_Id(COURSE_ID)).thenReturn(List.of(
-                new CourseModule(COURSE, moduleWithId(3L, "C"), 3),
-                new CourseModule(COURSE, moduleWithId(1L, "A"), 1),
-                new CourseModule(COURSE, moduleWithId(2L, "B"), 2)));
+                new CourseModule(COURSE, moduleWithId(3L, "C"), 3L),
+                new CourseModule(COURSE, moduleWithId(1L, "A"), 1L),
+                new CourseModule(COURSE, moduleWithId(2L, "B"), 2L)));
         when(subModuleRepository.countByModule_Id(any())).thenReturn(1L);
 
         List<LearningModuleSummaryResponseDto> result = learningModuleService.getAllLearningModulesByCourse(COURSE_ID);
@@ -120,14 +120,14 @@ class LearningModuleServiceTest {
     @Test
     void getAllLearningModulesByCourse_usesThePositionOfTheCourseModuleLink() {
         when(courseModuleRepository.getAllByCourse_Id(COURSE_ID))
-                .thenReturn(List.of(new CourseModule(COURSE, moduleWithId(1L, "Basics"), 7)));
+                .thenReturn(List.of(new CourseModule(COURSE, moduleWithId(1L, "Basics"), 7L)));
         when(subModuleRepository.countByModule_Id(1L)).thenReturn(0L);
 
         List<LearningModuleSummaryResponseDto> result = learningModuleService.getAllLearningModulesByCourse(COURSE_ID);
 
         assertThat(result).singleElement()
                           .extracting(LearningModuleSummaryResponseDto::position)
-                          .isEqualTo(7);
+                          .isEqualTo(7L);
     }
 
     // ---------- createLearningModule ----------

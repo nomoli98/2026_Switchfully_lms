@@ -5,6 +5,7 @@ import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.courseModule.domain.CourseModule;
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -362,7 +363,7 @@ class CourseControllerIntegrationTest {
     }
 
     private void addModules(Course course, int count) {
-        for (int position = 1; position <= count; position++) {
+        for (long position = 1; position <= count; position++) {
             LearningModule module = new LearningModule(course.getName() + " module " + position);
             entityManager.persist(module);
             entityManager.persist(new CourseModule(course, module, position));
@@ -371,8 +372,12 @@ class CourseControllerIntegrationTest {
 
     private SchoolClass persistClass(String name, Set<Course> courses) {
         SchoolClass schoolClass = new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                                                  new HashSet<>(), new HashSet<>(courses));
+                                                  new HashSet<>());
         entityManager.persist(schoolClass);
+        long position = 1;
+        for (Course course : courses) {
+            entityManager.persist(new SchoolClassCourse(schoolClass, course, position++));
+        }
         return schoolClass;
     }
 

@@ -9,6 +9,7 @@ import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.notFound.CourseNotFoundException;
+import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,18 +21,22 @@ import java.util.List;
 public class CourseService {
     private final CourseRepository courseRepository;
     private final CourseModuleRepository courseModuleRepository;
+    private final SchoolClassCourseRepository schoolClassCourseRepository;
     private final CourseMapper courseMapper;
 
     public CourseService(CourseRepository courseRepository,
-                         CourseModuleRepository courseModuleRepository, CourseMapper courseMapper) {
+                         CourseModuleRepository courseModuleRepository,
+                         SchoolClassCourseRepository schoolClassCourseRepository,
+                         CourseMapper courseMapper) {
         this.courseRepository = courseRepository;
         this.courseModuleRepository = courseModuleRepository;
+        this.schoolClassCourseRepository = schoolClassCourseRepository;
         this.courseMapper = courseMapper;
     }
 
     @Transactional(readOnly = true)
     public List<CourseSummaryResponseDto> getAllCoursesByClass(Long classId) {
-        List<Course> courses = courseRepository.getAllByClassesId(classId);
+        List<Course> courses = schoolClassCourseRepository.getAllByClassesId(classId);
         List<CourseSummaryResponseDto> responseCourses = new ArrayList<>();
         for (Course course : courses) {
             Long moduleCount = courseModuleRepository.countByCourse_Id(course.getId());
@@ -65,4 +70,5 @@ public class CourseService {
         return courseRepository.findById(courseId)
                                .orElseThrow(() -> new CourseNotFoundException(courseId));
     }
+
 }
