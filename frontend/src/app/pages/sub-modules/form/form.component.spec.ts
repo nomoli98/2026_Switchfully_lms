@@ -84,7 +84,7 @@ describe('FormComponent (sub-module)', () => {
     it('lists every module after a placeholder option', async () => {
       await create();
 
-      expect(optionTexts()).toEqual(['Select your module', 'Basics', 'OOP']);
+      expect(optionTexts()).toEqual(['Select your module', 'Select later', 'Basics', 'OOP']);
     });
 
     it('disables submit while the form is empty', async () => {
@@ -118,6 +118,25 @@ describe('FormComponent (sub-module)', () => {
       await submit();
 
       expect(emitted).toEqual([{ name: 'Variables', learningModuleId: 2 }]);
+    });
+
+    it('emits module id 0 when "Select later" is chosen', async () => {
+      await create();
+
+      await typeName('Variables');
+      await selectModule(0);
+      await submit();
+
+      expect(emitted).toEqual([{ name: 'Variables', learningModuleId: 0 }]);
+    });
+
+    it('shows the new required message after the module select was touched and left empty', async () => {
+      await create();
+
+      moduleSelect()!.dispatchEvent(new Event('blur'));
+      await fixture.whenStable();
+
+      expect(errorTexts()).toContain('You need to select an option');
     });
 
     it('does not emit when the form is invalid', async () => {

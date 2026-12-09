@@ -99,25 +99,21 @@ describe('CodelabsService', () => {
   });
 
   describe('updateCodelab', () => {
-    it('PUTs the new details to the codelab and returns the updated codelab', () => {
+    it('PUTs the new name to the codelab and returns the updated codelab', () => {
       let result: unknown;
-      service
-        .updateCodelab(7, { name: 'Hello Java', subModuleId: 4 })
-        .subscribe((codelab) => (result = codelab));
+      service.updateCodelab(7, { name: 'Hello Java' }).subscribe((codelab) => (result = codelab));
 
       const req = http.expectOne(`${environment.BACKEND_URL}/codelabs/7`);
       expect(req.request.method).toBe('PUT');
-      expect(req.request.body).toEqual({ name: 'Hello Java', subModuleId: 4 });
-      req.flush({ ...helloWorld, name: 'Hello Java', subModuleId: 4 });
+      expect(req.request.body).toEqual({ name: 'Hello Java' });
+      req.flush({ ...helloWorld, name: 'Hello Java' });
 
-      expect(result).toEqual({ ...helloWorld, name: 'Hello Java', subModuleId: 4 });
+      expect(result).toEqual({ ...helloWorld, name: 'Hello Java' });
     });
 
     it('passes a backend error on to the subscriber', () => {
       let status: number | undefined;
-      service
-        .updateCodelab(7, { name: '', subModuleId: 3 })
-        .subscribe({ error: (err) => (status = err.status) });
+      service.updateCodelab(7, { name: '' }).subscribe({ error: (err) => (status = err.status) });
 
       http
         .expectOne(`${environment.BACKEND_URL}/codelabs/7`)
