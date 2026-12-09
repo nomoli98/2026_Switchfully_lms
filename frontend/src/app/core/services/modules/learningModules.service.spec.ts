@@ -108,7 +108,7 @@ describe('LearningModulesService', () => {
       let result: unknown;
       service.assignModulesToCourse(7, [4]).subscribe((modules) => (result = modules));
 
-      const req = http.expectOne(`${environment.BACKEND_URL}/courses/7/modules`);
+      const req = http.expectOne(`${environment.BACKEND_URL}/course/7/modules`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({ moduleIds: [4] });
       req.flush(updatedList);
