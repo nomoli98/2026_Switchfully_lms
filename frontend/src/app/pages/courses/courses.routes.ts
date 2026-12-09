@@ -13,4 +13,11 @@ export const routes: Routes = [
     path: ':courseId/details',
     loadComponent: () => import('./details/details.component').then((m) => m.DetailsComponent),
   },
+  {
+    path: 'class/:classId/new',
+    loadComponent: () =>
+      import('./prefilled-create/prefilled-create.component').then(
+        (m) => m.PrefilledCreateComponent,
+      ),
+  },
 ];

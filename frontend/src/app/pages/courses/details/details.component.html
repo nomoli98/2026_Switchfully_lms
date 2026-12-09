@@ -2,7 +2,7 @@
   @if (course.hasValue()) {
     <app-editable-title [title]="course.value().name" [editName]="editName"/>
   }
-  @if (module()) {
-    <app-module-listing [courseId]="courseId()"/>
+  @if (learningModules()) {
+    <app-module-listing [learningModules]="learningModules()"/>
   }
 </div>

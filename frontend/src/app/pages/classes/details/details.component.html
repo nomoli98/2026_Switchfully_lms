@@ -1,0 +1,27 @@
+<div class="container py-4">
+  <div class="card border-1 border-primary-subtle shadow-sm mb-4">
+    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="flex-grow-1">
+        <p class="text-uppercase small fw-semibold text-primary mb-1">Class</p>
+        @if (class.hasValue()) {
+          <app-editable-title [title]="class.value().name" [editName]="editName"/>
+        } @else if (class.isLoading()) {
+          <p class="placeholder-glow mb-0" aria-busy="true">
+            <span class="placeholder placeholder-lg col-6"></span>
+          </p>
+        } @else {
+          <div class="alert alert-danger py-2 mb-0" role="alert">
+            This class could not be loaded.
+          </div>
+        }
+      </div>
+
+      <a class="btn btn-primary" [routerLink]="['/courses/class', classId(), 'new']">
+        + Add new course
+      </a>
+
+    </div>
+  </div>
+
+  <app-course-listing [courses]="courses()"/>
+</div>

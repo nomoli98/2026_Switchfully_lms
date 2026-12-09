@@ -1,18 +1,23 @@
 package com.application.lms.schoolClass.service;
 
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
+import com.application.lms.course.domain.Course;
+import com.application.lms.course.dtos.CourseResponseDto;
+import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CoachNotFoundException;
+import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
+import com.application.lms.schoolClass.dtos.UpdateClassNameRequestDto;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -87,6 +92,21 @@ public class SchoolClassService {
                              .orElseThrow(() -> new CoachNotFoundException(keycloakId));
     }
 
+    @Transactional(readOnly = true)
+    public SchoolClassResponseDto getClassById (Long classId) {
+        SchoolClass schoolClass = findById(classId);
+        return schoolClassMapper.toDto(schoolClass);
+    }
 
+    public SchoolClassResponseDto updateClass(Long classId, UpdateClassNameRequestDto updateDto) {
+        SchoolClass schoolClass = findById(classId);
+        schoolClass.changeName(updateDto.name().trim());
+        return schoolClassMapper.toDto(schoolClass);
+    }
+
+    private SchoolClass findById(Long classId) {
+        return schoolClassRepository.findById(classId)
+                               .orElseThrow(() -> new ClassNotFoundException(classId));
+    }
 
 }

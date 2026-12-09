@@ -48,7 +48,7 @@ class CourseMapperTest {
 
     @Test
     void toDomain_createsCourseWithNameAndNoId() {
-        Course course = courseMapper.toDomain(new CourseRequestDto("Spring Boot"));
+        Course course = courseMapper.toDomain(new CourseRequestDto("Spring Boot", null));
 
         assertThat(course.getName()).isEqualTo("Spring Boot");
         assertThat(course.getId()).isNull();

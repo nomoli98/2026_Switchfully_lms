@@ -1,0 +1,139 @@
+@if (label) {
+  <label class="form-label" [id]="labelId" (click)="trigger.focus()">
+    {{ label }}
+  </label>
+}
+
+<div
+  class="app-select position-relative"
+  [class.is-open]="isOpen"
+  [class.is-invalid]="showInvalid"
+>
+  <div
+    #trigger
+    class="form-select app-select__trigger"
+    [class.is-invalid]="showInvalid"
+    [class.disabled]="isDisabled"
+    [class.app-select__trigger--clearable]="clearable && hasValue && !isDisabled"
+    role="combobox"
+    [id]="id"
+    [attr.tabindex]="isDisabled ? -1 : 0"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen"
+    [attr.aria-controls]="listboxId"
+    [attr.aria-labelledby]="label ? labelId : null"
+    [attr.aria-label]="label ? null : placeholder"
+    [attr.aria-disabled]="isDisabled"
+    [attr.aria-invalid]="showInvalid"
+    [attr.aria-activedescendant]="searchable ? null : activeOptionId"
+    (click)="toggle()"
+    (keydown)="onKeydown($event)"
+    (blur)="onTriggerBlur()"
+  >
+    @if (hasValue) {
+      <span class="app-select__value">{{ displayText }}</span>
+      @if (multiple) {
+        <span class="visually-hidden">, {{ selectedOptions.length }} selected</span>
+      }
+    } @else {
+      <span class="app-select__placeholder">{{ placeholder }}</span>
+    }
+  </div>
+
+  @if (clearable && hasValue && !isDisabled) {
+    <button
+      type="button"
+      class="btn-close app-select__clear"
+      aria-label="Clear selection"
+      (click)="clear($event)"
+    ></button>
+  }
+
+  @if (isOpen) {
+    <div class="dropdown-menu show w-100 app-select__menu">
+      @if (searchable) {
+        <div class="px-2 pb-2">
+          <input
+            #searchInput
+            type="text"
+            class="form-control form-control-sm"
+            autocomplete="off"
+            aria-label="Filter options"
+            aria-autocomplete="list"
+            [attr.aria-controls]="listboxId"
+            [attr.aria-activedescendant]="activeOptionId"
+            [placeholder]="searchPlaceholder"
+            [value]="searchTerm"
+            (input)="onSearch($any($event.target).value)"
+            (keydown)="onKeydown($event)"
+          />
+        </div>
+      }
+
+      @if (multiple && showHideSelectedToggle) {
+        <div class="form-check form-switch mx-3 mb-2 app-select__hide-toggle">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            [id]="id + '-hide-selected'"
+            [checked]="hideSelectedActive"
+            (mousedown)="$event.preventDefault()"
+            (change)="toggleHideSelected()"
+          />
+          <label class="form-check-label small" [for]="id + '-hide-selected'">
+            {{ hideSelectedLabel }}
+            @if (hasValue) {
+              <span class="text-body-secondary">({{ selectedOptions.length }})</span>
+            }
+          </label>
+        </div>
+      }
+
+      <ul
+        class="list-unstyled mb-0 app-select__list"
+        role="listbox"
+        [id]="listboxId"
+        [attr.aria-multiselectable]="multiple || null"
+        [attr.aria-labelledby]="label ? labelId : null"
+        [attr.aria-label]="label ? null : placeholder"
+      >
+        @for (option of filteredOptions; track $index; let i = $index) {
+          <li
+            role="option"
+            class="dropdown-item"
+            [id]="optionId(i)"
+            [class.d-flex]="multiple"
+            [class.align-items-center]="multiple"
+            [class.active]="isSelected(option) && !multiple"
+            [class.app-select__item--focused]="i === activeIndex"
+            [class.disabled]="option.disabled"
+            [attr.aria-selected]="isSelected(option)"
+            [attr.aria-disabled]="option.disabled || null"
+            (mousedown)="$event.preventDefault()"
+            (click)="select(option)"
+            (mouseenter)="onHover(i, option)"
+          >
+            @if (multiple) {
+              <input
+                class="form-check-input mt-0 me-2 flex-shrink-0"
+                type="checkbox"
+                tabindex="-1"
+                aria-hidden="true"
+                [checked]="isSelected(option)"
+                [disabled]="option.disabled"
+              />
+            }
+            <span class="text-truncate">{{ option.label }}</span>
+          </li>
+        } @empty {
+          <li class="dropdown-item-text text-body-secondary">{{ emptyText }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>
+
+@if (showInvalid) {
+  <div class="invalid-feedback d-block">{{ errorMessage }}</div>
+}
