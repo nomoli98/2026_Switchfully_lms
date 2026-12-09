@@ -1,1 +1,2 @@
-<p>prefilled-create works!</p>
+<app-codelab-form method="Create new codelab" [loading]="isLoading()" (save)="create($event)"
+                  [editableSubModule]=false [selectedSubModule]="subModule.value()"/>
