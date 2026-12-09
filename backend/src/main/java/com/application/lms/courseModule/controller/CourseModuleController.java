@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "course/{courseId}/modules")
+@RequestMapping(path = "courses/{courseId}/modules")
 public class CourseModuleController {
 
     private final CourseModuleService courseModuleService;
