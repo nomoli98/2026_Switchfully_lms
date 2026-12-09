@@ -32,8 +32,7 @@ public class ClassEnrollment {
     protected ClassEnrollment() {
     }
 
-    public ClassEnrollment(Long id, User student, SchoolClass schoolClass, LocalDate joinedAt, LocalDate leftAt) {
-        this.id = id;
+    public ClassEnrollment(User student, SchoolClass schoolClass, LocalDate joinedAt, LocalDate leftAt) {
         this.student = student;
         this.schoolClass = schoolClass;
         this.joinedAt = joinedAt;

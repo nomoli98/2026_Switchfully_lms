@@ -10,17 +10,17 @@
         <!--        <li class="nav-item">-->
         <!--          <a class="nav-link active" aria-current="page" routerLink="">Home</a>-->
         <!--        </li>-->
-        @if (role() === 'coach') {
+        @if (auth.isCoach()) {
           <li>
             <a class="nav-link active" routerLink="/dashboard">Dashboard</a>
           </li>
         }
       </ul>
       <div class="d-flex align-items-center">
-        @if (authenticated()) {
+        @if (auth.authenticated()) {
           <span class="navbar-text me-2 text-capitalize">Hello
-            @if (role() === 'coach') {
-            {{role()}}
+            @if (auth.isCoach()) {
+              coach
             }
             {{ currentUser()?.displayName }}!</span>
           <a class="nav-link me-2" routerLink="/profile">

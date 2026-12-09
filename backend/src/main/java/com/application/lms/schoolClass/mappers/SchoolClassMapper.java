@@ -9,6 +9,7 @@ import com.application.lms.user.domain.User;
 import com.application.lms.user.dtos.UserResponseDto;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,6 +26,10 @@ public class SchoolClassMapper {
                 entity.getId(), entity.getName(),
                 entity.getStartDate(), entity.getEndDate(),
                 coaches);
+    }
+
+    public List<SchoolClassResponseDto> toDto(List<SchoolClass> schoolClasses) {
+        return schoolClasses.stream().map(this::toDto).toList();
     }
 
     public SchoolClassSummaryResponseDto toSummaryDto(SchoolClass schoolClass,

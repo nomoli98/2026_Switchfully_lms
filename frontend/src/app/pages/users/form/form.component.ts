@@ -1,4 +1,4 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import {
   FormField,
   form,
@@ -10,9 +10,16 @@ import {
 } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
+import { AuthService } from '@core/services/auth/auth.service';
+import { ClassesService } from '@core/services/classes/classes.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 interface ProfileFormModel {
   displayName: string;
+}
+
+interface currentClassFormModel {
+  currentClassId: number;
 }
 
 @Component({
@@ -26,8 +33,11 @@ export class FormComponent {
   readonly editable = input.required<boolean>();
   readonly saved = output<string>();
   readonly cancelled = output<void>();
+  protected readonly auth = inject(AuthService);
+  private readonly _classesService = inject(ClassesService);
 
   private readonly model = signal<ProfileFormModel>({ displayName: '' });
+  private readonly classModel = signal<currentClassFormModel>({ currentClassId: 0 });
 
   readonly profileForm = form(this.model, (path) => {
     required(path.displayName, { message: 'Display name is required.' });
@@ -49,4 +59,6 @@ export class FormComponent {
       return undefined;
     });
   }
+
+  readonly futureClasses = toSignal(this._classesService.getAllFutureClasses());
 }

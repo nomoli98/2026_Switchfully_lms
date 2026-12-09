@@ -17,4 +17,8 @@ export class ClassesService {
   public getClassesByCoaches(): Observable<ClassSummaryResponse[]> {
     return this._http.get<ClassSummaryResponse[]>(`${environment.BACKEND_URL}/classes/mine`);
   }
+
+  public getAllFutureClasses(): Observable<ClassResponse[]> {
+    return this._http.get<ClassResponse[]>(`${environment.BACKEND_URL}/classes/future`);
+  }
 }

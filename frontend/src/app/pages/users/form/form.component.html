@@ -14,6 +14,27 @@
       }
     </div>
 
+    @if (auth.isStudent()) {
+      <div class="form-field">
+        <label>Current class</label>
+        @if (futureClasses()) {
+          <select [formField]="profileForm.currentClassId" class="form-select"
+                  [class.is-invalid]="subModuleForm.learningModuleId().touched() && subModuleForm.learningModuleId().invalid()">
+            @if (selectedModule()) {
+              <option [value]="selectedModule()!.id">{{ selectedModule()!.name }}</option>
+            } @else {
+              <option value="" disabled hidden>Select your class</option>
+              @for (m of modules(); track m.id) {
+                <option [value]="m.id">{{ m.name }}</option>
+              }
+            }
+          </select>
+        }
+      </div>
+    }
+
+
+
     <div class="text-end">
       @if (editable()) {
         <button type="button" class="btn btn-outline-secondary mx-1" (click)="cancelled.emit()">Cancel</button>
