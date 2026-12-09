@@ -540,7 +540,7 @@ class SubModuleControllerIntegrationTest {
 
     private void addCodelabs(SubModule subModule, int count) {
         for (int position = 1; position <= count; position++) {
-            entityManager.persist(new Codelab(null, subModule.getName() + " codelab " + position, subModule, position));
+            entityManager.persist(new Codelab(subModule.getName() + " codelab " + position, subModule, (long) position));
         }
     }
 
