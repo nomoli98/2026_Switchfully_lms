@@ -39,6 +39,10 @@ public class ClassEnrollment {
         this.leftAt = leftAt;
     }
 
+    public void leave(LocalDate leftAt) {
+        this.leftAt = leftAt;
+    }
+
     public Long getId() {
         return id;
     }

@@ -47,7 +47,7 @@ describe('FormComponent', () => {
     await setUp(false);
 
     expect(displayNameInput().readOnly).toBe(true);
-    expect(el.querySelector('a[href="/user/edit"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/users/edit"]')).not.toBeNull();
   });
 
   it('is editable in edit mode', async () => {

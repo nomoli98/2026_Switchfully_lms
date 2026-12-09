@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import Keycloak from 'keycloak-js';
@@ -16,7 +16,7 @@ describe('EditComponent', () => {
     getCurrentUser: vi.fn(() => of(anna)),
     updateDisplayName: vi.fn(() => of({ ...anna, displayName: 'Anna B' })),
   };
-  const routerMock = { navigateByUrl: vi.fn() };
+  let routerMock: { navigateByUrl: ReturnType<typeof vi.spyOn> };
   const keycloakMock = { login: vi.fn() };
 
   beforeEach(async () => {
@@ -25,11 +25,14 @@ describe('EditComponent', () => {
       imports: [EditComponent],
       providers: [
         { provide: UserService, useValue: userServiceMock },
-        { provide: Router, useValue: routerMock },
+        provideRouter([{ path: '**', children: [] }]),
         { provide: Keycloak, useValue: keycloakMock },
       ],
     }).compileComponents();
 
+    routerMock = {
+      navigateByUrl: vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true),
+    };
     fixture = TestBed.createComponent(EditComponent);
     component = fixture.componentInstance;
     el = fixture.nativeElement as HTMLElement;

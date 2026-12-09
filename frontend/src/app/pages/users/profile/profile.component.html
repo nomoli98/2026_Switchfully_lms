@@ -1,3 +1,27 @@
-@if (user(); as user) {
-  <app-user-form [user]="user" [editable]="false" />
-}
+<div class="lms-page">
+  <main class="lms-page-content">
+    @if (user(); as user) {
+      <section class="lms-card flex-row flex-wrap align-items-center gap-4 p-4">
+        <div class="lms-avatar" aria-hidden="true">{{ initials() }}</div>
+        <div class="d-flex flex-column gap-1 flex-grow-1" style="min-width: 0">
+          <h1 class="h3 fw-semibold mb-0">{{ user.displayName }}</h1>
+          <span class="text-body-secondary">{{ user.email }}</span>
+          @if (role(); as role) {
+            <span class="lms-pill align-self-start mt-1">{{ role }}</span>
+          }
+        </div>
+      </section>
+
+      <div class="row g-4">
+        <div [class]="auth.isStudent() ? 'col-md-6' : 'col-12'">
+          <app-user-form class="d-block h-100" [user]="user" [editable]="false" />
+        </div>
+        @if (auth.isStudent()) {
+          <div class="col-md-6">
+            <app-user-class class="d-block h-100" [editable]="false" />
+          </div>
+        }
+      </div>
+    }
+  </main>
+</div>

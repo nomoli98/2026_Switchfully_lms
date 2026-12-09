@@ -1,7 +1,9 @@
+import { ClassResponse } from '@core/dtos/responses/classes/class.response';
+
 export interface ClassEnrollmentResponse {
-  id: number,
-  studentId: number,
-  classId: number,
-  joinedAt: string,
-  leftAt: string
+  id: number;
+  studentId: number;
+  schoolClass: ClassResponse;
+  joinedAt: string;
+  leftAt: string | null;
 }

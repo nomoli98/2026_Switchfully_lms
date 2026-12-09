@@ -1,0 +1,95 @@
+<section class="lms-card">
+  <div class="lms-card-header">
+    <h2 class="lms-section-title">My class</h2>
+    @if (!editable()) {
+      <a class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+         [routerLink]="CHANGE_CLASS_URL">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+        </svg>
+        Change class
+      </a>
+    }
+  </div>
+
+  @if (enrollment() === undefined) {
+    <p class="text-body-secondary mb-0">Loading your class…</p>
+  } @else if (editable()) {
+    <p class="text-body-secondary mb-0" data-testid="current-class">
+      @if (currentClass(); as schoolClass) {
+        Currently in <strong class="text-body">{{ schoolClass.name }}</strong>
+      } @else {
+        You haven't joined a class yet.
+      }
+    </p>
+
+    <form (submit)="join($event)" novalidate>
+      <div class="d-flex gap-2 align-items-end flex-wrap">
+        <div class="flex-grow-1" style="min-width: 260px">
+          <label for="classId" class="form-label fw-medium">Choose your class</label>
+          <select id="classId" class="form-select" [formField]="classForm.classId"
+                  [class.is-invalid]="classForm.classId().touched() && classForm.classId().invalid()">
+            <option value="" disabled>Select a class</option>
+            @for (c of choices(); track c.id) {
+              <option [value]="c.id">{{ c.name }} (starts {{ c.startDate | date: 'd MMM y' }})</option>
+            }
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary px-4" [disabled]="joining() || choices().length === 0">
+          Join class
+        </button>
+      </div>
+      @if (classForm.classId().touched() && classForm.classId().invalid()) {
+        <div class="text-danger small mt-1">{{ classForm.classId().errors()[0].message }}</div>
+      }
+      @if (error(); as message) {
+        <div class="text-danger small mt-1" role="alert">{{ message }}</div>
+      }
+      @if (futureClasses() && choices().length === 0) {
+        <div class="text-body-secondary small mt-1">There are no upcoming classes to join right now.</div>
+      }
+    </form>
+
+    <p class="small text-body-secondary d-flex gap-2 mb-0">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 mt-1">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 16v-4"></path>
+        <path d="M12 8h.01"></path>
+      </svg>
+      Only classes that haven't started yet are listed. Joining a new class moves you out of your current one.
+    </p>
+  } @else if (currentClass(); as schoolClass) {
+    <div class="d-flex align-items-center gap-3">
+      <div class="lms-icon-tile" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+          <path d="M6 12v5c3 2 9 2 12 0v-5"></path>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="fs-6 fw-semibold" data-testid="current-class">{{ schoolClass.name }}</div>
+        <div class="small text-body-secondary">
+          {{ schoolClass.startDate | date: 'd MMM y' }} – {{ schoolClass.endDate | date: 'd MMM y' }}
+        </div>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      @if (daysUntilStart(); as days) {
+        <span class="lms-pill lms-pill-warning">Starts in {{ days }} {{ days === 1 ? 'day' : 'days' }}</span>
+      }
+      @for (coach of schoolClass.coaches; track coach.id) {
+        <span class="lms-pill lms-pill-muted">Coach: {{ coach.displayName }}</span>
+      }
+    </div>
+  } @else {
+    <div class="border border-primary-subtle rounded-3 p-3 d-flex flex-column align-items-start gap-2"
+         style="border-style: dashed !important" data-testid="no-class">
+      <span class="text-body-secondary">You haven't joined a class yet.</span>
+      <a class="fw-semibold" [routerLink]="CHANGE_CLASS_URL">Choose your class</a>
+    </div>
+  }
+</section>

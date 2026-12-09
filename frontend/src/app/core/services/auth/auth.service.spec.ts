@@ -1,15 +1,40 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import Keycloak from 'keycloak-js';
+import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
+import { environment } from '@env/environment';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
-  let service: AuthService;
+  function setUp(authenticated: boolean, roles: string[]) {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: Keycloak,
+          useValue: {
+            authenticated,
+            tokenParsed: { resource_access: { [environment.KEYCLOAK_CLIENT_ID]: { roles } } },
+          },
+        },
+        {
+          provide: KEYCLOAK_EVENT_SIGNAL,
+          useValue: signal({ type: KeycloakEventType.KeycloakAngularInit }),
+        },
+      ],
+    });
+    return TestBed.inject(AuthService);
+  }
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(AuthService);
+  it('knows the roles of a logged-in student', () => {
+    const auth = setUp(true, ['student']);
+    expect(auth.authenticated()).toBe(true);
+    expect(auth.isStudent()).toBe(true);
+    expect(auth.isCoach()).toBe(false);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('has no roles when nobody is logged in', () => {
+    const auth = setUp(false, ['student']);
+    expect(auth.authenticated()).toBe(false);
+    expect(auth.isStudent()).toBe(false);
   });
 });
