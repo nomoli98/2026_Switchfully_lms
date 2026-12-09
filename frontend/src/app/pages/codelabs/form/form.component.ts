@@ -44,7 +44,7 @@ export class FormComponent {
     readonly(field.subModuleId, () => !this.editableSubModule());
     required(field.name, { message: 'Name is required' });
     maxLength(field.name, 100, { message: 'Codelab name is too long' });
-    required(field.subModuleId, { message: 'You need to select a sub-module' });
+    required(field.subModuleId, { message: 'You need to select an option' });
   });
 
   protected onSubmit(event: Event) {

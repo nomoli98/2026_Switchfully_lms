@@ -39,20 +39,27 @@ public class SubModuleService {
     public List<SubModuleSummaryResponseDto> getAllSubModulesByLearningModule(Long moduleId) {
         List<SubModule> subModules = subModuleRepository.findAllByModuleIdOrderByPositionAsc(moduleId);
         return subModules.stream()
-                         .map((subModule -> subModuleMapper.toSummaryDto(
-                                 subModule,
-                                 codelabRepository.countBySubModuleId(
-                                         subModule.getId()),
-                                 subModule.getPosition()
-                         )))
-                         .toList();
+                .map((subModule -> subModuleMapper.toSummaryDto(
+                        subModule,
+                        codelabRepository.countBySubModuleId(
+                                subModule.getId()),
+                        subModule.getPosition()
+                )))
+                .toList();
     }
 
     public SubModuleResponseDto createSubModule(SubModuleRequestDto requestDto) {
-        LearningModule learningModule = learningModuleRepository.findById(requestDto.learningModuleId())
-                                                                .orElseThrow(() -> new LearningModuleNotFoundException(
-                                                                        requestDto.learningModuleId()));
-        Long position = subModuleRepository.countByModule_Id(requestDto.learningModuleId()) + 1;
+        LearningModule learningModule;
+        Long position;
+        if (requestDto.learningModuleId() > 0) {
+            learningModule = learningModuleRepository.findById(requestDto.learningModuleId())
+                    .orElseThrow(() -> new LearningModuleNotFoundException(
+                            requestDto.learningModuleId()));
+            position = subModuleRepository.countByModule_Id(requestDto.learningModuleId()) + 1;
+        } else {
+            learningModule = null;
+            position = null;
+        }
         SubModule newSubModule = subModuleMapper.toDomain(requestDto, learningModule, position);
         return subModuleMapper.toDto(subModuleRepository.save(newSubModule));
     }
@@ -70,7 +77,7 @@ public class SubModuleService {
 
     private SubModule findById(Long subModuleId) {
         return subModuleRepository.findById(subModuleId)
-                                  .orElseThrow(() -> new SubModuleNotFoundException(subModuleId));
+                .orElseThrow(() -> new SubModuleNotFoundException(subModuleId));
     }
 
     public List<SubModuleResponseDto> getAllSubModules() {

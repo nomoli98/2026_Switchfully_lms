@@ -16,12 +16,13 @@
     <div class="form-field">
       <label>Sub-module</label>
       @if (subModules()) {
-        <select [formField]="codelabForm.subModuleId" class="form-control"
+        <select [formField]="codelabForm.subModuleId" class="form-select"
                 [class.is-invalid]="codelabForm.subModuleId().touched() && codelabForm.subModuleId().invalid()">
           @if (selectedSubModule()) {
             <option [value]="selectedSubModule()!.id">{{ selectedSubModule()!.name }}</option>
           } @else {
-            <option [value]="0">Select your sub-module</option>
+            <option value="" disabled hidden>Select your sub-module</option>
+            <option [value]="0">Select later</option>
             @for (m of subModules(); track m.id) {
               <option [value]="m.id">{{ m.name }}</option>
             }

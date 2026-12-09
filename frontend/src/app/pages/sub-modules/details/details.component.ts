@@ -1,5 +1,4 @@
 import { Component, inject, input, numberAttribute, signal } from '@angular/core';
-import { LearningModulesService } from '@core/services/modules/learningModulesService';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';

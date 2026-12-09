@@ -34,16 +34,23 @@ public class CodelabService {
     public List<CodelabResponseDto> getAllCodelabBySubModule(Long subModuleId) {
         List<Codelab> codelabs = codelabRepository.findAllBySubModule_IdOrderByPosition(subModuleId);
         return codelabs.stream()
-                       .map(codelabMapper::toDto)
-                       .toList();
+                .map(codelabMapper::toDto)
+                .toList();
 
     }
 
     public CodelabResponseDto createCodelab(CodelabRequestDto requestDto) {
-        SubModule subModule = subModuleRepository.findById(requestDto.subModuleId())
-                                                 .orElseThrow(() -> new SubModuleNotFoundException(
-                                                         requestDto.subModuleId()));
-        Long position = codelabRepository.countBySubModuleId(requestDto.subModuleId()) + 1;
+        SubModule subModule;
+        Long position;
+        if (requestDto.subModuleId() > 0) {
+            subModule = subModuleRepository.findById(requestDto.subModuleId())
+                    .orElseThrow(() -> new SubModuleNotFoundException(
+                            requestDto.subModuleId()));
+            position = codelabRepository.countBySubModuleId(requestDto.subModuleId()) + 1;
+        } else {
+            subModule = null;
+            position = null;
+        }
         Codelab newCodelab = codelabMapper.toDomain(requestDto, subModule, position);
         return codelabMapper.toDto(codelabRepository.save(newCodelab));
     }
@@ -61,6 +68,6 @@ public class CodelabService {
 
     private Codelab findById(Long codelabId) {
         return codelabRepository.findById(codelabId)
-                                  .orElseThrow(() -> new CodelabNotFoundException(codelabId));
+                .orElseThrow(() -> new CodelabNotFoundException(codelabId));
     }
 }
