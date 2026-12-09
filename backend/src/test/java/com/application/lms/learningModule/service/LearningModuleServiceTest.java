@@ -58,7 +58,7 @@ class LearningModuleServiceTest {
     void getAllLearningModulesByCourse_returnsEachModuleWithItsSubModuleCountAndPosition() {
         LearningModule basics = moduleWithId(1L, "Basics");
         LearningModule oop = moduleWithId(2L, "OOP");
-        when(courseModuleRepository.getAllByCourse_Id(COURSE_ID)).thenReturn(List.of(
+        when(courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(COURSE_ID)).thenReturn(List.of(
                 new CourseModule(COURSE, basics, 1L),
                 new CourseModule(COURSE, oop, 2L)));
         when(subModuleRepository.countByModule_Id(1L)).thenReturn(3L);
@@ -73,7 +73,7 @@ class LearningModuleServiceTest {
 
     @Test
     void getAllLearningModulesByCourse_moduleWithoutSubModules_hasSubModuleCountZero() {
-        when(courseModuleRepository.getAllByCourse_Id(COURSE_ID))
+        when(courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(COURSE_ID))
                 .thenReturn(List.of(new CourseModule(COURSE, moduleWithId(1L, "Basics"), 1L)));
         when(subModuleRepository.countByModule_Id(1L)).thenReturn(0L);
 
@@ -86,7 +86,7 @@ class LearningModuleServiceTest {
 
     @Test
     void getAllLearningModulesByCourse_courseWithoutModules_returnsEmptyListAndCountsNothing() {
-        when(courseModuleRepository.getAllByCourse_Id(COURSE_ID)).thenReturn(List.of());
+        when(courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(COURSE_ID)).thenReturn(List.of());
 
         List<LearningModuleSummaryResponseDto> result = learningModuleService.getAllLearningModulesByCourse(COURSE_ID);
 
@@ -96,17 +96,17 @@ class LearningModuleServiceTest {
 
     @Test
     void getAllLearningModulesByCourse_queriesRepositoryWithTheGivenCourseId() {
-        when(courseModuleRepository.getAllByCourse_Id(COURSE_ID)).thenReturn(List.of());
+        when(courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(COURSE_ID)).thenReturn(List.of());
 
         learningModuleService.getAllLearningModulesByCourse(COURSE_ID);
 
-        verify(courseModuleRepository).getAllByCourse_Id(COURSE_ID);
+        verify(courseModuleRepository).findAllByCourse_IdOrderByPositionAsc(COURSE_ID);
         verifyNoMoreInteractions(courseModuleRepository);
     }
 
     @Test
     void getAllLearningModulesByCourse_keepsTheOrderOfTheRepository() {
-        when(courseModuleRepository.getAllByCourse_Id(COURSE_ID)).thenReturn(List.of(
+        when(courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(COURSE_ID)).thenReturn(List.of(
                 new CourseModule(COURSE, moduleWithId(3L, "C"), 3L),
                 new CourseModule(COURSE, moduleWithId(1L, "A"), 1L),
                 new CourseModule(COURSE, moduleWithId(2L, "B"), 2L)));
@@ -119,7 +119,7 @@ class LearningModuleServiceTest {
 
     @Test
     void getAllLearningModulesByCourse_usesThePositionOfTheCourseModuleLink() {
-        when(courseModuleRepository.getAllByCourse_Id(COURSE_ID))
+        when(courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(COURSE_ID))
                 .thenReturn(List.of(new CourseModule(COURSE, moduleWithId(1L, "Basics"), 7L)));
         when(subModuleRepository.countByModule_Id(1L)).thenReturn(0L);
 
@@ -133,30 +133,28 @@ class LearningModuleServiceTest {
     // ---------- getAllLearningModules ----------
 
     @Test
-    void getAllLearningModules_returnsEveryModule() {
-        when(learningModuleRepository.findAll()).thenReturn(List.of(
-                moduleWithId(1L, "Basics"),
-                moduleWithId(2L, "OOP")));
+    void getAllLearningModules_returnsEveryModuleInTheOrderOfTheRepository() {
+        when(learningModuleRepository.findAllByOrderByNameAsc()).thenReturn(List.of(
+                moduleWithId(2L, "Basics"),
+                moduleWithId(1L, "OOP")));
 
         List<LearningModuleResponseDto> result = learningModuleService.getAllLearningModules();
 
         assertThat(result).containsExactly(
-                new LearningModuleResponseDto(1L, "Basics"),
-                new LearningModuleResponseDto(2L, "OOP"));
+                new LearningModuleResponseDto(2L, "Basics"),
+                new LearningModuleResponseDto(1L, "OOP"));
     }
 
     @Test
-    void getAllLearningModules_noModules_returnsEmptyList() {
-        when(learningModuleRepository.findAll()).thenReturn(List.of());
+    void getAllLearningModules_withoutModules_returnsAnEmptyList() {
+        when(learningModuleRepository.findAllByOrderByNameAsc()).thenReturn(List.of());
 
-        List<LearningModuleResponseDto> result = learningModuleService.getAllLearningModules();
-
-        assertThat(result).isEmpty();
+        assertThat(learningModuleService.getAllLearningModules()).isEmpty();
     }
 
     @Test
     void getAllLearningModules_doesNotTouchCourseModulesOrSubModules() {
-        when(learningModuleRepository.findAll()).thenReturn(List.of(moduleWithId(1L, "Basics")));
+        when(learningModuleRepository.findAllByOrderByNameAsc()).thenReturn(List.of(moduleWithId(1L, "Basics")));
 
         learningModuleService.getAllLearningModules();
 

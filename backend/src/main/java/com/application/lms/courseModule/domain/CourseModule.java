@@ -48,4 +48,11 @@ public class CourseModule {
     public Long getPosition() {
         return position;
     }
+
+    public void moveTo(Long newPosition) {
+        if (newPosition == null || newPosition < 1) {
+            throw new IllegalArgumentException("Position must be 1 or more");
+        }
+        this.position = newPosition;
+    }
 }

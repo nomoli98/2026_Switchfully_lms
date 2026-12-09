@@ -24,6 +24,21 @@ describe('CoursesService', () => {
     expect(service).toBeTruthy();
   });
 
+  describe('getCoursesByClass', () => {
+    const summaries = [{ id: 1, name: 'Java', moduleCount: 4 }];
+
+    it('GETs the courses of the class from /courses/class/{classId}', () => {
+      let result: unknown;
+      service.getCoursesByClass(3).subscribe((courses) => (result = courses));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/courses/class/3`);
+      expect(req.request.method).toBe('GET');
+      req.flush(summaries);
+
+      expect(result).toEqual(summaries);
+    });
+  });
+
   describe('getCurrentCourse', () => {
     it('GETs the course by its id', () => {
       let result: unknown;
