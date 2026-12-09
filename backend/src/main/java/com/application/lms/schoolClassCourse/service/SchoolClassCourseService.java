@@ -66,6 +66,32 @@ public class SchoolClassCourseService {
         schoolClassCourseRepository.save(new SchoolClassCourse(schoolClass, course, nextPosition));
     }
 
+    /**
+     * Links several existing courses to a class, after the courses it already has.
+     * Everything is checked before anything is saved, so either all courses are
+     * linked or none are. Duplicate ids in the request are linked once.
+     */
+    public void addCoursesToClass(Long classId, List<Long> courseIds) {
+        SchoolClass schoolClass = schoolClassRepository.findById(classId)
+                                                       .orElseThrow(() -> new ClassNotFoundException(
+                                                               classId));
+
+        List<Course> coursesToLink = new ArrayList<>();
+        for (Long courseId : courseIds.stream().distinct().toList()) {
+            Course course = courseRepository.findById(courseId)
+                                            .orElseThrow(() -> new CourseNotFoundException(courseId));
+            if (schoolClassCourseRepository.existsByClasses_IdAndCourses_Id(classId, courseId)) {
+                throw new ConflictException("Course " + courseId + " already linked to this class");
+            }
+            coursesToLink.add(course);
+        }
+
+        long position = schoolClassCourseRepository.findMaxPosition(classId);
+        for (Course course : coursesToLink) {
+            schoolClassCourseRepository.save(new SchoolClassCourse(schoolClass, course, ++position));
+        }
+    }
+
     public void removeCourseFromClass(Long classId, Long courseId) {
         if (!schoolClassRepository.existsById(classId)) throw new ClassNotFoundException(classId);
         if (!courseRepository.existsById(courseId)) throw new CourseNotFoundException(courseId);

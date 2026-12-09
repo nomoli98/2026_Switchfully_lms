@@ -16,12 +16,44 @@
         }
       </div>
 
-      <a class="btn btn-primary" [routerLink]="['/courses/class', classId(), 'new']">
-        + Add new course
-      </a>
+      <div class="d-flex flex-wrap align-items-start gap-2">
+        <app-magic-select
+          class="assign-select"
+          [formControl]="coursesToAssign"
+          placeholder="Assign existing courses"
+          [options]="courseOptions()"
+          [multiple]="true"
+          [searchable]="true"
+          [noResultsText]="emptyCoursesText()"
+        />
 
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="selectedCount() === 0 || isAssigning()"
+          (click)="assignCourses()"
+        >
+          @if (isAssigning()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            Assigning…
+          } @else {
+            Assign
+            @if (selectedCount() > 0) {
+              ({{ selectedCount() }})
+            }
+          }
+        </button>
+
+        <a class="btn btn-primary" [routerLink]="['/courses/class', classId(), 'new']">
+          + Add new course
+        </a>
+      </div>
+
+      @if (assignError(); as error) {
+        <div class="alert alert-danger py-2 mb-0 w-100" role="alert">{{ error }}</div>
+      }
     </div>
   </div>
 
-  <app-course-listing [courses]="courses()"/>
+  <app-course-listing [courses]="courses.hasValue() ? courses.value() : undefined"/>
 </div>
