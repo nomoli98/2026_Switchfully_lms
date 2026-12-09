@@ -29,8 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class CourseModuleControllerIntegrationTest {
 
-    private static final String MODULES_OF_COURSE_URL = "/courses/{courseId}/modules";
-    private static final String ONE_MODULE_OF_COURSE_URL = "/courses/{courseId}/modules/{moduleId}";
+    private static final String MODULES_OF_COURSE_URL = "/course/{courseId}/modules";
+    private static final String ONE_MODULE_OF_COURSE_URL = "/course/{courseId}/modules/{moduleId}";
 
     @Autowired
     private MockMvc mockMvc;
