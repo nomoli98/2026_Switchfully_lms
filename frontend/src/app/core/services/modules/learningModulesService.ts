@@ -34,14 +34,14 @@ export class LearningModulesService {
   ): Observable<LearningModuleSummaryResponse[]> {
     const request: AssignModulesRequest = { moduleIds };
     return this._http.post<LearningModuleSummaryResponse[]>(
-      `${environment.BACKEND_URL}/courses/${courseId}/modules`,
+      `${environment.BACKEND_URL}/course/${courseId}/modules`,
       request,
     );
   }
 
   public removeModuleFromCourse(courseId: number, moduleId: number): Observable<void> {
     return this._http.delete<void>(
-      `${environment.BACKEND_URL}/courses/${courseId}/modules/${moduleId}`,
+      `${environment.BACKEND_URL}/course/${courseId}/modules/${moduleId}`,
     );
   }
 
