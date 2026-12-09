@@ -104,7 +104,7 @@ describe('LearningModulesService', () => {
       { id: 4, name: 'Streams', subModuleCount: 0, position: 2 },
     ];
 
-    it('POSTs the module ids to /courses/{courseId}/modules and returns the updated list', () => {
+    it('POSTs the module ids to /course/{courseId}/modules and returns the updated list', () => {
       let result: unknown;
       service.assignModulesToCourse(7, [4]).subscribe((modules) => (result = modules));
 
@@ -121,7 +121,7 @@ describe('LearningModulesService', () => {
       service.assignModulesToCourse(7, [1]).subscribe({ error: (err) => (status = err.status) });
 
       http
-        .expectOne(`${environment.BACKEND_URL}/courses/7/modules`)
+        .expectOne(`${environment.BACKEND_URL}/course/7/modules`)
         .flush(null, { status: 409, statusText: 'Conflict' });
 
       expect(status).toBe(409);
@@ -133,7 +133,7 @@ describe('LearningModulesService', () => {
       let completed = false;
       service.removeModuleFromCourse(7, 4).subscribe({ complete: () => (completed = true) });
 
-      const req = http.expectOne(`${environment.BACKEND_URL}/courses/7/modules/4`);
+      const req = http.expectOne(`${environment.BACKEND_URL}/course/7/modules/4`);
       expect(req.request.method).toBe('DELETE');
       req.flush(null, { status: 204, statusText: 'No Content' });
 
