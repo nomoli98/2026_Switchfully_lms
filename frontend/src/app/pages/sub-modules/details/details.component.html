@@ -1,8 +1,48 @@
-<div class="container m-3 p-3 bg-primary-subtle border border-primary rounded-2">
-  @if (subModule.hasValue()) {
-    <app-editable-title [title]="subModule.value().name" [editName]="editName"/>
-  }
-  @if (codelabs()) {
-    <!--  <app-module-listing>  -->
-  }
+<div class="container py-4">
+  <app-detail-header
+    type="Sub-module"
+    [title]="subModule.hasValue() ? subModule.value().name : undefined"
+    [loading]="subModule.isLoading()"
+    [loadError]="!!subModule.error()"
+    [editName]="editName"
+    [canEdit]="isCoach"
+  >
+    @if (isCoach) {
+      <div class="d-flex flex-wrap align-items-start gap-2">
+        <app-assign-select
+          placeholder="Assign existing codelabs"
+          itemsLabel="codelabs"
+          allAssignedText="No unassigned codelab left"
+          [options]="codelabOptions()"
+          [loading]="availableCodelabs.isLoading()"
+          [loadError]="!!availableCodelabs.error()"
+          [assign]="assignCodelabs"
+          (assigned)="refresh()"
+        />
+        <a class="btn btn-primary" [routerLink]="['/codelabs/sub-module', subModuleId(), 'new']">
+          + Add new codelab
+        </a>
+      </div>
+    }
+  </app-detail-header>
+
+  <app-codelab-listing
+    [codelabs]="codelabs.hasValue() ? codelabs.value() : undefined"
+    [loadError]="!!codelabs.error()"
+    emptyText="No codelab in this sub-module yet."
+    [remove]="isCoach ? unassignCodelab : null"
+    removeFrom="this sub-module"
+    removeHint="The codelab is not deleted: it becomes unassigned and can be assigned to a sub-module again."
+    (removed)="refresh()"
+  >
+    @if (isCoach) {
+      <a
+        emptyAction
+        class="btn btn-outline-primary btn-sm"
+        [routerLink]="['/codelabs/sub-module', subModuleId(), 'new']"
+      >
+        Add the first codelab
+      </a>
+    }
+  </app-codelab-listing>
 </div>

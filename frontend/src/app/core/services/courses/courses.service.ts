@@ -44,4 +44,16 @@ export class CoursesService {
   ): Observable<CourseResponse> {
     return this._http.put<CourseResponse>(`${environment.BACKEND_URL}/courses/${id}`, request);
   }
+
+  /** Every course, by name, with its module count. */
+  public getAllCourses(): Observable<CourseSummaryResponse[]> {
+    return this._http.get<CourseSummaryResponse[]>(`${environment.BACKEND_URL}/courses`);
+  }
+
+  /** Unlinks a course from a class. The course itself is kept. */
+  public removeCourseFromClass(classId: number, courseId: number): Observable<void> {
+    return this._http.delete<void>(
+      `${environment.BACKEND_URL}/class/${classId}/course/${courseId}`,
+    );
+  }
 }

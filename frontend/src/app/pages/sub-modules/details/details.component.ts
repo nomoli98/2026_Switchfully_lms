@@ -1,22 +1,30 @@
-import { Component, inject, input, numberAttribute, signal } from '@angular/core';
-import { LearningModulesService } from '@core/services/modules/learningModulesService';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
+import Keycloak from 'keycloak-js';
+import { hasAnyRole, Role } from '@core/auth/auth';
+import { CodelabsService } from '@core/services/codelabs/codelabs.service';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';
-import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
+import { ListingComponent } from '@pages/codelabs/listing/listing.component';
+import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
+import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
+import { SelectOption } from '@shared/magic-select/magic-select.component';
 
 @Component({
-  imports: [EditableTitleComponent],
+  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
   selector: 'app-sub-module-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
 })
 export class DetailsComponent {
   private readonly _subModulesService = inject(SubModulesService);
-
-  codelabs = signal([]);
+  private readonly _codelabsService = inject(CodelabsService);
+  private readonly _keycloak = inject(Keycloak);
 
   readonly subModuleId = input.required({ transform: numberAttribute });
+
+  protected readonly isCoach = hasAnyRole(this._keycloak, [Role.Coach]);
 
   readonly subModule = rxResource({
     params: () => this.subModuleId(),
@@ -27,4 +35,35 @@ export class DetailsComponent {
     this._subModulesService
       .updateSubModuleName(this.subModuleId(), { name: updatedName })
       .pipe(tap((response) => this.subModule.value.set(response)));
+
+  /** Codelabs of this sub-module. */
+  readonly codelabs = rxResource({
+    params: () => this.subModuleId(),
+    stream: ({ params: id }) => this._codelabsService.getCodelabsBySubModule(id),
+  });
+
+  /** Codelabs that belong to no sub-module yet: the options of the assign select (coaches only). */
+  readonly availableCodelabs = rxResource({
+    params: () => (this.isCoach ? this.subModuleId() : undefined),
+    stream: () => this._codelabsService.getAvailableCodelabs(),
+  });
+
+  protected readonly codelabOptions = computed<SelectOption<number>[]>(() =>
+    this.availableCodelabs.hasValue()
+      ? this.availableCodelabs
+          .value()
+          .map((codelab) => ({ value: codelab.id, label: codelab.name }))
+      : [],
+  );
+
+  protected readonly assignCodelabs = (codelabIds: number[]) =>
+    this._codelabsService.assignCodelabsToSubModule(this.subModuleId(), codelabIds);
+
+  protected readonly unassignCodelab = (codelabId: number) =>
+    this._codelabsService.unassignCodelabFromSubModule(this.subModuleId(), codelabId);
+
+  protected refresh(): void {
+    this.codelabs.reload();
+    this.availableCodelabs.reload();
+  }
 }

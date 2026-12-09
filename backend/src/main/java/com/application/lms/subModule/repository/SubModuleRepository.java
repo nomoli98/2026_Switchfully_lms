@@ -10,4 +10,7 @@ public interface SubModuleRepository extends JpaRepository<SubModule, Long> {
     Long countByModule_Id(Long id);
 
     List<SubModule> findAllByModuleIdOrderByPositionAsc(Long moduleId);
+
+    /** Sub-modules that are not assigned to any module yet. */
+    List<SubModule> findAllByModuleIsNullOrderByNameAsc();
 }

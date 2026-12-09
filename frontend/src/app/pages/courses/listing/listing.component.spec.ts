@@ -1,86 +1,73 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
-import { CourseSummaryResponse } from '@core/dtos/responses/courses/course-summary.response';
-import { CoursesService } from '@core/services/courses/courses.service';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
 import { ListingComponent } from './listing.component';
 
-const springBoot: CourseSummaryResponse = {
-  id: 1,
-  name: 'Spring Boot',
-  moduleCount: 4,
-};
-const javaBasics: CourseSummaryResponse = {
-  ...springBoot,
-  id: 2,
-  name: 'Java Basics',
-  moduleCount: 6,
-};
-
-describe('ListingComponent', () => {
+describe('Courses ListingComponent', () => {
   let fixture: ComponentFixture<ListingComponent>;
-  let element: HTMLElement;
-  let requestedClassIds: number[];
-  let coursesByClass: Record<number, CourseSummaryResponse[]>;
+  let el: HTMLElement;
 
-  beforeEach(async () => {
-    requestedClassIds = [];
-    coursesByClass = { 7: [springBoot, javaBasics], 8: [javaBasics], 9: [] };
+  const first = { id: 5, name: 'Java', moduleCount: 1 };
+  const second = { id: 6, name: 'Angular', moduleCount: 3 };
 
-    await TestBed.configureTestingModule({
-      imports: [ListingComponent],
-      providers: [
-        {
-          provide: CoursesService,
-          useValue: {
-            getCoursesByClass: (classId: number): Observable<CourseSummaryResponse[]> => {
-              requestedClassIds.push(classId);
-              return of(coursesByClass[classId] ?? []);
-            },
-          },
-        },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ListingComponent);
-    element = fixture.nativeElement;
-  });
-
-  const render = async (classId: number) => {
-    fixture.componentRef.setInput('classId', classId);
+  const rows = () => Array.from(el.querySelectorAll('[data-testid="item-row"]'));
+  const render = async () => {
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.detectChanges();
   };
-  const cards = () => Array.from(element.querySelectorAll('[data-testid="course-card"]'));
-  const cardTitles = () => cards().map((c) => c.querySelector('h3')?.textContent?.trim());
 
-  it('loads the courses of the given class', async () => {
-    await render(7);
-
-    expect(requestedClassIds).toEqual([7]);
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ListingComponent],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(ListingComponent);
+    el = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('courses', undefined);
+    await render();
   });
 
-  it('shows one card per course with its name and module count', async () => {
-    await render(7);
-
-    expect(cardTitles()).toEqual(['Spring Boot', 'Java Basics']);
-    expect(cards()[0].textContent).toContain('Modules: 4');
-    expect(cards()[1].textContent).toContain('Modules: 6');
-    expect(element.textContent).not.toContain('No courses found.');
+  it('shows a loading skeleton while the data is undefined', () => {
+    expect(el.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
-  it('shows "No courses found." when the class has no course', async () => {
-    await render(9);
+  it('shows the heading, one row per item and a link to its detail page', async () => {
+    fixture.componentRef.setInput('courses', [first, second]);
+    await render();
 
-    expect(cards().length).toBe(0);
-    expect(element.textContent).toContain('No courses found.');
+    expect(el.querySelector('h2')?.textContent?.trim()).toBe('Courses');
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].querySelector('a')?.getAttribute('href')).toBe('/courses/5/details');
+    expect(rows()[0].textContent).toContain('1 module');
+    expect(rows()[1].textContent).toContain('3 modules');
   });
 
-  it('reloads the courses when the class changes', async () => {
-    await render(7);
-    await render(8);
+  it('shows the empty text when there is nothing', async () => {
+    fixture.componentRef.setInput('courses', []);
+    fixture.componentRef.setInput('emptyText', 'Nothing here.');
+    await render();
 
-    expect(requestedClassIds).toEqual([7, 8]);
-    expect(cardTitles()).toEqual(['Java Basics']);
+    expect(el.textContent).toContain('Nothing here.');
+  });
+
+  it('only shows remove buttons when a remove function is given', async () => {
+    fixture.componentRef.setInput('courses', [first]);
+    await render();
+    expect(el.querySelector('button.btn-outline-danger')).toBeNull();
+
+    const remove = vi.fn((_id: number) => of(undefined));
+    const removed = vi.fn<(id: number) => void>();
+    fixture.componentInstance.removed.subscribe(removed);
+    fixture.componentRef.setInput('remove', remove);
+    await render();
+
+    el.querySelector<HTMLButtonElement>('button.btn-outline-danger')!.click();
+    await render();
+    el.querySelector<HTMLButtonElement>('[role="alertdialog"] .btn-danger')!.click();
+    await render();
+
+    expect(remove).toHaveBeenCalledExactlyOnceWith(first.id);
+    expect(removed).toHaveBeenCalledExactlyOnceWith(first.id);
   });
 });

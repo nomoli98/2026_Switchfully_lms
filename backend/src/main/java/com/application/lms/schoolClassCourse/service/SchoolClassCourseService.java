@@ -12,6 +12,7 @@ import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -49,6 +50,18 @@ public class SchoolClassCourseService {
             ));
         }
         return responseCourses;
+    }
+
+    /** Every course, by name, with its module count: the standalone courses listing. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<CourseSummaryResponseDto> getAllCourses() {
+        return courseRepository.findAll(Sort.by("name"))
+                               .stream()
+                               .map(course -> new CourseSummaryResponseDto(
+                                       course.getId(),
+                                       course.getName(),
+                                       courseModuleRepository.countByCourse_Id(course.getId())))
+                               .toList();
     }
 
     public void addCourseToClass(Long classId, Long courseId) {

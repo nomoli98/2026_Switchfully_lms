@@ -20,13 +20,12 @@ public class Codelab {
     private SubModule subModule;
 
     @Column(name = "POSITION")
-    private Integer position;
+    private Long position;
 
     protected Codelab() {
     }
 
-    public Codelab(Long id, String name, SubModule subModule, Integer position) {
-        this.id = id;
+    public Codelab(String name, SubModule subModule, Long position) {
         this.name = name;
         this.subModule = subModule;
         this.position = position;
@@ -44,7 +43,27 @@ public class Codelab {
         return subModule;
     }
 
-    public Integer getPosition() {
+    public Long getPosition() {
         return position;
+    }
+
+    public void changeName(String name) {
+        this.name = name;
+    }
+
+    /** Attaches this item to a parent, at the given position. */
+    public void assignTo(SubModule subModule, Long position) {
+        this.subModule = subModule;
+        this.position = position;
+    }
+
+    /** Detaches this item from its parent: it becomes unassigned (no parent, no position). */
+    public void unassign() {
+        this.subModule = null;
+        this.position = null;
+    }
+
+    public void moveTo(Long position) {
+        this.position = position;
     }
 }

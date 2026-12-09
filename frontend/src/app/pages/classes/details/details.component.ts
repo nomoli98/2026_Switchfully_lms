@@ -1,22 +1,18 @@
-import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { tap } from 'rxjs';
+import Keycloak from 'keycloak-js';
+import { hasAnyRole, Role } from '@core/auth/auth';
 import { ClassesService } from '@core/services/classes/classes.service';
 import { CoursesService } from '@core/services/courses/courses.service';
-import { finalize, map, tap } from 'rxjs';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { ListingComponent } from '@pages/courses/listing/listing.component';
-import { MagicSelectComponent, SelectOption } from '@shared/magic-select/magic-select.component';
+import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
+import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
+import { SelectOption } from '@shared/magic-select/magic-select.component';
 
 @Component({
-  imports: [
-    EditableTitleComponent,
-    RouterLink,
-    ListingComponent,
-    MagicSelectComponent,
-    ReactiveFormsModule,
-  ],
+  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
   selector: 'app-class-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
@@ -24,8 +20,11 @@ import { MagicSelectComponent, SelectOption } from '@shared/magic-select/magic-s
 export class DetailsComponent {
   private readonly _classesService = inject(ClassesService);
   private readonly _coursesService = inject(CoursesService);
+  private readonly _keycloak = inject(Keycloak);
 
   readonly classId = input.required({ transform: numberAttribute });
+
+  protected readonly isCoach = hasAnyRole(this._keycloak, [Role.Coach]);
 
   readonly class = rxResource({
     params: () => this.classId(),
@@ -37,63 +36,33 @@ export class DetailsComponent {
       .updateClassName(this.classId(), { name: updatedName })
       .pipe(tap((response) => this.class.value.set(response)));
 
-  /** Courses linked to this class. A resource, so it can be reloaded after assigning. */
+  /** Courses linked to this class. */
   readonly courses = rxResource({
     params: () => this.classId(),
     stream: ({ params: id }) => this._coursesService.getCoursesByClass(id),
   });
 
-  /** Courses not linked to this class yet: the options of the multi-select. */
+  /** Courses not linked to this class yet: the options of the assign select (coaches only). */
   readonly availableCourses = rxResource({
-    params: () => this.classId(),
+    params: () => (this.isCoach ? this.classId() : undefined),
     stream: ({ params: id }) => this._coursesService.getAvailableCoursesForClass(id),
   });
 
-  readonly courseOptions = computed<SelectOption<number>[]>(() =>
+  protected readonly courseOptions = computed<SelectOption<number>[]>(() =>
     this.availableCourses.hasValue()
       ? this.availableCourses.value().map((course) => ({ value: course.id, label: course.name }))
       : [],
   );
 
-  /** Text shown in the list when it has no options. */
-  readonly emptyCoursesText = computed(() => {
-    if (this.availableCourses.isLoading()) return 'Loading courses…';
-    if (this.availableCourses.error()) return 'Courses could not be loaded';
-    return 'All courses are already in this class';
-  });
+  protected readonly assignCourses = (courseIds: number[]) =>
+    this._coursesService.assignCoursesToClass(this.classId(), { courseIds });
 
-  /** Multiple mode → number[]. An empty array shows the placeholder. */
-  readonly coursesToAssign = new FormControl<number[]>([], { nonNullable: true });
+  protected readonly removeCourse = (courseId: number) =>
+    this._coursesService.removeCourseFromClass(this.classId(), courseId);
 
-  readonly selectedCount = toSignal(
-    this.coursesToAssign.valueChanges.pipe(map((courseIds) => courseIds.length)),
-    { initialValue: 0 },
-  );
-
-  protected readonly isAssigning = signal(false);
-  protected readonly assignError = signal<string | null>(null);
-
-  protected assignCourses(): void {
-    const courseIds = this.coursesToAssign.value;
-    if (courseIds.length === 0 || this.isAssigning()) return;
-
-    this.isAssigning.set(true);
-    this.assignError.set(null);
-
-    this._coursesService
-      .assignCoursesToClass(this.classId(), { courseIds })
-      .pipe(finalize(() => this.isAssigning.set(false)))
-      .subscribe({
-        next: () => {
-          this.coursesToAssign.reset([]);
-          this.courses.reload();
-          this.availableCourses.reload();
-        },
-        error: () => {
-          // The backend links all or nothing, so the selection is still valid to retry.
-          this.assignError.set('The courses could not be assigned. Please try again.');
-          this.availableCourses.reload();
-        },
-      });
+  /** After an assign or a remove: the listing and the select options both changed. */
+  protected refresh(): void {
+    this.courses.reload();
+    this.availableCourses.reload();
   }
 }

@@ -1,4 +1,5 @@
-import { Component, inject, input, numberAttribute, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Component, inject, input, numberAttribute, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { finalize, map } from 'rxjs';
 import { CoursesService } from '@core/services/courses/courses.service';
@@ -13,9 +14,9 @@ import { FormComponent } from '@pages/courses/form/form.component';
   templateUrl: './prefilled-create.component.html',
 })
 export class PrefilledCreateComponent {
+  private readonly _router = inject(Router);
   private readonly _classesService = inject(ClassesService);
   private readonly _coursesService = inject(CoursesService);
-  private readonly form = viewChild(FormComponent);
   protected readonly isLoading = signal(false);
   readonly classId = input.required({ transform: numberAttribute });
   readonly schoolClass = rxResource({
@@ -32,10 +33,7 @@ export class PrefilledCreateComponent {
       .createCourse(request)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () => {
-          alert('New course created');
-          this.form()?.reset();
-        },
+        next: (created) => this._router.navigate(['/courses', created.id, 'details']),
         error: (err) => console.error('Create course failed', err),
       });
   }

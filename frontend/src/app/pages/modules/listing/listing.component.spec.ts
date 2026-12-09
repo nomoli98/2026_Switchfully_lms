@@ -1,93 +1,73 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, Subject } from 'rxjs';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
-import { LearningModulesService } from '@core/services/modules/learningModulesService';
-import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
 import { ListingComponent } from './listing.component';
 
-describe('ListingComponent', () => {
+describe('Modules ListingComponent', () => {
   let fixture: ComponentFixture<ListingComponent>;
   let el: HTMLElement;
 
-  const basics: LearningModuleSummaryResponse = {
-    id: 1,
-    name: 'Basics',
-    subModuleCount: 3,
-    position: 1,
-  };
-  const oop: LearningModuleSummaryResponse = { id: 2, name: 'OOP', subModuleCount: 0, position: 2 };
+  const first = { id: 5, name: 'Basics', subModuleCount: 1, position: 1 };
+  const second = { id: 6, name: 'OOP', subModuleCount: 3, position: 2 };
 
-  const learningModulesServiceMock = {
-    getLearningModulesByCourse: vi.fn((_courseId: number) => of([basics, oop])),
-  };
-
-  const cards = () => Array.from(el.querySelectorAll('[data-testid="course-card"]'));
-  const cardTitles = () => cards().map((card) => card.querySelector('h3')?.textContent?.trim());
-
-  const create = async (courseId = 5) => {
-    fixture = TestBed.createComponent(ListingComponent);
-    el = fixture.nativeElement as HTMLElement;
-    fixture.componentRef.setInput('courseId', courseId);
+  const rows = () => Array.from(el.querySelectorAll('[data-testid="item-row"]'));
+  const render = async () => {
+    fixture.detectChanges();
     await fixture.whenStable();
   };
 
   beforeEach(async () => {
-    vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [ListingComponent],
-      providers: [{ provide: LearningModulesService, useValue: learningModulesServiceMock }],
+      providers: [provideRouter([])],
     }).compileComponents();
+    fixture = TestBed.createComponent(ListingComponent);
+    el = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('modules', undefined);
+    await render();
   });
 
-  it('loads the modules of the given course', async () => {
-    await create(5);
-
-    expect(learningModulesServiceMock.getLearningModulesByCourse).toHaveBeenCalledExactlyOnceWith(
-      5,
-    );
+  it('shows a loading skeleton while the data is undefined', () => {
+    expect(el.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
-  it('shows one card per module, in the order received', async () => {
-    await create();
+  it('shows the heading, one row per item and a link to its detail page', async () => {
+    fixture.componentRef.setInput('modules', [first, second]);
+    await render();
 
-    expect(cardTitles()).toEqual(['Basics', 'OOP']);
+    expect(el.querySelector('h2')?.textContent?.trim()).toBe('Modules');
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].querySelector('a')?.getAttribute('href')).toBe('/modules/5/details');
+    expect(rows()[0].textContent).toContain('1 sub-module');
+    expect(rows()[1].textContent).toContain('3 sub-modules');
   });
 
-  it('shows the number of sub-modules on each card', async () => {
-    await create();
+  it('shows the empty text when there is nothing', async () => {
+    fixture.componentRef.setInput('modules', []);
+    fixture.componentRef.setInput('emptyText', 'Nothing here.');
+    await render();
 
-    expect(cards()[0].textContent).toContain('Sub-modules: 3');
-    expect(cards()[1].textContent).toContain('Sub-modules: 0');
+    expect(el.textContent).toContain('Nothing here.');
   });
 
-  it('shows a message when the course has no modules', async () => {
-    learningModulesServiceMock.getLearningModulesByCourse.mockReturnValueOnce(of([]));
+  it('only shows remove buttons when a remove function is given', async () => {
+    fixture.componentRef.setInput('modules', [first]);
+    await render();
+    expect(el.querySelector('button.btn-outline-danger')).toBeNull();
 
-    await create();
+    const remove = vi.fn((_id: number) => of(undefined));
+    const removed = vi.fn<(id: number) => void>();
+    fixture.componentInstance.removed.subscribe(removed);
+    fixture.componentRef.setInput('remove', remove);
+    await render();
 
-    expect(cards()).toHaveLength(0);
-    expect(el.textContent).toContain('No learning module found.');
-  });
+    el.querySelector<HTMLButtonElement>('button.btn-outline-danger')!.click();
+    await render();
+    el.querySelector<HTMLButtonElement>('[role="alertdialog"] .btn-danger')!.click();
+    await render();
 
-  it('shows the empty message while the modules are still loading', async () => {
-    learningModulesServiceMock.getLearningModulesByCourse.mockReturnValueOnce(
-      new Subject<LearningModuleSummaryResponse[]>(),
-    );
-
-    await create();
-
-    expect(cards()).toHaveLength(0);
-    expect(el.textContent).toContain('No learning module found.');
-  });
-
-  it('loads the modules of the new course when the course id changes', async () => {
-    await create(5);
-    learningModulesServiceMock.getLearningModulesByCourse.mockReturnValueOnce(of([oop]));
-
-    fixture.componentRef.setInput('courseId', 6);
-    await fixture.whenStable();
-
-    expect(learningModulesServiceMock.getLearningModulesByCourse).toHaveBeenLastCalledWith(6);
-    expect(cardTitles()).toEqual(['OOP']);
+    expect(remove).toHaveBeenCalledExactlyOnceWith(first.id);
+    expect(removed).toHaveBeenCalledExactlyOnceWith(first.id);
   });
 });

@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -41,7 +42,7 @@ describe('CreateComponent (sub-module)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
     await TestBed.configureTestingModule({
       imports: [CreateComponent],
       providers: [
@@ -61,6 +62,7 @@ describe('CreateComponent (sub-module)', () => {
     expect(el.querySelector('h3')?.textContent?.trim()).toBe('Create new sub-module');
     expect(Array.from(moduleSelect().options).map((o) => o.textContent?.trim())).toEqual([
       'Select your module',
+      'Select later',
       'Basics',
       'OOP',
     ]);
@@ -75,12 +77,14 @@ describe('CreateComponent (sub-module)', () => {
     });
   });
 
-  it('confirms the creation and empties the form', async () => {
+  it('opens the detail page of the new sub-module', async () => {
     await fillAndSubmit('Variables', 2);
 
-    expect(window.alert).toHaveBeenCalledWith('New sub-module created');
-    expect(nameInput().value).toBe('');
-    expect(submitButton().disabled).toBe(true);
+    expect(Router.prototype.navigate).toHaveBeenCalledExactlyOnceWith([
+      '/sub-modules',
+      10,
+      'details',
+    ]);
   });
 
   it('disables submit while the request is running and enables it again afterwards', async () => {
@@ -103,7 +107,7 @@ describe('CreateComponent (sub-module)', () => {
 
     await fillAndSubmit('Variables', 2);
 
-    expect(window.alert).not.toHaveBeenCalled();
+    expect(Router.prototype.navigate).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith('Create sub-module failed', expect.any(Error));
     expect(nameInput().value).toBe('Variables');
     expect(submitButton().disabled).toBe(false);

@@ -1,11 +1,8 @@
 package com.application.lms.schoolClass.service;
 
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
-import com.application.lms.course.domain.Course;
-import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CoachNotFoundException;
-import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
@@ -17,8 +14,8 @@ import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;

@@ -1,8 +1,48 @@
-<div class="container m-3 p-3 bg-primary-subtle border border-primary rounded-2">
-  @if (course.hasValue()) {
-    <app-editable-title [title]="course.value().name" [editName]="editName"/>
-  }
-  @if (learningModules()) {
-    <app-module-listing [learningModules]="learningModules()"/>
-  }
+<div class="container py-4">
+  <app-detail-header
+    type="Course"
+    [title]="course.hasValue() ? course.value().name : undefined"
+    [loading]="course.isLoading()"
+    [loadError]="!!course.error()"
+    [editName]="editName"
+    [canEdit]="isCoach"
+  >
+    @if (isCoach) {
+      <div class="d-flex flex-wrap align-items-start gap-2">
+        <app-assign-select
+          placeholder="Assign existing modules"
+          itemsLabel="modules"
+          allAssignedText="All modules are already in this course"
+          [options]="moduleOptions()"
+          [loading]="allModules.isLoading()"
+          [loadError]="!!allModules.error()"
+          [assign]="assignModules"
+        />
+        <a class="btn btn-primary" [routerLink]="['/modules/course', courseId(), 'new']">
+          + Add new module
+        </a>
+      </div>
+    }
+  </app-detail-header>
+
+  <app-module-listing
+    [modules]="courseModules.hasValue() ? courseModules.value() : undefined"
+    [loadError]="!!courseModules.error()"
+    emptyText="No module in this course yet."
+    emptyHint="Modules group the sub-modules of this course."
+    [remove]="isCoach ? removeModule : null"
+    removeFrom="this course"
+    removeHint="The module itself is not deleted: you can assign it again later."
+    (removed)="refresh()"
+  >
+    @if (isCoach) {
+      <a
+        emptyAction
+        class="btn btn-outline-primary btn-sm"
+        [routerLink]="['/modules/course', courseId(), 'new']"
+      >
+        Add the first module
+      </a>
+    }
+  </app-module-listing>
 </div>

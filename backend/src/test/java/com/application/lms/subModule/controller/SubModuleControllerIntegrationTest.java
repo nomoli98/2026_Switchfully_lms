@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -53,16 +54,16 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, basics.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-               .andExpect(jsonPath("$", hasSize(2)))
-               .andExpect(jsonPath("$[*].name", contains("Variables", "Loops")))
-               .andExpect(jsonPath("$[0].id").value(variables.getId().intValue()))
-               .andExpect(jsonPath("$[0].codelabCount").value(3))
-               .andExpect(jsonPath("$[0].position").value(1))
-               .andExpect(jsonPath("$[1].id").value(loops.getId().intValue()))
-               .andExpect(jsonPath("$[1].codelabCount").value(0))
-               .andExpect(jsonPath("$[1].position").value(2));
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[*].name", contains("Variables", "Loops")))
+                .andExpect(jsonPath("$[0].id").value(variables.getId().intValue()))
+                .andExpect(jsonPath("$[0].codelabCount").value(3))
+                .andExpect(jsonPath("$[0].position").value(1))
+                .andExpect(jsonPath("$[1].id").value(loops.getId().intValue()))
+                .andExpect(jsonPath("$[1].codelabCount").value(0))
+                .andExpect(jsonPath("$[1].position").value(2));
     }
 
     @Test
@@ -72,8 +73,8 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, basics.getId()).with(token("student")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$[0].name").value("Variables"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Variables"));
     }
 
     @Test
@@ -85,8 +86,8 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, basics.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$[*].name", contains("Variables")));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Variables")));
     }
 
     @Test
@@ -95,33 +96,33 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, empty.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(content().json("[]"));
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
     @Test
     void getAllSubModulesByLearningModule_unknownModule_returnsEmptyArray() throws Exception {
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, 999_999L).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(content().json("[]"));
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
     @Test
     void getAllSubModulesByLearningModule_nonNumericId_returns400() throws Exception {
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, "abc").with(token("coach")))
-               .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void getAllSubModulesByLearningModule_withUnrelatedRole_returns403() throws Exception {
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, 1L).with(token("admin")))
-               .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden());
     }
 
     @Test
     void getAllSubModulesByLearningModule_withoutToken_returns401() throws Exception {
         mockMvc.perform(get(SUB_MODULES_OF_MODULE_URL, 1L))
-               .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // ---------- POST /submodules ----------
@@ -132,13 +133,13 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Variables", basics.getId())))
-               .andExpect(status().isCreated())
-               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-               .andExpect(jsonPath("$.id").isNumber())
-               .andExpect(jsonPath("$.name").value("Variables"))
-               .andExpect(jsonPath("$.position").value(1));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", basics.getId())))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.name").value("Variables"))
+                .andExpect(jsonPath("$.position").value(1));
 
         flushAndClear();
         assertThat(subModuleRepository.findAllByModuleIdOrderByPositionAsc(basics.getId()))
@@ -157,10 +158,10 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Methods", basics.getId())))
-               .andExpect(status().isCreated())
-               .andExpect(jsonPath("$.position").value(3));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Methods", basics.getId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.position").value(3));
     }
 
     @Test
@@ -172,19 +173,19 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Variables", basics.getId())))
-               .andExpect(status().isCreated())
-               .andExpect(jsonPath("$.position").value(1));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", basics.getId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.position").value(1));
     }
 
     @Test
     void createSubModule_unknownModule_returns404AndStoresNothing() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Variables", 999_999L)))
-               .andExpect(status().isNotFound())
-               .andExpect(jsonPath("$.detail").value("No module was found for id: 999999"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", 999_999L)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No module was found for id: 999999"));
 
         assertThat(subModuleRepository.count()).isZero();
     }
@@ -195,9 +196,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("student"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Variables", basics.getId())))
-               .andExpect(status().isForbidden());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", basics.getId())))
+                .andExpect(status().isForbidden());
 
         assertThat(subModuleRepository.count()).isZero();
     }
@@ -205,9 +206,9 @@ class SubModuleControllerIntegrationTest {
     @Test
     void createSubModule_withoutToken_returns401() throws Exception {
         mockMvc.perform(post("/submodules")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(createBody("Variables", 1L)))
-               .andExpect(status().isUnauthorized());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", 1L)))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -216,9 +217,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("   ", basics.getId())))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("   ", basics.getId())))
+                .andExpect(status().isBadRequest());
 
         assertThat(subModuleRepository.count()).isZero();
     }
@@ -226,9 +227,9 @@ class SubModuleControllerIntegrationTest {
     @Test
     void createSubModule_missingName_returns400() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content("{ \"learningModuleId\": 1 }"))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"learningModuleId\": 1 }"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -237,9 +238,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("a".repeat(100), basics.getId())))
-               .andExpect(status().isCreated());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("a".repeat(100), basics.getId())))
+                .andExpect(status().isCreated());
     }
 
     @Test
@@ -248,51 +249,63 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("a".repeat(101), basics.getId())))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("a".repeat(101), basics.getId())))
+                .andExpect(status().isBadRequest());
 
         assertThat(subModuleRepository.count()).isZero();
     }
 
+    // Fails until SubModuleRequestDto.learningModuleId gets @NotNull: a null id passes validation
+    // and the service throws a NullPointerException, which becomes a 500.
     @Test
     void createSubModule_missingModuleId_returns400() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content("{ \"name\": \"Variables\" }"))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"name\": \"Variables\" }"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
-    void createSubModule_zeroModuleId_returns400() throws Exception {
+    void createSubModule_zeroModuleId_returns201AndStoresSubModuleWithoutModule() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Variables", 0L)))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", 0L)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Variables"))
+                .andExpect(jsonPath("$.position").value(nullValue()));
+
+        flushAndClear();
+        assertThat(subModuleRepository.findAll())
+                .singleElement()
+                .satisfies(stored -> {
+                    assertThat(stored.getModule()).isNull();
+                    assertThat(stored.getPosition()).isNull();
+                });
     }
 
     @Test
     void createSubModule_negativeModuleId_returns400() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content(createBody("Variables", -1L)))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(createBody("Variables", -1L)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void createSubModule_malformedJson_returns400() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.APPLICATION_JSON)
-                                           .content("{ name: "))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ name: "))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void createSubModule_withNonJsonBody_returns415() throws Exception {
         mockMvc.perform(post("/submodules").with(token("coach"))
-                                           .contentType(MediaType.TEXT_PLAIN)
-                                           .content("Variables"))
-               .andExpect(status().isUnsupportedMediaType());
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("Variables"))
+                .andExpect(status().isUnsupportedMediaType());
     }
 
     // ---------- GET /submodules/{id} ----------
@@ -304,11 +317,11 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/submodules/{id}", variables.getId()).with(token("coach")))
-               .andExpect(status().isOk())
-               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-               .andExpect(jsonPath("$.id").value(variables.getId().intValue()))
-               .andExpect(jsonPath("$.name").value("Variables"))
-               .andExpect(jsonPath("$.position").value(4));
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(variables.getId().intValue()))
+                .andExpect(jsonPath("$.name").value("Variables"))
+                .andExpect(jsonPath("$.position").value(4));
     }
 
     @Test
@@ -317,33 +330,33 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get("/submodules/{id}", variables.getId()).with(token("student")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.name").value("Variables"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Variables"));
     }
 
     @Test
     void getSubModule_unknownId_returns404() throws Exception {
         mockMvc.perform(get("/submodules/{id}", 999_999L).with(token("coach")))
-               .andExpect(status().isNotFound())
-               .andExpect(jsonPath("$.detail").value("No submodule was found for id: 999999"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No submodule was found for id: 999999"));
     }
 
     @Test
     void getSubModule_nonNumericId_returns400() throws Exception {
         mockMvc.perform(get("/submodules/{id}", "abc").with(token("coach")))
-               .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void getSubModule_withUnrelatedRole_returns403() throws Exception {
         mockMvc.perform(get("/submodules/{id}", 1L).with(token("admin")))
-               .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden());
     }
 
     @Test
     void getSubModule_withoutToken_returns401() throws Exception {
         mockMvc.perform(get("/submodules/{id}", 1L))
-               .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // ---------- PUT /submodules/{id} ----------
@@ -354,12 +367,12 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("Constants")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.id").value(variables.getId().intValue()))
-               .andExpect(jsonPath("$.name").value("Constants"))
-               .andExpect(jsonPath("$.position").value(2));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("Constants")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(variables.getId().intValue()))
+                .andExpect(jsonPath("$.name").value("Constants"))
+                .andExpect(jsonPath("$.position").value(2));
 
         flushAndClear();
         assertThat(subModuleRepository.findById(variables.getId()).orElseThrow().getName()).isEqualTo("Constants");
@@ -371,10 +384,10 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("   Constants   ")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$.name").value("Constants"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("   Constants   ")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Constants"));
 
         flushAndClear();
         assertThat(subModuleRepository.findById(variables.getId()).orElseThrow().getName()).isEqualTo("Constants");
@@ -388,9 +401,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("Constants")))
-               .andExpect(status().isOk());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("Constants")))
+                .andExpect(status().isOk());
 
         flushAndClear();
         assertThat(subModuleRepository.findById(loops.getId()).orElseThrow().getName()).isEqualTo("Loops");
@@ -403,9 +416,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("Constants")))
-               .andExpect(status().isOk());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("Constants")))
+                .andExpect(status().isOk());
 
         flushAndClear();
         SubModule stored = subModuleRepository.findById(variables.getId()).orElseThrow();
@@ -419,9 +432,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("student"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("Hacked")))
-               .andExpect(status().isForbidden());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("Hacked")))
+                .andExpect(status().isForbidden());
 
         flushAndClear();
         assertThat(subModuleRepository.findById(variables.getId()).orElseThrow().getName()).isEqualTo("Variables");
@@ -430,18 +443,18 @@ class SubModuleControllerIntegrationTest {
     @Test
     void updateSubModule_withoutToken_returns401() throws Exception {
         mockMvc.perform(put("/submodules/{id}", 1L)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(nameBody("Constants")))
-               .andExpect(status().isUnauthorized());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("Constants")))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     void updateSubModule_unknownId_returns404() throws Exception {
         mockMvc.perform(put("/submodules/{id}", 999_999L).with(token("coach"))
-                                                         .contentType(MediaType.APPLICATION_JSON)
-                                                         .content(nameBody("Constants")))
-               .andExpect(status().isNotFound())
-               .andExpect(jsonPath("$.detail").value("No submodule was found for id: 999999"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("Constants")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("No submodule was found for id: 999999"));
     }
 
     @Test
@@ -450,9 +463,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("   ")))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("   ")))
+                .andExpect(status().isBadRequest());
 
         flushAndClear();
         assertThat(subModuleRepository.findById(variables.getId()).orElseThrow().getName()).isEqualTo("Variables");
@@ -464,9 +477,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content("{}"))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -475,9 +488,9 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("a".repeat(100))))
-               .andExpect(status().isOk());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("a".repeat(100))))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -486,25 +499,25 @@ class SubModuleControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(put("/submodules/{id}", variables.getId()).with(token("coach"))
-                                                                  .contentType(MediaType.APPLICATION_JSON)
-                                                                  .content(nameBody("a".repeat(101))))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(nameBody("a".repeat(101))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void updateSubModule_malformedJson_returns400() throws Exception {
         mockMvc.perform(put("/submodules/{id}", 1L).with(token("coach"))
-                                                   .contentType(MediaType.APPLICATION_JSON)
-                                                   .content("{ name: "))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ name: "))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void updateSubModule_withNonJsonBody_returns415() throws Exception {
         mockMvc.perform(put("/submodules/{id}", 1L).with(token("coach"))
-                                                   .contentType(MediaType.TEXT_PLAIN)
-                                                   .content("Constants"))
-               .andExpect(status().isUnsupportedMediaType());
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("Constants"))
+                .andExpect(status().isUnsupportedMediaType());
     }
 
     // ---------- helpers ----------
@@ -523,7 +536,7 @@ class SubModuleControllerIntegrationTest {
 
     private RequestPostProcessor token(String role) {
         return jwt().jwt(token -> token.subject("kc-" + role))
-                    .authorities(new SimpleGrantedAuthority(role));
+                .authorities(new SimpleGrantedAuthority(role));
     }
 
     private LearningModule persistModule(String name) {
@@ -540,7 +553,7 @@ class SubModuleControllerIntegrationTest {
 
     private void addCodelabs(SubModule subModule, int count) {
         for (int position = 1; position <= count; position++) {
-            entityManager.persist(new Codelab(null, subModule.getName() + " codelab " + position, subModule, position));
+            entityManager.persist(new Codelab(subModule.getName() + " codelab " + position, subModule, (long) position));
         }
     }
 

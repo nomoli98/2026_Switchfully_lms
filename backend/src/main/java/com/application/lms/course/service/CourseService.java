@@ -3,6 +3,7 @@ package com.application.lms.course.service;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
+import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
@@ -10,6 +11,8 @@ import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Transactional
 @Service
@@ -51,4 +54,7 @@ public class CourseService {
                                .orElseThrow(() -> new CourseNotFoundException(courseId));
     }
 
+    public List<CourseSummaryResponseDto> getAllCourses() {
+        return schoolClassCourseService.getAllCourses();
+    }
 }

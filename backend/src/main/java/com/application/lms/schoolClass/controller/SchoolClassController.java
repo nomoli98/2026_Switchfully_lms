@@ -1,7 +1,5 @@
 package com.application.lms.schoolClass.controller;
 
-import com.application.lms.course.dtos.CourseResponseDto;
-import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;

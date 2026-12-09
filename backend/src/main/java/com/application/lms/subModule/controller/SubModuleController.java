@@ -1,5 +1,6 @@
 package com.application.lms.subModule.controller;
 
+import com.application.lms.subModule.dtos.AssignSubModulesRequestDto;
 import com.application.lms.subModule.dtos.SubModuleRequestDto;
 import com.application.lms.subModule.dtos.SubModuleResponseDto;
 import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
@@ -27,6 +28,12 @@ public class SubModuleController {
         return subModuleService.getAllSubModulesByLearningModule(learningModuleId);
     }
 
+    @GetMapping(produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<SubModuleResponseDto> getAllSubModules() {
+        return subModuleService.getAllSubModules();
+    }
+
     @PostMapping(consumes = "application/json", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)
@@ -45,5 +52,27 @@ public class SubModuleController {
     public SubModuleResponseDto updateSubModule(@PathVariable("id") Long subModuleId,
                                                 @Valid @RequestBody UpdateSubModuleNameRequestDto updateDto) {
         return subModuleService.updateSubModuleName(subModuleId, updateDto);
+    }
+
+    @GetMapping(path = "/available", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<SubModuleSummaryResponseDto> getAvailableSubModules() {
+        return subModuleService.getAvailableSubModules();
+    }
+
+    @PostMapping(path = "/modules/{moduleId}", consumes = "application/json", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<SubModuleSummaryResponseDto> assignSubModules(@PathVariable("moduleId") Long moduleId,
+                                                              @Valid @RequestBody AssignSubModulesRequestDto requestDto) {
+        return subModuleService.assignSubModules(moduleId, requestDto);
+    }
+
+    @DeleteMapping(path = "/modules/{moduleId}/{subModuleId}")
+    @PreAuthorize("hasAuthority('coach')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unassignSubModule(@PathVariable("moduleId") Long moduleId,
+                                  @PathVariable("subModuleId") Long subModuleId) {
+        subModuleService.unassignSubModule(moduleId, subModuleId);
     }
 }

@@ -1,59 +1,48 @@
 <div class="container py-4">
-  <div class="card border-1 border-primary-subtle shadow-sm mb-4">
-    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="flex-grow-1">
-        <p class="text-uppercase small fw-semibold text-primary mb-1">Class</p>
-        @if (class.hasValue()) {
-          <app-editable-title [title]="class.value().name" [editName]="editName"/>
-        } @else if (class.isLoading()) {
-          <p class="placeholder-glow mb-0" aria-busy="true">
-            <span class="placeholder placeholder-lg col-6"></span>
-          </p>
-        } @else {
-          <div class="alert alert-danger py-2 mb-0" role="alert">
-            This class could not be loaded.
-          </div>
-        }
-      </div>
-
+  <app-detail-header
+    type="Class"
+    [title]="class.hasValue() ? class.value().name : undefined"
+    [loading]="class.isLoading()"
+    [loadError]="!!class.error()"
+    [editName]="editName"
+    [canEdit]="isCoach"
+  >
+    @if (isCoach) {
       <div class="d-flex flex-wrap align-items-start gap-2">
-        <app-magic-select
-          class="assign-select"
-          [formControl]="coursesToAssign"
+        <app-assign-select
           placeholder="Assign existing courses"
+          itemsLabel="courses"
+          allAssignedText="All courses are already in this class"
           [options]="courseOptions()"
-          [multiple]="true"
-          [searchable]="true"
-          [noResultsText]="emptyCoursesText()"
+          [loading]="availableCourses.isLoading()"
+          [loadError]="!!availableCourses.error()"
+          [assign]="assignCourses"
+          (assigned)="refresh()"
         />
-
-        <button
-          type="button"
-          class="btn btn-outline-primary"
-          [disabled]="selectedCount() === 0 || isAssigning()"
-          (click)="assignCourses()"
-        >
-          @if (isAssigning()) {
-            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-            Assigning…
-          } @else {
-            Assign
-            @if (selectedCount() > 0) {
-              ({{ selectedCount() }})
-            }
-          }
-        </button>
-
         <a class="btn btn-primary" [routerLink]="['/courses/class', classId(), 'new']">
           + Add new course
         </a>
       </div>
+    }
+  </app-detail-header>
 
-      @if (assignError(); as error) {
-        <div class="alert alert-danger py-2 mb-0 w-100" role="alert">{{ error }}</div>
-      }
-    </div>
-  </div>
-
-  <app-course-listing [courses]="courses.hasValue() ? courses.value() : undefined"/>
+  <app-course-listing
+    [courses]="courses.hasValue() ? courses.value() : undefined"
+    [loadError]="!!courses.error()"
+    emptyText="No course in this class yet."
+    [remove]="isCoach ? removeCourse : null"
+    removeFrom="this class"
+    removeHint="The course itself is not deleted: you can assign it again later."
+    (removed)="refresh()"
+  >
+    @if (isCoach) {
+      <a
+        emptyAction
+        class="btn btn-outline-primary btn-sm"
+        [routerLink]="['/courses/class', classId(), 'new']"
+      >
+        Add the first course
+      </a>
+    }
+  </app-course-listing>
 </div>
