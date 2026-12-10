@@ -3,6 +3,6 @@
     <app-editable-title [title]="subModule.value().name" [editName]="editName"/>
   }
   @if (codelabs()) {
-    <!--  <app-module-listing>  -->
+    <app-codelab-listing [subModuleId]="subModuleId()"/>
   }
 </div>

@@ -3,9 +3,10 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';
 import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
+import { ListingComponent } from '@pages/codelabs/listing/listing.component';
 
 @Component({
-  imports: [EditableTitleComponent],
+  imports: [EditableTitleComponent, ListingComponent],
   selector: 'app-sub-module-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
