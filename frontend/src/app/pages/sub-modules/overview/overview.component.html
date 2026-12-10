@@ -4,14 +4,14 @@
     <a class="btn btn-primary" routerLink="/sub-modules/new">+ Add new sub-module</a>
   </div>
 
-  <app-sub-module-listing
-    [subModules]="subModules.hasValue() ? subModules.value() : undefined"
-    [loadError]="!!subModules.error()"
+  <app-item-listing
     heading="All sub-modules"
+    [items]="subModuleItems()"
+    [loadError]="!!subModules.error()"
     emptyText="No sub-module yet."
   >
-    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/sub-modules/new"
-      >Add the first sub-module</a
-    >
-  </app-sub-module-listing>
+    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/sub-modules/new">
+      Add the first sub-module
+    </a>
+  </app-item-listing>
 </div>

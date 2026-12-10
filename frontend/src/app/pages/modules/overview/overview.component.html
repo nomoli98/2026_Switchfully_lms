@@ -4,14 +4,14 @@
     <a class="btn btn-primary" routerLink="/modules/new">+ Add new module</a>
   </div>
 
-  <app-module-listing
-    [modules]="modules.hasValue() ? modules.value() : undefined"
-    [loadError]="!!modules.error()"
+  <app-item-listing
     heading="All modules"
+    [items]="moduleItems()"
+    [loadError]="!!modules.error()"
     emptyText="No module yet."
   >
-    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/modules/new"
-      >Add the first module</a
-    >
-  </app-module-listing>
+    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/modules/new">
+      Add the first module
+    </a>
+  </app-item-listing>
 </div>
