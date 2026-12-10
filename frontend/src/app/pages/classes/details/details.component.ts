@@ -11,12 +11,19 @@ import { DetailHeaderComponent } from '@shared/detail-header/detail-header.compo
 import { SelectOption } from '@shared/magic-select/magic-select.component';
 import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
+import { ListingComponent } from '@pages/courses/listing/listing.component';
 
 const sortByName = (users: UserResponse[]) =>
   [...users].sort((a, b) => a.displayName.localeCompare(b.displayName));
 
 @Component({
-  imports: [DetailHeaderComponent, AssignSelectComponent, RouterLink, ItemListingComponent],
+  imports: [
+    DetailHeaderComponent,
+    AssignSelectComponent,
+    RouterLink,
+    ItemListingComponent,
+    ListingComponent,
+  ],
   selector: 'app-class-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',

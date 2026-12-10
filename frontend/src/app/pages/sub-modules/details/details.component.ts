@@ -6,13 +6,13 @@ import Keycloak from 'keycloak-js';
 import { hasAnyRole, Role } from '@core/auth/auth';
 import { CodelabsService } from '@core/services/codelabs/codelabs.service';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';
+import { ListingComponent } from '@pages/codelabs/listing/listing.component';
 import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
 import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
 import { SelectOption } from '@shared/magic-select/magic-select.component';
-import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
 @Component({
-  imports: [DetailHeaderComponent, AssignSelectComponent, RouterLink, ItemListingComponent],
+  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
   selector: 'app-sub-module-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
@@ -40,17 +40,6 @@ export class DetailsComponent {
     params: () => this.subModuleId(),
     stream: ({ params: id }) => this._codelabsService.getCodelabsBySubModule(id),
   });
-
-  protected readonly codelabItems = computed<ListItem[] | undefined>(() =>
-    this.codelabs.hasValue()
-      ? this.codelabs.value().map((codelab) => ({
-          id: codelab.id,
-          name: codelab.name,
-          position: codelab.position,
-          link: ['/codelabs', codelab.id, 'details'],
-        }))
-      : undefined,
-  );
 
   readonly availableCodelabs = rxResource({
     params: () => (this.isCoach ? this.subModuleId() : undefined),

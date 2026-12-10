@@ -6,6 +6,7 @@ import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
+import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
@@ -28,6 +29,9 @@ import static org.mockito.Mockito.*;
 class CourseServiceTest {
 
     @Mock
+    private CourseModuleRepository courseModuleRepository;
+
+    @Mock
     private CourseRepository courseRepository;
 
     @Mock
@@ -38,7 +42,10 @@ class CourseServiceTest {
     @BeforeEach
     void setUp() {
         // CourseMapper has no dependencies, so the real one is used instead of a mock
-        courseService = new CourseService(courseRepository, new CourseMapper(), schoolClassCourseService);
+        courseService = new CourseService(courseRepository,
+                                          courseModuleRepository,
+                                          new CourseMapper(),
+                                          schoolClassCourseService);
     }
 
     // ---------- createCourse ----------

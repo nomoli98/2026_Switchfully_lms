@@ -16,8 +16,4 @@ export const routes: Routes = [
     path: ':codelabId/details',
     loadComponent: () => import('./details/details.component').then((m) => m.DetailsComponent),
   },
-  {
-    path: 'all',
-    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
-  },
 ];
