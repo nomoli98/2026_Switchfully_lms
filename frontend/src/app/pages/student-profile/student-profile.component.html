@@ -1,0 +1,26 @@
+<div class="lms-page">
+  <main class="lms-page-content">
+    <button
+      type="button"
+      class="btn btn-link p-0 small text-decoration-none align-self-start"
+      (click)="back()"
+    >
+      ← Back
+    </button>
+
+    @if (user.error()) {
+      <div class="alert alert-danger mb-0" role="alert">This profile could not be loaded.</div>
+    } @else if (user.hasValue()) {
+      <section class="lms-card flex-row flex-wrap align-items-center gap-4 p-4">
+        <div class="lms-avatar" aria-hidden="true">{{ initials() }}</div>
+        <div class="d-flex flex-column gap-1 flex-grow-1" style="min-width: 0">
+          <h1 class="h3 fw-semibold mb-0">{{ user.value().displayName }}</h1>
+          <span class="text-body-secondary">{{ user.value().email }}</span>
+          <span class="lms-pill align-self-start mt-1">Student</span>
+        </div>
+      </section>
+    } @else {
+      <p class="text-body-secondary mb-0" aria-busy="true">Loading profile…</p>
+    }
+  </main>
+</div>
