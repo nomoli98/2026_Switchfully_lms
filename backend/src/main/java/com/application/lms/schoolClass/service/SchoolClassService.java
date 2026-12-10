@@ -77,6 +77,33 @@ public class SchoolClassService {
         return responseClasses;
     }
 
+    public List<SchoolClassSummaryResponseDto> getAllClasses() {
+        List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
+        List<SchoolClass> classes = schoolClassRepository.findAllOrderByStartDate();
+
+        for (SchoolClass schoolClass : classes) {
+            Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(
+                    schoolClass.getId());
+            Long courseCount = schoolClassCourseRepository.countByClasses_Id(schoolClass.getId());
+            int coachCount = schoolClass.getCoaches().size();
+            Status status = Status.ACTIVE;
+            if (schoolClass.getEndDate().isBefore(LocalDate.now(clock))) {
+                status = Status.PAST;
+            }
+            if (schoolClass.getStartDate().isAfter(LocalDate.now(clock))) {
+                status = Status.FUTURE;
+            }
+            SchoolClassSummaryResponseDto responseClass
+                    = schoolClassMapper.toSummaryDto(schoolClass,
+                                                     studentCount,
+                                                     courseCount,
+                                                     coachCount,
+                                                     status);
+            responseClasses.add(responseClass);
+        }
+        return responseClasses;
+    }
+
     public SchoolClassResponseDto createSchoolClass(SchoolClassRequestDto requestDto,
                                                     String keycloakId) {
         User coach = getCoachByKeycloak(keycloakId);

@@ -4,10 +4,7 @@ import com.application.lms.courseModule.domain.CourseModule;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.notFound.LearningModuleNotFoundException;
 import com.application.lms.learningModule.domain.LearningModule;
-import com.application.lms.learningModule.dtos.LearningModuleRequestDto;
-import com.application.lms.learningModule.dtos.LearningModuleResponseDto;
-import com.application.lms.learningModule.dtos.LearningModuleSummaryResponseDto;
-import com.application.lms.learningModule.dtos.UpdateLearningModuleNameRequestDto;
+import com.application.lms.learningModule.dtos.*;
 import com.application.lms.learningModule.mapper.LearningModuleMapper;
 import com.application.lms.learningModule.repository.LearningModuleRepository;
 import com.application.lms.subModule.repository.SubModuleRepository;
@@ -55,6 +52,20 @@ public class LearningModuleService {
     @Transactional(readOnly = true)
     public List<LearningModuleResponseDto> getAllLearningModules() {
         return learningModuleMapper.toDto(learningModuleRepository.findAllByOrderByNameAsc());
+    }
+
+    @Transactional(readOnly = true)
+    public List<LearningModuleListingResponseDto> getAllLearningModulesAsListing() {
+        List<LearningModule> learningModules = learningModuleRepository.findAllByOrderByNameAsc();
+        List<LearningModuleListingResponseDto> responseLearningModules = new ArrayList<>();
+        for (LearningModule learningModule : learningModules) {
+            Long subModuleCount = subModuleRepository.countByModule_Id(learningModule.getId());
+            responseLearningModules.add(new LearningModuleListingResponseDto(
+                    learningModule.getId(),
+                    learningModule.getName(),
+                    subModuleCount));
+        }
+        return responseLearningModules;
     }
 
     public LearningModuleResponseDto createLearningModule(LearningModuleRequestDto requestDto) {

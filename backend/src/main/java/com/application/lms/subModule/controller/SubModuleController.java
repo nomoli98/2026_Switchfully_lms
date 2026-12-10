@@ -1,10 +1,6 @@
 package com.application.lms.subModule.controller;
 
-import com.application.lms.subModule.dtos.AssignSubModulesRequestDto;
-import com.application.lms.subModule.dtos.SubModuleRequestDto;
-import com.application.lms.subModule.dtos.SubModuleResponseDto;
-import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
-import com.application.lms.subModule.dtos.UpdateSubModuleNameRequestDto;
+import com.application.lms.subModule.dtos.*;
 import com.application.lms.subModule.service.SubModuleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -32,6 +28,12 @@ public class SubModuleController {
     @PreAuthorize("hasAuthority('coach')")
     public List<SubModuleResponseDto> getAllSubModules() {
         return subModuleService.getAllSubModules();
+    }
+
+    @GetMapping(path = "/all", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<SubModuleListingResponseDto> getAllSubModulesAsListing() {
+        return subModuleService.getAllSubModulesAsListing();
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")

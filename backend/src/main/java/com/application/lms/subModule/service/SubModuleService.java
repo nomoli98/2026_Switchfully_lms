@@ -8,13 +8,10 @@ import com.application.lms.exception.notFound.SubModuleNotInModuleException;
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.learningModule.repository.LearningModuleRepository;
 import com.application.lms.subModule.domain.SubModule;
-import com.application.lms.subModule.dtos.AssignSubModulesRequestDto;
-import com.application.lms.subModule.dtos.SubModuleRequestDto;
-import com.application.lms.subModule.dtos.SubModuleResponseDto;
-import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
-import com.application.lms.subModule.dtos.UpdateSubModuleNameRequestDto;
+import com.application.lms.subModule.dtos.*;
 import com.application.lms.subModule.mapper.SubModuleMapper;
 import com.application.lms.subModule.repository.SubModuleRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -87,6 +84,17 @@ public class SubModuleService {
 
     public List<SubModuleResponseDto> getAllSubModules() {
         return subModuleMapper.toDto(subModuleRepository.findAll());
+    }
+
+    public List<SubModuleListingResponseDto> getAllSubModulesAsListing() {
+        List<SubModule> subModules = subModuleRepository.findAll(Sort.by("name"));
+        return subModules.stream()
+                         .map((subModule -> subModuleMapper.toListingDto(
+                                 subModule,
+                                 codelabRepository.countBySubModuleId(
+                                         subModule.getId())
+                         )))
+                         .toList();
     }
 
     public List<SubModuleSummaryResponseDto> getAvailableSubModules() {

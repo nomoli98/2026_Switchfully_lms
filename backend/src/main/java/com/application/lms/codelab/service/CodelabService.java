@@ -13,6 +13,7 @@ import com.application.lms.exception.notFound.CodelabNotInSubModuleException;
 import com.application.lms.exception.notFound.SubModuleNotFoundException;
 import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.subModule.repository.SubModuleRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,11 @@ public class CodelabService {
                 .map(codelabMapper::toDto)
                 .toList();
 
+    }
+
+    public List<CodelabResponseDto> getAllCodelabs() {
+        List<Codelab> codelabs = codelabRepository.findAll(Sort.by("name"));
+        return codelabMapper.toDto(codelabs);
     }
 
     public CodelabResponseDto createCodelab(CodelabRequestDto requestDto) {

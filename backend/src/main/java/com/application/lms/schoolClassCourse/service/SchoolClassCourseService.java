@@ -52,18 +52,6 @@ public class SchoolClassCourseService {
         return responseCourses;
     }
 
-    /** Every course, by name, with its module count: the standalone courses listing. */
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
-    public List<CourseSummaryResponseDto> getAllCourses() {
-        return courseRepository.findAll(Sort.by("name"))
-                               .stream()
-                               .map(course -> new CourseSummaryResponseDto(
-                                       course.getId(),
-                                       course.getName(),
-                                       courseModuleRepository.countByCourse_Id(course.getId())))
-                               .toList();
-    }
-
     public void addCourseToClass(Long classId, Long courseId) {
         SchoolClass schoolClass = schoolClassRepository.findById(classId)
                                                        .orElseThrow(() -> new ClassNotFoundException(
