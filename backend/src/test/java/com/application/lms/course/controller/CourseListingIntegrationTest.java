@@ -40,7 +40,7 @@ class CourseListingIntegrationTest {
         entityManager.flush();
         entityManager.clear();
 
-        mockMvc.perform(get("/courses").with(token("coach")))
+        mockMvc.perform(get("/courses/all").with(token("coach")))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$[*].name", contains("Angular", "Spring")))
                .andExpect(jsonPath("$[*].moduleCount", contains(0, 1)));
@@ -48,7 +48,7 @@ class CourseListingIntegrationTest {
 
     @Test
     void getAllCourses_asStudent_returns403() throws Exception {
-        mockMvc.perform(get("/courses").with(token("student")))
+        mockMvc.perform(get("/courses/all").with(token("student")))
                .andExpect(status().isForbidden());
     }
 
