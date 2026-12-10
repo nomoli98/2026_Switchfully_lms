@@ -1,22 +1,32 @@
-import { Component, inject, input } from '@angular/core';
-import { LearningModulesService } from '@core/services/modules/learningModulesService';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { Component, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-module-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',
 })
 export class ListingComponent {
-  private readonly _learningModulesService = inject(LearningModulesService);
+  readonly modules = input.required<LearningModuleSummaryResponse[] | undefined>();
+  readonly canManage = input(false);
 
-  readonly courseId = input.required<number>();
+  readonly remove = output<number>();
+  readonly assignRequested = output<void>();
 
-  readonly learningModules = toSignal(
-    toObservable(this.courseId).pipe(
-      switchMap((courseId) => this._learningModulesService.getLearningModulesByCourse(courseId)),
-    ),
-  );
+  protected readonly confirmingId = signal<number | null>(null);
+
+  protected askToRemove(moduleId: number): void {
+    this.confirmingId.set(moduleId);
+  }
+
+  protected confirmRemove(moduleId: number): void {
+    this.confirmingId.set(null);
+    this.remove.emit(moduleId);
+  }
+
+  protected cancelRemove(): void {
+    this.confirmingId.set(null);
+  }
 }

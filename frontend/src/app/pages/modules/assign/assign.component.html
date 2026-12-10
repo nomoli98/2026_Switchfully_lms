@@ -1,0 +1,68 @@
+<section class="card border-0 shadow-sm" aria-labelledby="assign-modules-title">
+  <div class="card-header bg-body py-3">
+    <h2 id="assign-modules-title" class="h5 mb-0">Assign modules</h2>
+  </div>
+  <div class="card-body d-flex flex-column gap-3">
+    @if (allModules.isLoading()) {
+      <p class="placeholder-glow mb-0" aria-busy="true">
+        <span class="placeholder col-4 d-block mb-2"></span>
+        <span class="placeholder col-3 d-block mb-2"></span>
+        <span class="placeholder col-5 d-block"></span>
+      </p>
+    } @else if (allModules.error()) {
+      <p class="mb-0 text-danger">Could not load the modules.</p>
+    } @else if (allModules.hasValue() && allModules.value().length) {
+      <ul class="list-unstyled mb-0 d-flex flex-column gap-2" aria-label="Available modules">
+        @for (learningModule of allModules.value(); track learningModule.id) {
+          @let alreadyAssigned = isAssigned(learningModule.id);
+          <li
+            data-testid="module-option"
+            [attr.title]="alreadyAssigned ? ALREADY_ASSIGNED_MESSAGE : null"
+          >
+            <div class="form-check" [class.text-body-secondary]="alreadyAssigned">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                [id]="'assign-module-' + learningModule.id"
+                [checked]="alreadyAssigned || isSelected(learningModule.id)"
+                [disabled]="alreadyAssigned || saving()"
+                (change)="toggle(learningModule.id, $any($event.target).checked)"
+              />
+              <label class="form-check-label" [for]="'assign-module-' + learningModule.id">
+                {{ learningModule.name }}
+                @if (alreadyAssigned) {
+                  <span class="visually-hidden">({{ ALREADY_ASSIGNED_MESSAGE }})</span>
+                }
+              </label>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mb-0">No module exists yet.</p>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger mb-0" role="alert">{{ error() }}</div>
+    }
+
+    <div class="d-flex gap-2">
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="submit()"
+        [disabled]="!selectedIds().length || saving()"
+      >
+        Assign
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="cancelled.emit()"
+        [disabled]="saving()"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+</section>

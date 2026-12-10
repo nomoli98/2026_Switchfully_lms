@@ -1,7 +1,5 @@
 package com.application.lms.learningModule.controller;
 
-import com.application.lms.course.dtos.CourseResponseDto;
-import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.learningModule.dtos.LearningModuleRequestDto;
 import com.application.lms.learningModule.dtos.LearningModuleResponseDto;
 import com.application.lms.learningModule.dtos.LearningModuleSummaryResponseDto;
@@ -51,7 +49,7 @@ public class LearningModuleController {
     @PutMapping(path = "/{id}", produces = "application/json", consumes = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     public LearningModuleResponseDto updateLearningModule(@PathVariable("id") Long learningModuleId,
-                                          @Valid @RequestBody UpdateLearningModuleNameRequestDto updateDto) {
+                                                          @Valid @RequestBody UpdateLearningModuleNameRequestDto updateDto) {
         return learningModuleService.updateLearningModule(learningModuleId, updateDto);
     }
 }
