@@ -84,6 +84,10 @@ public class SchoolClassService {
         return schoolClassMapper.toDto(schoolClassRepository.save(newClass));
     }
 
+    public List<SchoolClassResponseDto> getAllFutureClasses() {
+        return schoolClassMapper.toDto(schoolClassRepository.findAllByStartDateAfter(LocalDate.now(clock)));
+    }
+
     private User getCoachByKeycloak(String keycloakId) {
         return userRepository.findByKeycloakId(keycloakId)
                              .orElseThrow(() -> new CoachNotFoundException(keycloakId));

@@ -146,6 +146,27 @@ class SchoolClassControllerIntegrationTest {
     }
 
     @Test
+    void getFutureClasses_asStudent_returnsOnlyClassesThatHaveNotStartedYet() throws Exception {
+        persistClass("Started yesterday", TODAY.minusDays(1), TODAY.plusMonths(6), Set.of(), Set.of());
+        persistClass("Starts today", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        persistClass("Starts tomorrow", TODAY.plusDays(1), TODAY.plusMonths(6), Set.of(), Set.of());
+        persistClass("Starts next month", TODAY.plusMonths(1), TODAY.plusMonths(7), Set.of(), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/future")
+                                .with(jwt().jwt(token -> token.subject("kc-student"))
+                                           .authorities(new SimpleGrantedAuthority("student"))))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$[*].name", containsInAnyOrder("Starts tomorrow", "Starts next month")));
+    }
+
+    @Test
+    void getFutureClasses_asCoach_returns403() throws Exception {
+        mockMvc.perform(get("/classes/future").with(coachToken("kc-coach")))
+               .andExpect(status().isForbidden());
+    }
+
+    @Test
     void getMyClasses_withoutToken_returns401() throws Exception {
         mockMvc.perform(get("/classes/mine"))
                .andExpect(status().isUnauthorized());
@@ -275,7 +296,7 @@ class SchoolClassControllerIntegrationTest {
 
     private void enroll(String studentKeycloakId, SchoolClass schoolClass, LocalDate leftAt) {
         User student = persistUser(studentKeycloakId);
-        entityManager.persist(new ClassEnrollment(null, student, schoolClass, LocalDate.of(2026, 9, 1), leftAt));
+        entityManager.persist(new ClassEnrollment(student, schoolClass, LocalDate.of(2026, 9, 1), leftAt));
     }
 
     private void flushAndClear() {

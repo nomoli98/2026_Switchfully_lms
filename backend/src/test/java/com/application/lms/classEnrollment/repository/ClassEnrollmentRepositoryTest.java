@@ -81,6 +81,6 @@ class ClassEnrollmentRepositoryTest {
     private void enroll(String studentKeycloakId, SchoolClass schoolClass, LocalDate leftAt) {
         User student = new User(studentKeycloakId, studentKeycloakId + "@example.com", studentKeycloakId);
         entityManager.persist(student);
-        entityManager.persist(new ClassEnrollment(null, student, schoolClass, JOINED, leftAt));
+        entityManager.persist(new ClassEnrollment(student, schoolClass, JOINED, leftAt));
     }
 }

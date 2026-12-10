@@ -10,6 +10,7 @@ import {
 } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
+import { EDIT_CREDENTIALS_URL } from '@core/auth/auth';
 
 interface ProfileFormModel {
   displayName: string;
@@ -26,6 +27,7 @@ export class FormComponent {
   readonly editable = input.required<boolean>();
   readonly saved = output<string>();
   readonly cancelled = output<void>();
+  readonly EDIT_CREDENTIALS_URL = EDIT_CREDENTIALS_URL;
 
   private readonly model = signal<ProfileFormModel>({ displayName: '' });
 
