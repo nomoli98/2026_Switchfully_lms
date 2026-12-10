@@ -1,9 +1,9 @@
-import { Component, computed, input, output } from '@angular/core';
-import { Observable } from 'rxjs';
-import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { ClassesService } from '@core/services/classes/classes.service';
 import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
-/** Classes listing, in the shared listing style. Presentational: the parent loads the data. */
+/** Page listing every class. Each row links to its details page. */
 @Component({
   imports: [ItemListingComponent],
   selector: 'app-class-listing',
@@ -11,29 +11,22 @@ import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listin
   templateUrl: './listing.component.html',
 })
 export class ListingComponent {
-  /** Undefined while loading. Only id and name are required, the rest is shown when present. */
-  readonly schoolClasses = input.required<
-    (Pick<ClassSummaryResponse, 'id' | 'name'> & Partial<ClassSummaryResponse>)[] | undefined
-  >();
-  readonly loadError = input(false);
-  readonly heading = input('Classes');
-  readonly emptyText = input('No class found.');
-  readonly emptyHint = input<string | null>(null);
-  /** Unassigns one item from its parent. Without it, rows have no remove button. */
-  readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
-  readonly removeFrom = input('this page');
-  readonly removeHint = input<string | null>(null);
+  private readonly _classesService = inject(ClassesService);
 
-  readonly removed = output<number>();
-
-  protected readonly items = computed<ListItem[] | undefined>(() =>
-    this.schoolClasses()?.map((item) => ({
-      id: item.id,
-      name: item.name,
-      link: ['/classes', item.id, 'details'],
-      ...(item.courseCount != null
-        ? { count: { value: item.courseCount, singular: 'course', plural: 'courses' } }
-        : {}),
-    })),
-  );
+  // readonly classes = rxResource({
+  //   stream: () => this._classesService.getAllClasses(),
+  // });
+  //
+  // protected readonly items = computed<ListItem[] | undefined>(() =>
+  //   this.classes.hasValue()
+  //     ? this.classes.value().map((item) => ({
+  //         id: item.id,
+  //         name: item.name,
+  //         link: ['/classes', item.id, 'details'],
+  //         ...(item.courseCount != null
+  //           ? { count: { value: item.courseCount, singular: 'course', plural: 'courses' } }
+  //           : {}),
+  //       }))
+  //     : undefined,
+  // );
 }

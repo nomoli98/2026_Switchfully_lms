@@ -4,14 +4,14 @@
     <a class="btn btn-primary" routerLink="/courses/new">+ Add new course</a>
   </div>
 
-  <app-course-listing
-    [courses]="courses.hasValue() ? courses.value() : undefined"
-    [loadError]="!!courses.error()"
+  <app-item-listing
     heading="All courses"
+    [items]="courseItems()"
+    [loadError]="!!courses.error()"
     emptyText="No course yet."
   >
-    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/courses/new"
-      >Add the first course</a
-    >
-  </app-course-listing>
+    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/courses/new">
+      Add the first course
+    </a>
+  </app-item-listing>
 </div>

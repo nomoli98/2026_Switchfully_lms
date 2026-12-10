@@ -1,41 +1,9 @@
-import { Component, computed, input, output } from '@angular/core';
-import { Observable } from 'rxjs';
-import { SubModuleSummaryResponse } from '@core/dtos/responses/subModules/sub-module-summary.response';
-import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
+import { Component } from '@angular/core';
 
-/** Sub-modules listing, in the shared listing style. Presentational: the parent loads the data. */
 @Component({
-  imports: [ItemListingComponent],
+  imports: [],
   selector: 'app-sub-module-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',
 })
-export class ListingComponent {
-  /** Undefined while loading. Only id and name are required, the rest is shown when present. */
-  readonly subModules = input.required<
-    | (Pick<SubModuleSummaryResponse, 'id' | 'name'> & Partial<SubModuleSummaryResponse>)[]
-    | undefined
-  >();
-  readonly loadError = input(false);
-  readonly heading = input('Sub-modules');
-  readonly emptyText = input('No sub-module found.');
-  readonly emptyHint = input<string | null>(null);
-  /** Unassigns one item from its parent. Without it, rows have no remove button. */
-  readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
-  readonly removeFrom = input('this page');
-  readonly removeHint = input<string | null>(null);
-
-  readonly removed = output<number>();
-
-  protected readonly items = computed<ListItem[] | undefined>(() =>
-    this.subModules()?.map((item) => ({
-      id: item.id,
-      name: item.name,
-      position: item.position,
-      link: ['/sub-modules', item.id, 'details'],
-      ...(item.codelabCount != null
-        ? { count: { value: item.codelabCount, singular: 'codelab', plural: 'codelabs' } }
-        : {}),
-    })),
-  );
-}
+export class ListingComponent {}

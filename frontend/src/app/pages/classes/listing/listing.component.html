@@ -1,15 +1,8 @@
-<app-item-listing
-  [heading]="heading()"
-  [items]="items()"
-  [loadError]="loadError()"
-  [emptyText]="emptyText()"
-  [emptyHint]="emptyHint()"
-  [remove]="remove()"
-  [removeFrom]="removeFrom()"
-  [removeHint]="removeHint()"
-  (removed)="removed.emit($event)"
->
-  <ng-container ngProjectAs="[emptyAction]">
-    <ng-content select="[emptyAction]" />
-  </ng-container>
-</app-item-listing>
+<!--<div class="container py-4">-->
+<!--  <app-item-listing-->
+<!--    heading="Classes"-->
+<!--    [items]="items()"-->
+<!--    [loadError]="!!classes.error()"-->
+<!--    emptyText="No class yet."-->
+<!--  />-->
+<!--</div>-->
