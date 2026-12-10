@@ -40,14 +40,12 @@ export class SubModulesService {
     );
   }
 
-  /** Sub-modules that are not assigned to any module yet. */
   public getAvailableSubModules(): Observable<SubModuleSummaryResponse[]> {
     return this._http.get<SubModuleSummaryResponse[]>(
       `${environment.BACKEND_URL}/submodules/available`,
     );
   }
 
-  /** Assigns unassigned sub-modules to a module (all or nothing) and returns its sub-modules. */
   public assignSubModulesToModule(
     moduleId: number,
     subModuleIds: number[],
@@ -59,7 +57,6 @@ export class SubModulesService {
     );
   }
 
-  /** Detaches a sub-module from its module: it becomes unassigned, it is not deleted. */
   public unassignSubModuleFromModule(moduleId: number, subModuleId: number): Observable<void> {
     return this._http.delete<void>(
       `${environment.BACKEND_URL}/submodules/modules/${moduleId}/${subModuleId}`,

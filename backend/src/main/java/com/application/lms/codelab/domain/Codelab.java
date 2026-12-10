@@ -51,13 +51,11 @@ public class Codelab {
         this.name = name;
     }
 
-    /** Attaches this item to a parent, at the given position. */
     public void assignTo(SubModule subModule, Long position) {
         this.subModule = subModule;
         this.position = position;
     }
 
-    /** Detaches this item from its parent: it becomes unassigned (no parent, no position). */
     public void unassign() {
         this.subModule = null;
         this.position = null;

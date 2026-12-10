@@ -36,13 +36,11 @@ export class DetailsComponent {
       .updateSubModuleName(this.subModuleId(), { name: updatedName })
       .pipe(tap((response) => this.subModule.value.set(response)));
 
-  /** Codelabs of this sub-module. */
   readonly codelabs = rxResource({
     params: () => this.subModuleId(),
     stream: ({ params: id }) => this._codelabsService.getCodelabsBySubModule(id),
   });
 
-  /** Codelabs that belong to no sub-module yet: the options of the assign select (coaches only). */
   readonly availableCodelabs = rxResource({
     params: () => (this.isCoach ? this.subModuleId() : undefined),
     stream: () => this._codelabsService.getAvailableCodelabs(),

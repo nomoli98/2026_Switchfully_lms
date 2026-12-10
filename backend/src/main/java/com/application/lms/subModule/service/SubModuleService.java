@@ -89,7 +89,6 @@ public class SubModuleService {
         return subModuleMapper.toDto(subModuleRepository.findAll());
     }
 
-    /** Sub-modules that are not assigned to any module: the ones a module can pick from. */
     public List<SubModuleSummaryResponseDto> getAvailableSubModules() {
         return subModuleRepository.findAllByModuleIsNullOrderByNameAsc()
                                   .stream()
@@ -100,11 +99,6 @@ public class SubModuleService {
                                   .toList();
     }
 
-    /**
-     * Assigns unassigned sub-modules to a module, after the ones it already has.
-     * Everything is checked before anything changes, so either all are assigned or none.
-     * Duplicate ids in the request are assigned once.
-     */
     public List<SubModuleSummaryResponseDto> assignSubModules(Long moduleId, AssignSubModulesRequestDto requestDto) {
         LearningModule learningModule = learningModuleRepository.findById(moduleId)
                                                                 .orElseThrow(() -> new LearningModuleNotFoundException(moduleId));
@@ -127,7 +121,6 @@ public class SubModuleService {
         return getAllSubModulesByLearningModule(moduleId);
     }
 
-    /** Detaches a sub-module from its module (it becomes unassigned) and renumbers the ones left. */
     public void unassignSubModule(Long moduleId, Long subModuleId) {
         if (!learningModuleRepository.existsById(moduleId)) {
             throw new LearningModuleNotFoundException(moduleId);
