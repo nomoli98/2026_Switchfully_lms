@@ -7,12 +7,29 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <!--        <li class="nav-item">-->
-        <!--          <a class="nav-link active" aria-current="page" routerLink="">Home</a>-->
-        <!--        </li>-->
         @if (auth.isCoach()) {
           <li>
-            <a class="nav-link active" routerLink="/dashboard">Dashboard</a>
+            <a class="active btn btn-primary" routerLink="/dashboard">Dashboard</a>
+          </li>
+
+          <li>
+            <a class="nav-link active" routerLink="/classes/all">Classes</a>
+          </li>
+
+          <li>
+            <a class="nav-link active" routerLink="/courses/all">Courses</a>
+          </li>
+
+          <li>
+            <a class="nav-link active" routerLink="/modules/all">Modules</a>
+          </li>
+
+          <li>
+            <a class="nav-link active" routerLink="/sub-modules/all">Sub-modules</a>
+          </li>
+
+          <li>
+            <a class="nav-link active" routerLink="/codelabs/all">Codelabs</a>
           </li>
         }
       </ul>

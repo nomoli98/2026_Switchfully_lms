@@ -84,7 +84,7 @@ describe('CoursesService', () => {
       let result: unknown;
       service.getAllCourses().subscribe((courses) => (result = courses));
 
-      const req = http.expectOne(`${environment.BACKEND_URL}/courses`);
+      const req = http.expectOne(`${environment.BACKEND_URL}/courses/all`);
       expect(req.request.method).toBe('GET');
       req.flush([{ id: 5, name: 'Java', moduleCount: 2 }]);
 

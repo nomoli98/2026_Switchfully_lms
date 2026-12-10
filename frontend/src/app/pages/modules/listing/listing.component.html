@@ -1,0 +1,8 @@
+<div class="container py-4">
+  <app-item-listing
+    heading="Modules"
+    [items]="items()"
+    [loadError]="!!learningModules.error()"
+    emptyText="No modules yet."
+  />
+</div>

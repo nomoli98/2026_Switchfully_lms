@@ -23,6 +23,10 @@ export class ClassesService {
     return this._http.get<ClassResponse[]>(`${environment.BACKEND_URL}/classes/future`);
   }
 
+  public getAllClasses(): Observable<ClassSummaryResponse[]> {
+    return this._http.get<ClassSummaryResponse[]>(`${environment.BACKEND_URL}/classes/all`);
+  }
+
   public getCurrentClass(id: number): Observable<ClassResponse> {
     return this._http.get<ClassResponse>(`${environment.BACKEND_URL}/classes/${id}`);
   }

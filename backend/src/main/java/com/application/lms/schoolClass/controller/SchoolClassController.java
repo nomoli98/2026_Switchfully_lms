@@ -37,7 +37,7 @@ public class SchoolClassController {
         return schoolClassService.getAllFutureClasses();
     }
 
-    @GetMapping(path = "", produces = "application/json")
+    @GetMapping(path = "/all", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     public List<SchoolClassSummaryResponseDto> getAllClasses() {
         return schoolClassService.getAllClasses();

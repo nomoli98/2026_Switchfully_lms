@@ -20,4 +20,8 @@ export const routes: Routes = [
         (m) => m.PrefilledCreateComponent,
       ),
   },
+  {
+    path: 'all',
+    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
+  },
 ];

@@ -12,5 +12,4 @@ public interface SchoolClassRepository extends JpaRepository<SchoolClass, Long> 
 
     List<SchoolClass> findAllByStartDateAfter(LocalDate startDateAfter);
 
-    List<SchoolClass> findAllOrderByStartDate();
 }

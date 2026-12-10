@@ -7,6 +7,7 @@ import { environment } from '@env/environment';
 import { CodelabSummaryResponse } from '@core/dtos/responses/codelabs/codelab-summary.response';
 import { AssignCodelabsRequest } from '@core/dtos/requests/codelabs/assign-codelabs.request';
 import { UpdateCodelabRequest } from '@core/dtos/requests/codelabs/update-codelab.request';
+import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
 
 @Service()
 export class CodelabsService {
@@ -51,5 +52,9 @@ export class CodelabsService {
     return this._http.delete<void>(
       `${environment.BACKEND_URL}/codelabs/submodules/${subModuleId}/${codelabId}`,
     );
+  }
+
+  public getAllCodelabs(): Observable<CodelabResponse[]> {
+    return this._http.get<CodelabResponse[]>(`${environment.BACKEND_URL}/codelabs/all`);
   }
 }

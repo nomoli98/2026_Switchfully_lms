@@ -14,6 +14,7 @@ import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,7 +80,7 @@ public class SchoolClassService {
 
     public List<SchoolClassSummaryResponseDto> getAllClasses() {
         List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
-        List<SchoolClass> classes = schoolClassRepository.findAllOrderByStartDate();
+        List<SchoolClass> classes = schoolClassRepository.findAll(Sort.by("startDate"));
 
         for (SchoolClass schoolClass : classes) {
             Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(
