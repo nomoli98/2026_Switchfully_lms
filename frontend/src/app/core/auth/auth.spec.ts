@@ -1,4 +1,4 @@
-import { mainRoleOf, Role } from '../../../../../../../../../../Downloads/auth';
+import { mainRoleOf, Role } from './auth';
 
 describe('mainRoleOf', () => {
   it('is coach for a coach who also has the default student role', () => {
