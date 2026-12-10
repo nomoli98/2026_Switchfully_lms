@@ -53,6 +53,12 @@ public class CodelabController {
         return codelabService.getAvailableCodelabs();
     }
 
+    @GetMapping(path = "/all", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<CodelabResponseDto> getAllCodelabs() {
+        return codelabService.getAllCodelabs();
+    }
+
     @PostMapping(path = "/submodules/{subModuleId}", consumes = "application/json", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)

@@ -1,9 +1,6 @@
 package com.application.lms.learningModule.controller;
 
-import com.application.lms.learningModule.dtos.LearningModuleRequestDto;
-import com.application.lms.learningModule.dtos.LearningModuleResponseDto;
-import com.application.lms.learningModule.dtos.LearningModuleSummaryResponseDto;
-import com.application.lms.learningModule.dtos.UpdateLearningModuleNameRequestDto;
+import com.application.lms.learningModule.dtos.*;
 import com.application.lms.learningModule.service.LearningModuleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,6 +28,12 @@ public class LearningModuleController {
     @PreAuthorize("hasAuthority('coach')")
     public List<LearningModuleResponseDto> getAllLearningModules() {
         return learningModuleService.getAllLearningModules();
+    }
+
+    @GetMapping(path = "/all", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<LearningModuleListingResponseDto> getAllLearningModulesAsListing() {
+        return learningModuleService.getAllLearningModulesAsListing();
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")

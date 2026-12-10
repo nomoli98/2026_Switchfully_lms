@@ -1,9 +1,9 @@
-import { Component, computed, input, output } from '@angular/core';
-import { Observable } from 'rxjs';
-import { SubModuleSummaryResponse } from '@core/dtos/responses/subModules/sub-module-summary.response';
+import { Component, computed, inject } from '@angular/core';
+import { LearningModulesService } from '@core/services/modules/learningModulesService';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
+import { SubModulesService } from '@core/services/subModules/sub-modules.service';
 
-/** Sub-modules listing, in the shared listing style. Presentational: the parent loads the data. */
 @Component({
   imports: [ItemListingComponent],
   selector: 'app-sub-module-listing',
@@ -11,31 +11,28 @@ import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listin
   templateUrl: './listing.component.html',
 })
 export class ListingComponent {
-  /** Undefined while loading. Only id and name are required, the rest is shown when present. */
-  readonly subModules = input.required<
-    | (Pick<SubModuleSummaryResponse, 'id' | 'name'> & Partial<SubModuleSummaryResponse>)[]
-    | undefined
-  >();
-  readonly loadError = input(false);
-  readonly heading = input('Sub-modules');
-  readonly emptyText = input('No sub-module found.');
-  readonly emptyHint = input<string | null>(null);
-  /** Unassigns one item from its parent. Without it, rows have no remove button. */
-  readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
-  readonly removeFrom = input('this page');
-  readonly removeHint = input<string | null>(null);
+  private readonly _subModulesService = inject(SubModulesService);
 
-  readonly removed = output<number>();
+  readonly subModules = rxResource({
+    stream: () => this._subModulesService.getAllSubModulesAsListing(),
+  });
 
   protected readonly items = computed<ListItem[] | undefined>(() =>
-    this.subModules()?.map((item) => ({
-      id: item.id,
-      name: item.name,
-      position: item.position,
-      link: ['/sub-modules', item.id, 'details'],
-      ...(item.codelabCount != null
-        ? { count: { value: item.codelabCount, singular: 'codelab', plural: 'codelabs' } }
-        : {}),
-    })),
+    this.subModules.hasValue()
+      ? this.subModules.value().map((item) => ({
+          id: item.id,
+          name: item.name,
+          link: ['/sub-modules', item.id, 'details'],
+          ...(item.codelabCount != null
+            ? {
+                count: {
+                  value: item.codelabCount,
+                  singular: 'codelab',
+                  plural: 'codelabs',
+                },
+              }
+            : {}),
+        }))
+      : undefined,
   );
 }

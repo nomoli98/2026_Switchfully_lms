@@ -7,6 +7,7 @@ import { LearningModuleResponse } from '@core/dtos/responses/learningModules/lea
 import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
 import { UpdateLearningModuleNameRequest } from '@core/dtos/requests/learningModules/update-learning-module-name.request';
 import { AssignModulesRequest } from '@core/dtos/requests/learningModules/assign-modules.request';
+import { LearningModuleListingResponse } from '@core/dtos/responses/learningModules/learning-module-listing.response';
 
 @Service()
 export class LearningModulesService {
@@ -26,6 +27,12 @@ export class LearningModulesService {
 
   public getAllLearningModules(): Observable<LearningModuleResponse[]> {
     return this._http.get<LearningModuleResponse[]>(`${environment.BACKEND_URL}/modules`);
+  }
+
+  public getAllLearningModulesAsListing(): Observable<LearningModuleListingResponse[]> {
+    return this._http.get<LearningModuleListingResponse[]>(
+      `${environment.BACKEND_URL}/modules/all`,
+    );
   }
 
   public assignModulesToCourse(

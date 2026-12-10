@@ -39,7 +39,7 @@ public class CourseController {
         return courseService.updateCourse(courseId, updateDto);
     }
 
-    @GetMapping(produces = "application/json")
+    @GetMapping(path = "/all", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     public List<CourseSummaryResponseDto> getAllCourses() {
         return courseService.getAllCourses();

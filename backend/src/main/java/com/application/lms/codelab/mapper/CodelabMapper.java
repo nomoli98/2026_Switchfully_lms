@@ -6,6 +6,8 @@ import com.application.lms.codelab.dtos.CodelabResponseDto;
 import com.application.lms.subModule.domain.SubModule;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class CodelabMapper {
 
@@ -15,6 +17,12 @@ public class CodelabMapper {
                 codelab.getName(),
                 codelab.getPosition()
         );
+    }
+
+    public List<CodelabResponseDto> toDto(List<Codelab> codelabs) {
+        return codelabs.stream()
+                .map(this::toDto)
+                .toList();
     }
 
     public Codelab toDomain(CodelabRequestDto codelabRequestDto, SubModule subModule, Long position) {

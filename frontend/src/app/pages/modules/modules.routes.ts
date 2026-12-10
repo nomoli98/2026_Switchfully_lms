@@ -20,4 +20,8 @@ export const routes: Routes = [
     path: ':learningModuleId/details',
     loadComponent: () => import('./details/details.component').then((m) => m.DetailsComponent),
   },
+  {
+    path: 'all',
+    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
+  },
 ];

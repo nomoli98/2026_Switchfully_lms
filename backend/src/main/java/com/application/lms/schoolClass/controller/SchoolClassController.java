@@ -34,6 +34,12 @@ public class SchoolClassController {
         return schoolClassService.getAllFutureClasses();
     }
 
+    @GetMapping(path = "/all", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<SchoolClassSummaryResponseDto> getAllClasses() {
+        return schoolClassService.getAllClasses();
+    }
+
     @PostMapping(consumes = "application/json", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)

@@ -47,7 +47,7 @@ export class CoursesService {
 
   /** Every course, by name, with its module count. */
   public getAllCourses(): Observable<CourseSummaryResponse[]> {
-    return this._http.get<CourseSummaryResponse[]>(`${environment.BACKEND_URL}/courses`);
+    return this._http.get<CourseSummaryResponse[]>(`${environment.BACKEND_URL}/courses/all`);
   }
 
   /** Unlinks a course from a class. The course itself is kept. */

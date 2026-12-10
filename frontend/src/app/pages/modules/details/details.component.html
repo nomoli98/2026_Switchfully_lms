@@ -29,8 +29,9 @@
     }
   </app-detail-header>
 
-  <app-sub-module-listing
-    [subModules]="subModules.hasValue() ? subModules.value() : undefined"
+  <app-item-listing
+    heading="Sub-modules"
+    [items]="subModuleItems()"
     [loadError]="!!subModules.error()"
     emptyText="No sub-module in this module yet."
     [remove]="isCoach ? unassignSubModule : null"
@@ -47,5 +48,5 @@
         Add the first sub-module
       </a>
     }
-  </app-sub-module-listing>
+  </app-item-listing>
 </div>

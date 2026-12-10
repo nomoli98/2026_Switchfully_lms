@@ -7,6 +7,8 @@ import { SubModuleResponse } from '@core/dtos/responses/subModules/sub-module.re
 import { SubModuleSummaryResponse } from '@core/dtos/responses/subModules/sub-module-summary.response';
 import { AssignSubModulesRequest } from '@core/dtos/requests/subModules/assign-sub-modules.request';
 import { UpdateSubModuleNameRequest } from '@core/dtos/requests/subModules/update-sub-module-name.request';
+import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
+import { SubModuleListingResponse } from '@core/dtos/responses/subModules/sub-module-listing.response';
 
 @Service()
 export class SubModulesService {
@@ -24,6 +26,10 @@ export class SubModulesService {
 
   getSubModules(): Observable<SubModuleResponse[]> {
     return this._http.get<SubModuleResponse[]>(`${environment.BACKEND_URL}/submodules`);
+  }
+
+  public getAllSubModulesAsListing(): Observable<SubModuleListingResponse[]> {
+    return this._http.get<SubModuleListingResponse[]>(`${environment.BACKEND_URL}/submodules/all`);
   }
 
   public getCurrentSubModule(id: number): Observable<SubModuleResponse> {

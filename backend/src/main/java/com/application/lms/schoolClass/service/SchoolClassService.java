@@ -12,6 +12,7 @@ import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +52,33 @@ public class SchoolClassService {
         getCoachByKeycloak(keycloakId);
         List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
         List<SchoolClass> classes = schoolClassRepository.findAllByCoachesKeycloakId(keycloakId);
+
+        for (SchoolClass schoolClass : classes) {
+            Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(
+                    schoolClass.getId());
+            Long courseCount = schoolClassCourseRepository.countByClasses_Id(schoolClass.getId());
+            int coachCount = schoolClass.getCoaches().size();
+            Status status = Status.ACTIVE;
+            if (schoolClass.getEndDate().isBefore(LocalDate.now(clock))) {
+                status = Status.PAST;
+            }
+            if (schoolClass.getStartDate().isAfter(LocalDate.now(clock))) {
+                status = Status.FUTURE;
+            }
+            SchoolClassSummaryResponseDto responseClass
+                    = schoolClassMapper.toSummaryDto(schoolClass,
+                                                     studentCount,
+                                                     courseCount,
+                                                     coachCount,
+                                                     status);
+            responseClasses.add(responseClass);
+        }
+        return responseClasses;
+    }
+
+    public List<SchoolClassSummaryResponseDto> getAllClasses() {
+        List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
+        List<SchoolClass> classes = schoolClassRepository.findAll(Sort.by("startDate"));
 
         for (SchoolClass schoolClass : classes) {
             Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(

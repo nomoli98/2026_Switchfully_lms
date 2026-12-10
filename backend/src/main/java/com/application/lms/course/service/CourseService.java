@@ -7,8 +7,10 @@ import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
+import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,13 +20,15 @@ import java.util.List;
 @Service
 public class CourseService {
     private final CourseRepository courseRepository;
+    private final CourseModuleRepository courseModuleRepository;
     private final CourseMapper courseMapper;
     private final SchoolClassCourseService schoolClassCourseService;
 
-    public CourseService(CourseRepository courseRepository,
+    public CourseService(CourseRepository courseRepository, CourseModuleRepository courseModuleRepository,
                          CourseMapper courseMapper,
                          SchoolClassCourseService schoolClassCourseService) {
         this.courseRepository = courseRepository;
+        this.courseModuleRepository = courseModuleRepository;
         this.courseMapper = courseMapper;
         this.schoolClassCourseService = schoolClassCourseService;
     }
@@ -55,6 +59,13 @@ public class CourseService {
     }
 
     public List<CourseSummaryResponseDto> getAllCourses() {
-        return schoolClassCourseService.getAllCourses();
+        return courseRepository.findAll(Sort.by("name"))
+                               .stream()
+                               .map(course -> new CourseSummaryResponseDto(
+                                       course.getId(),
+                                       course.getName(),
+                                       courseModuleRepository.countByCourse_Id(course.getId())))
+                               .toList();
     }
+
 }

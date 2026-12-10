@@ -11,4 +11,5 @@ public interface SchoolClassRepository extends JpaRepository<SchoolClass, Long> 
     List<SchoolClass> findAllByCoachesKeycloakId(String keycloakId);
 
     List<SchoolClass> findAllByStartDateAfter(LocalDate startDateAfter);
+
 }

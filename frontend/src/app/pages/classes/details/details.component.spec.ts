@@ -161,7 +161,7 @@ describe('Class DetailsComponent', () => {
     await create();
 
     const students = el.querySelector('[data-testid="student-row"]')!;
-    const courses = el.querySelector('app-course-listing')!;
+    const courses = el.querySelector('app-item-listing')!;
     expect(
       students.compareDocumentPosition(courses) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

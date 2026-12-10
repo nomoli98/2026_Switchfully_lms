@@ -25,8 +25,9 @@
     }
   </app-detail-header>
 
-  <app-module-listing
-    [modules]="courseModules.hasValue() ? courseModules.value() : undefined"
+  <app-item-listing
+    heading="Modules"
+    [items]="moduleItems()"
     [loadError]="!!courseModules.error()"
     emptyText="No module in this course yet."
     emptyHint="Modules group the sub-modules of this course."
@@ -44,5 +45,5 @@
         Add the first module
       </a>
     }
-  </app-module-listing>
+  </app-item-listing>
 </div>
