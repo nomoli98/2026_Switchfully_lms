@@ -2,349 +2,209 @@
 -- V5 - DEMO SEED DATA
 -- Lives in db/seed, NOT db/migration: the H2 test suite only loads
 -- db/migration and its integration tests expect an empty database.
--- Ids start at 900001 so they never clash with rows created by the app.
--- Overview (as of Dec 2026):
---   PAST    Java Bootcamp Spring 2026          4 courses, 19 students
---   ACTIVE  Java Bootcamp Fall 2026            4 courses, 18 students (2 from Spring 2026)
---   ACTIVE  Git & Agile Crash Course Fall 2026 1 course,  16 students
---   ACTIVE  QA & DevOps Track Fall 2026        2 courses, 20 students
---   ACTIVE  Java Bootcamp Winter 2026          nothing assigned
---   FUTURE  Java Bootcamp Spring 2027          nothing assigned
+--
+-- Users are NOT created here. They come from Keycloak (created on first
+-- login) and must already exist in app_user with these ids:
+--   1 = Coach One   (coach1@example.com)
+--   2 = Coach Two   (coach2@example.com)
+--   3 = Student One (student1@example.com)
+--   4 = Student Two (student2@example.com)
+-- If they don't, this migration fails on the foreign keys.
+--
+-- Seed ids start at 1 so they never clash with rows created by the app.
+--   PAST    Java Bootcamp Spring 2026          4 courses  Coach One
+--   ACTIVE  Java Bootcamp Fall 2026            4 courses  Coach One
+--   ACTIVE  Git & Agile Crash Course Fall 2026 1 course   Coach Two
+--   ACTIVE  QA & DevOps Track Fall 2026        2 courses  Coach Two
+--   ACTIVE  Java Bootcamp Winter 2026          nothing    Coach One
+--   FUTURE  Java Bootcamp Spring 2027          nothing    Coach Two
+-- Student One and Two are enrolled in the 4 classes that have courses.
 -- =====================================================================
 
 -- ---------------------------------------------------------------- courses
-INSERT INTO course (id, name) VALUES (900001, 'Java Fundamentals');
-INSERT INTO course (id, name) VALUES (900002, 'Databases & SQL');
-INSERT INTO course (id, name) VALUES (900003, 'Spring Boot');
-INSERT INTO course (id, name) VALUES (900004, 'Angular Frontend');
-INSERT INTO course (id, name) VALUES (900005, 'Git & Agile Workflow');
-INSERT INTO course (id, name) VALUES (900006, 'Testing & TDD');
-INSERT INTO course (id, name) VALUES (900007, 'DevOps & Deployment');
+INSERT INTO course (id, name)
+VALUES (1, 'Java Fundamentals');
+INSERT INTO course (id, name)
+VALUES (2, 'Databases & SQL');
+INSERT INTO course (id, name)
+VALUES (3, 'Spring Boot');
+INSERT INTO course (id, name)
+VALUES (4, 'Angular Frontend');
+INSERT INTO course (id, name)
+VALUES (5, 'Git & Agile Workflow');
+INSERT INTO course (id, name)
+VALUES (6, 'Testing & TDD');
+INSERT INTO course (id, name)
+VALUES (7, 'DevOps & Deployment');
 
 -- ---------------------------------------------------------------- modules
-INSERT INTO module (id, name) VALUES
-    (900001, 'Java Basics'),
-    (900002, 'Object-Oriented Programming'),
-    (900003, 'Relational Modeling'),
-    (900004, 'SQL Queries'),
-    (900005, 'Spring Core'),
-    (900006, 'Spring Data & Security'),
-    (900007, 'TypeScript & Angular Basics'),
-    (900008, 'Angular in Practice'),
-    (900009, 'Version Control with Git'),
-    (900010, 'Agile Practices'),
-    (900011, 'Unit Testing'),
-    (900012, 'Mocking'),
-    (900013, 'Test-Driven Development'),
-    (900014, 'Docker'),
-    (900015, 'CI/CD'),
-    (900016, 'Cloud Deployment');
+INSERT INTO module (id, name)
+VALUES (1, 'Java Basics'),
+       (2, 'Object-Oriented Programming'),
+       (3, 'Relational Modeling'),
+       (4, 'SQL Queries'),
+       (5, 'Spring Core'),
+       (6, 'Spring Data & Security'),
+       (7, 'TypeScript & Angular Basics'),
+       (8, 'Angular in Practice'),
+       (9, 'Version Control with Git'),
+       (10, 'Agile Practices'),
+       (11, 'Unit Testing'),
+       (12, 'Mocking'),
+       (13, 'Test-Driven Development'),
+       (14, 'Docker'),
+       (15, 'CI/CD'),
+       (16, 'Cloud Deployment');
 
 -- ---------------------------------------------------------------- course -> module
-INSERT INTO course_module (id, course_id, module_id, position) VALUES
-    (900001, 900001, 900001, 1),
-    (900002, 900001, 900002, 2),
-    (900003, 900002, 900003, 1),
-    (900004, 900002, 900004, 2),
-    (900005, 900003, 900005, 1),
-    (900006, 900003, 900006, 2),
-    (900007, 900004, 900007, 1),
-    (900008, 900004, 900008, 2),
-    (900009, 900005, 900009, 1),
-    (900010, 900005, 900010, 2),
-    (900011, 900006, 900011, 1),
-    (900012, 900006, 900012, 2),
-    (900013, 900006, 900013, 3),
-    (900014, 900007, 900014, 1),
-    (900015, 900007, 900015, 2),
-    (900016, 900007, 900016, 3);
+INSERT INTO course_module (id, course_id, module_id, position)
+VALUES (1, 1, 1, 1),
+       (2, 1, 2, 2),
+       (3, 2, 3, 1),
+       (4, 2, 4, 2),
+       (5, 3, 5, 1),
+       (6, 3, 6, 2),
+       (7, 4, 7, 1),
+       (8, 4, 8, 2),
+       (9, 5, 9, 1),
+       (10, 5, 10, 2),
+       (11, 6, 11, 1),
+       (12, 6, 12, 2),
+       (13, 6, 13, 3),
+       (14, 7, 14, 1),
+       (15, 7, 15, 2),
+       (16, 7, 16, 3);
 
 -- ---------------------------------------------------------------- sub-modules
-INSERT INTO sub_module (id, name, module_id, position) VALUES
-    (900001, 'Variables & Types', 900001, 1),
-    (900002, 'Control Flow', 900001, 2),
-    (900003, 'Classes & Objects', 900002, 1),
-    (900004, 'Inheritance & Polymorphism', 900002, 2),
-    (900005, 'ER Diagrams', 900003, 1),
-    (900006, 'Normalization', 900003, 2),
-    (900007, 'Basic Queries', 900004, 1),
-    (900008, 'Joins & Subqueries', 900004, 2),
-    (900009, 'Dependency Injection', 900005, 1),
-    (900010, 'REST Controllers', 900005, 2),
-    (900011, 'JPA & Repositories', 900006, 1),
-    (900012, 'Security with Keycloak', 900006, 2),
-    (900013, 'TypeScript Essentials', 900007, 1),
-    (900014, 'Components', 900007, 2),
-    (900015, 'Routing & Forms', 900008, 1),
-    (900016, 'HTTP & State', 900008, 2),
-    (900017, 'Git Basics', 900009, 1),
-    (900018, 'Collaboration', 900009, 2),
-    (900019, 'Scrum Fundamentals', 900010, 1),
-    (900020, 'Kanban & Retrospectives', 900010, 2),
-    (900021, 'JUnit 5', 900011, 1),
-    (900022, 'Mockito', 900012, 1),
-    (900023, 'Red-Green-Refactor', 900013, 1),
-    (900024, 'Containers', 900014, 1),
-    (900025, 'GitHub Actions', 900015, 1),
-    (900026, 'AWS Basics', 900016, 1);
+INSERT INTO sub_module (id, name, module_id, position)
+VALUES (1, 'Variables & Types', 1, 1),
+       (2, 'Control Flow', 1, 2),
+       (3, 'Classes & Objects', 2, 1),
+       (4, 'Inheritance & Polymorphism', 2, 2),
+       (5, 'ER Diagrams', 3, 1),
+       (6, 'Normalization', 3, 2),
+       (7, 'Basic Queries', 4, 1),
+       (8, 'Joins & Subqueries', 4, 2),
+       (9, 'Dependency Injection', 5, 1),
+       (10, 'REST Controllers', 5, 2),
+       (11, 'JPA & Repositories', 6, 1),
+       (12, 'Security with Keycloak', 6, 2),
+       (13, 'TypeScript Essentials', 7, 1),
+       (14, 'Components', 7, 2),
+       (15, 'Routing & Forms', 8, 1),
+       (16, 'HTTP & State', 8, 2),
+       (17, 'Git Basics', 9, 1),
+       (18, 'Collaboration', 9, 2),
+       (19, 'Scrum Fundamentals', 10, 1),
+       (20, 'Kanban & Retrospectives', 10, 2),
+       (21, 'JUnit 5', 11, 1),
+       (22, 'Mockito', 12, 1),
+       (23, 'Red-Green-Refactor', 13, 1),
+       (24, 'Containers', 14, 1),
+       (25, 'GitHub Actions', 15, 1),
+       (26, 'AWS Basics', 16, 1);
 
 -- ---------------------------------------------------------------- codelabs
-INSERT INTO codelab (id, name, sub_module_id, position) VALUES
-    (900001, 'Hello World', 900001, 1),
-    (900002, 'Primitive Types', 900001, 2),
-    (900003, 'String Manipulation', 900001, 3),
-    (900004, 'FizzBuzz', 900002, 1),
-    (900005, 'Loops Exercise', 900002, 2),
-    (900006, 'Switch Expressions', 900002, 3),
-    (900007, 'Guessing Game', 900002, 4),
-    (900008, 'Bank Account', 900003, 1),
-    (900009, 'Encapsulation Drill', 900003, 2),
-    (900010, 'Shapes Hierarchy', 900004, 1),
-    (900011, 'Interfaces in Practice', 900004, 2),
-    (900012, 'Zoo Simulator', 900004, 3),
-    (900013, 'Library ERD', 900005, 1),
-    (900014, 'Normalize the Invoice', 900006, 1),
-    (900015, 'Normal Forms Quiz', 900006, 2),
-    (900016, 'SELECT Basics', 900007, 1),
-    (900017, 'Filtering & Sorting', 900007, 2),
-    (900018, 'Aggregations', 900007, 3),
-    (900019, 'Inner vs Outer Joins', 900008, 1),
-    (900020, 'Subquery Challenge', 900008, 2),
-    (900021, 'Wire the Beans', 900009, 1),
-    (900022, 'Profiles & Config', 900009, 2),
-    (900023, 'First Endpoint', 900010, 1),
-    (900024, 'Validation & Errors', 900010, 2),
-    (900025, 'OpenAPI Docs', 900010, 3),
-    (900026, 'Pagination', 900010, 4),
-    (900027, 'Entity Mapping', 900011, 1),
-    (900028, 'Custom Queries', 900011, 2),
-    (900029, 'Flyway Migrations', 900011, 3),
-    (900030, 'Secure an Endpoint', 900012, 1),
-    (900031, 'Types & Interfaces', 900013, 1),
-    (900032, 'Generics Drill', 900013, 2),
-    (900033, 'Component Tree', 900014, 1),
-    (900034, 'Inputs & Outputs', 900014, 2),
-    (900035, 'Pipes', 900014, 3),
-    (900036, 'Router Setup', 900015, 1),
-    (900037, 'Reactive Forms', 900015, 2),
-    (900038, 'HttpClient Service', 900016, 1),
-    (900039, 'Signals Store', 900016, 2),
-    (900040, 'Interceptors', 900016, 3),
-    (900041, 'Error Handling', 900016, 4),
-    (900042, 'Init & Commit', 900017, 1),
-    (900043, 'Branching', 900017, 2),
-    (900044, 'Undoing Changes', 900017, 3),
-    (900045, 'Pull Requests', 900018, 1),
-    (900046, 'Merge Conflicts', 900018, 2),
-    (900047, 'Rebasing', 900018, 3),
-    (900048, 'Write User Stories', 900019, 1),
-    (900049, 'Sprint Planning', 900019, 2),
-    (900050, 'Estimation Poker', 900019, 3),
-    (900051, 'Kanban Board', 900020, 1),
-    (900052, 'Run a Retro', 900020, 2),
-    (900053, 'Definition of Done', 900020, 3),
-    (900054, 'Calculator Tests', 900021, 1),
-    (900055, 'Mock a Repository', 900022, 1),
-    (900056, 'String Calculator Kata', 900023, 1),
-    (900057, 'Dockerize the API', 900024, 1),
-    (900058, 'Build Pipeline', 900025, 1),
-    (900059, 'Deploy to EC2', 900026, 1);
-
--- ---------------------------------------------------------------- users (2 coaches, 71 students)
-INSERT INTO app_user (id, keycloak_id, email, display_name) VALUES
-    (900001, 'seed-coach-001', 'coach001@seed.lms.local', 'Sarah Vandamme'),
-    (900002, 'seed-coach-002', 'coach002@seed.lms.local', 'Tom Lenaerts'),
-    (900003, 'seed-student-001', 'student001@seed.lms.local', 'Emma Peeters'),
-    (900004, 'seed-student-002', 'student002@seed.lms.local', 'Lucas Goossens'),
-    (900005, 'seed-student-003', 'student003@seed.lms.local', 'Olivia Hermans'),
-    (900006, 'seed-student-004', 'student004@seed.lms.local', 'Noah Desmet'),
-    (900007, 'seed-student-005', 'student005@seed.lms.local', 'Louise Benali'),
-    (900008, 'seed-student-006', 'student006@seed.lms.local', 'Arthur Hendrickx'),
-    (900009, 'seed-student-007', 'student007@seed.lms.local', 'Mila Maes'),
-    (900010, 'seed-student-008', 'student008@seed.lms.local', 'Jules De Smet'),
-    (900011, 'seed-student-009', 'student009@seed.lms.local', 'Elise Van Damme'),
-    (900012, 'seed-student-010', 'student010@seed.lms.local', 'Victor Aerts'),
-    (900013, 'seed-student-011', 'student011@seed.lms.local', 'Nora Cools'),
-    (900014, 'seed-student-012', 'student012@seed.lms.local', 'Finn Verstraete'),
-    (900015, 'seed-student-013', 'student013@seed.lms.local', 'Lotte Mertens'),
-    (900016, 'seed-student-014', 'student014@seed.lms.local', 'Adam Lambert'),
-    (900017, 'seed-student-015', 'student015@seed.lms.local', 'Amira Leclercq'),
-    (900018, 'seed-student-016', 'student016@seed.lms.local', 'Mohamed Coppens'),
-    (900019, 'seed-student-017', 'student017@seed.lms.local', 'Sofia Renard'),
-    (900020, 'seed-student-018', 'student018@seed.lms.local', 'Liam Petit'),
-    (900021, 'seed-student-019', 'student019@seed.lms.local', 'Hanna Claes'),
-    (900022, 'seed-student-020', 'student020@seed.lms.local', 'Matteo Martin'),
-    (900023, 'seed-student-021', 'student021@seed.lms.local', 'Yasmine Pauwels'),
-    (900024, 'seed-student-022', 'student022@seed.lms.local', 'Simon Lemaire'),
-    (900025, 'seed-student-023', 'student023@seed.lms.local', 'Marie Yilmaz'),
-    (900026, 'seed-student-024', 'student024@seed.lms.local', 'Kobe Janssens'),
-    (900027, 'seed-student-025', 'student025@seed.lms.local', 'Ines Wouters'),
-    (900028, 'seed-student-026', 'student026@seed.lms.local', 'Thomas Vermeulen'),
-    (900029, 'seed-student-027', 'student027@seed.lms.local', 'Fien Verhoeven'),
-    (900030, 'seed-student-028', 'student028@seed.lms.local', 'Rayan Smets'),
-    (900031, 'seed-student-029', 'student029@seed.lms.local', 'Julie Segers'),
-    (900032, 'seed-student-030', 'student030@seed.lms.local', 'Lars Jacobs'),
-    (900033, 'seed-student-031', 'student031@seed.lms.local', 'Sara Dubois'),
-    (900034, 'seed-student-032', 'student032@seed.lms.local', 'Wout El Amrani'),
-    (900035, 'seed-student-033', 'student033@seed.lms.local', 'Lina Bogaert'),
-    (900036, 'seed-student-034', 'student034@seed.lms.local', 'Bram Vandenberghe'),
-    (900037, 'seed-student-035', 'student035@seed.lms.local', 'Chloe Wauters'),
-    (900038, 'seed-student-036', 'student036@seed.lms.local', 'Jonas Willems'),
-    (900039, 'seed-student-037', 'student037@seed.lms.local', 'Zoë Dupont'),
-    (900040, 'seed-student-038', 'student038@seed.lms.local', 'Senne Michiels'),
-    (900041, 'seed-student-039', 'student039@seed.lms.local', 'Aya De Backer'),
-    (900042, 'seed-student-040', 'student040@seed.lms.local', 'Robbe Moreau'),
-    (900043, 'seed-student-041', 'student041@seed.lms.local', 'Charlotte Peeters'),
-    (900044, 'seed-student-042', 'student042@seed.lms.local', 'Ilias Goossens'),
-    (900045, 'seed-student-043', 'student043@seed.lms.local', 'Anouk Hermans'),
-    (900046, 'seed-student-044', 'student044@seed.lms.local', 'Milan Desmet'),
-    (900047, 'seed-student-045', 'student045@seed.lms.local', 'Laura Benali'),
-    (900048, 'seed-student-046', 'student046@seed.lms.local', 'Daan Hendrickx'),
-    (900049, 'seed-student-047', 'student047@seed.lms.local', 'Fatima Maes'),
-    (900050, 'seed-student-048', 'student048@seed.lms.local', 'Ruben De Smet'),
-    (900051, 'seed-student-049', 'student049@seed.lms.local', 'Lea Van Damme'),
-    (900052, 'seed-student-050', 'student050@seed.lms.local', 'Hugo Aerts'),
-    (900053, 'seed-student-051', 'student051@seed.lms.local', 'Nina Cools'),
-    (900054, 'seed-student-052', 'student052@seed.lms.local', 'Mats Verstraete'),
-    (900055, 'seed-student-053', 'student053@seed.lms.local', 'Eva Mertens'),
-    (900056, 'seed-student-054', 'student054@seed.lms.local', 'Gilles Lambert'),
-    (900057, 'seed-student-055', 'student055@seed.lms.local', 'Leila Leclercq'),
-    (900058, 'seed-student-056', 'student056@seed.lms.local', 'Stijn Coppens'),
-    (900059, 'seed-student-057', 'student057@seed.lms.local', 'Camille Renard'),
-    (900060, 'seed-student-058', 'student058@seed.lms.local', 'Youssef Petit'),
-    (900061, 'seed-student-059', 'student059@seed.lms.local', 'Ella Claes'),
-    (900062, 'seed-student-060', 'student060@seed.lms.local', 'Pieter Martin'),
-    (900063, 'seed-student-061', 'student061@seed.lms.local', 'Manon Pauwels'),
-    (900064, 'seed-student-062', 'student062@seed.lms.local', 'Kenzo Lemaire'),
-    (900065, 'seed-student-063', 'student063@seed.lms.local', 'Jana Yilmaz'),
-    (900066, 'seed-student-064', 'student064@seed.lms.local', 'Wannes Janssens'),
-    (900067, 'seed-student-065', 'student065@seed.lms.local', 'Selin Wouters'),
-    (900068, 'seed-student-066', 'student066@seed.lms.local', 'Seppe Vermeulen'),
-    (900069, 'seed-student-067', 'student067@seed.lms.local', 'Alice Verhoeven'),
-    (900070, 'seed-student-068', 'student068@seed.lms.local', 'Ibrahim Smets'),
-    (900071, 'seed-student-069', 'student069@seed.lms.local', 'Tess Segers'),
-    (900072, 'seed-student-070', 'student070@seed.lms.local', 'Dries Jacobs'),
-    (900073, 'seed-student-071', 'student071@seed.lms.local', 'Emma Dubois');
+INSERT INTO codelab (id, name, sub_module_id, position)
+VALUES (1, 'Hello World', 1, 1),
+       (2, 'Primitive Types', 1, 2),
+       (3, 'String Manipulation', 1, 3),
+       (4, 'FizzBuzz', 2, 1),
+       (5, 'Loops Exercise', 2, 2),
+       (6, 'Switch Expressions', 2, 3),
+       (7, 'Guessing Game', 2, 4),
+       (8, 'Bank Account', 3, 1),
+       (9, 'Encapsulation Drill', 3, 2),
+       (10, 'Shapes Hierarchy', 4, 1),
+       (11, 'Interfaces in Practice', 4, 2),
+       (12, 'Zoo Simulator', 4, 3),
+       (13, 'Library ERD', 5, 1),
+       (14, 'Normalize the Invoice', 6, 1),
+       (15, 'Normal Forms Quiz', 6, 2),
+       (16, 'SELECT Basics', 7, 1),
+       (17, 'Filtering & Sorting', 7, 2),
+       (18, 'Aggregations', 7, 3),
+       (19, 'Inner vs Outer Joins', 8, 1),
+       (20, 'Subquery Challenge', 8, 2),
+       (21, 'Wire the Beans', 9, 1),
+       (22, 'Profiles & Config', 9, 2),
+       (23, 'First Endpoint', 10, 1),
+       (24, 'Validation & Errors', 10, 2),
+       (25, 'OpenAPI Docs', 10, 3),
+       (26, 'Pagination', 10, 4),
+       (27, 'Entity Mapping', 11, 1),
+       (28, 'Custom Queries', 11, 2),
+       (29, 'Flyway Migrations', 11, 3),
+       (30, 'Secure an Endpoint', 12, 1),
+       (31, 'Types & Interfaces', 13, 1),
+       (32, 'Generics Drill', 13, 2),
+       (33, 'Component Tree', 14, 1),
+       (34, 'Inputs & Outputs', 14, 2),
+       (35, 'Pipes', 14, 3),
+       (36, 'Router Setup', 15, 1),
+       (37, 'Reactive Forms', 15, 2),
+       (38, 'HttpClient Service', 16, 1),
+       (39, 'Signals Store', 16, 2),
+       (40, 'Interceptors', 16, 3),
+       (41, 'Error Handling', 16, 4),
+       (42, 'Init & Commit', 17, 1),
+       (43, 'Branching', 17, 2),
+       (44, 'Undoing Changes', 17, 3),
+       (45, 'Pull Requests', 18, 1),
+       (46, 'Merge Conflicts', 18, 2),
+       (47, 'Rebasing', 18, 3),
+       (48, 'Write User Stories', 19, 1),
+       (49, 'Sprint Planning', 19, 2),
+       (50, 'Estimation Poker', 19, 3),
+       (51, 'Kanban Board', 20, 1),
+       (52, 'Run a Retro', 20, 2),
+       (53, 'Definition of Done', 20, 3),
+       (54, 'Calculator Tests', 21, 1),
+       (55, 'Mock a Repository', 22, 1),
+       (56, 'String Calculator Kata', 23, 1),
+       (57, 'Dockerize the API', 24, 1),
+       (58, 'Build Pipeline', 25, 1),
+       (59, 'Deploy to EC2', 26, 1);
 
 -- ---------------------------------------------------------------- classes
-INSERT INTO school_class (id, name, start_date, end_date) VALUES
-    (900001, 'Java Bootcamp Spring 2026', DATE '2026-01-12', DATE '2026-06-26'),
-    (900002, 'Java Bootcamp Fall 2026', DATE '2026-09-07', DATE '2027-02-26'),
-    (900003, 'Git & Agile Crash Course Fall 2026', DATE '2026-10-05', DATE '2027-01-29'),
-    (900004, 'QA & DevOps Track Fall 2026', DATE '2026-09-21', DATE '2027-03-19'),
-    (900005, 'Java Bootcamp Winter 2026', DATE '2026-12-01', DATE '2027-05-28'),
-    (900006, 'Java Bootcamp Spring 2027', DATE '2027-02-01', DATE '2027-07-02');
+INSERT INTO school_class (id, name, start_date, end_date)
+VALUES (1, 'Java Bootcamp Spring 2026', DATE '2026-01-12', DATE '2026-06-26'),
+       (2, 'Java Bootcamp Fall 2026', DATE '2026-09-07', DATE '2027-02-26'),
+       (3, 'Git & Agile Crash Course Fall 2026', DATE '2026-10-05', DATE '2027-01-29'),
+       (4, 'QA & DevOps Track Fall 2026', DATE '2026-09-21', DATE '2027-03-19'),
+       (5, 'Java Bootcamp Winter 2026', DATE '2026-12-01', DATE '2027-05-28'),
+       (6, 'Java Bootcamp Spring 2027', DATE '2027-02-01', DATE '2027-07-02');
 
--- ---------------------------------------------------------------- coaches
--- Classes are only listed for their coaches, so every user who already
--- coaches a class in this database also gets the seed classes.
+-- ---------------------------------------------------------------- coaches (app_user 1 = Coach One, 2 = Coach Two)
 INSERT INTO class_coach (class_id, coach_id)
-SELECT sc.id, existing.coach_id
-FROM school_class sc
-         CROSS JOIN (SELECT DISTINCT coach_id FROM class_coach) existing
-WHERE sc.id BETWEEN 900001 AND 900006;
-
--- ---------------------------------------------------------------- seed coaches
-INSERT INTO class_coach (class_id, coach_id) VALUES
-    (900001, 900001),
-    (900001, 900002),
-    (900002, 900001),
-    (900002, 900002),
-    (900003, 900001),
-    (900003, 900002),
-    (900004, 900001),
-    (900004, 900002),
-    (900005, 900001),
-    (900005, 900002),
-    (900006, 900001),
-    (900006, 900002);
+VALUES (1, 1),
+       (2, 1),
+       (3, 2),
+       (4, 2),
+       (5, 1),
+       (6, 2);
 
 -- ---------------------------------------------------------------- class -> course
-INSERT INTO class_course (id, class_id, course_id, position) VALUES
-    (900001, 900001, 900001, 1),
-    (900002, 900001, 900002, 2),
-    (900003, 900001, 900003, 3),
-    (900004, 900001, 900004, 4),
-    (900005, 900002, 900001, 1),
-    (900006, 900002, 900002, 2),
-    (900007, 900002, 900003, 3),
-    (900008, 900002, 900004, 4),
-    (900009, 900003, 900005, 1),
-    (900010, 900004, 900006, 1),
-    (900011, 900004, 900007, 2);
+INSERT INTO class_course (id, class_id, course_id, position)
+VALUES (1, 1, 1, 1),
+       (2, 1, 2, 2),
+       (3, 1, 3, 3),
+       (4, 1, 4, 4),
+       (5, 2, 1, 1),
+       (6, 2, 2, 2),
+       (7, 2, 3, 3),
+       (8, 2, 4, 4),
+       (9, 3, 5, 1),
+       (10, 4, 6, 1),
+       (11, 4, 7, 2);
 
--- ---------------------------------------------------------------- enrollments (left_at NULL so they count as students)
-INSERT INTO class_enrollment (id, student_id, class_id, joined_at, left_at) VALUES
-    (900001, 900003, 900001, DATE '2026-01-12', NULL),
-    (900002, 900004, 900001, DATE '2026-01-12', NULL),
-    (900003, 900005, 900001, DATE '2026-01-12', NULL),
-    (900004, 900006, 900001, DATE '2026-01-12', NULL),
-    (900005, 900007, 900001, DATE '2026-01-12', NULL),
-    (900006, 900008, 900001, DATE '2026-01-12', NULL),
-    (900007, 900009, 900001, DATE '2026-01-12', NULL),
-    (900008, 900010, 900001, DATE '2026-01-12', NULL),
-    (900009, 900011, 900001, DATE '2026-01-12', NULL),
-    (900010, 900012, 900001, DATE '2026-01-12', NULL),
-    (900011, 900013, 900001, DATE '2026-01-12', NULL),
-    (900012, 900014, 900001, DATE '2026-01-12', NULL),
-    (900013, 900015, 900001, DATE '2026-01-12', NULL),
-    (900014, 900016, 900001, DATE '2026-01-12', NULL),
-    (900015, 900017, 900001, DATE '2026-01-12', NULL),
-    (900016, 900018, 900001, DATE '2026-01-12', NULL),
-    (900017, 900019, 900001, DATE '2026-01-12', NULL),
-    (900018, 900020, 900001, DATE '2026-01-12', NULL),
-    (900019, 900021, 900001, DATE '2026-01-12', NULL),
-    (900020, 900003, 900002, DATE '2026-09-07', NULL),
-    (900021, 900004, 900002, DATE '2026-09-07', NULL),
-    (900022, 900022, 900002, DATE '2026-09-07', NULL),
-    (900023, 900023, 900002, DATE '2026-09-07', NULL),
-    (900024, 900024, 900002, DATE '2026-09-07', NULL),
-    (900025, 900025, 900002, DATE '2026-09-07', NULL),
-    (900026, 900026, 900002, DATE '2026-09-07', NULL),
-    (900027, 900027, 900002, DATE '2026-09-07', NULL),
-    (900028, 900028, 900002, DATE '2026-09-07', NULL),
-    (900029, 900029, 900002, DATE '2026-09-07', NULL),
-    (900030, 900030, 900002, DATE '2026-09-07', NULL),
-    (900031, 900031, 900002, DATE '2026-09-07', NULL),
-    (900032, 900032, 900002, DATE '2026-09-07', NULL),
-    (900033, 900033, 900002, DATE '2026-09-07', NULL),
-    (900034, 900034, 900002, DATE '2026-09-07', NULL),
-    (900035, 900035, 900002, DATE '2026-09-07', NULL),
-    (900036, 900036, 900002, DATE '2026-09-07', NULL),
-    (900037, 900037, 900002, DATE '2026-09-07', NULL),
-    (900038, 900038, 900003, DATE '2026-10-05', NULL),
-    (900039, 900039, 900003, DATE '2026-10-05', NULL),
-    (900040, 900040, 900003, DATE '2026-10-05', NULL),
-    (900041, 900041, 900003, DATE '2026-10-05', NULL),
-    (900042, 900042, 900003, DATE '2026-10-05', NULL),
-    (900043, 900043, 900003, DATE '2026-10-05', NULL),
-    (900044, 900044, 900003, DATE '2026-10-05', NULL),
-    (900045, 900045, 900003, DATE '2026-10-05', NULL),
-    (900046, 900046, 900003, DATE '2026-10-05', NULL),
-    (900047, 900047, 900003, DATE '2026-10-05', NULL),
-    (900048, 900048, 900003, DATE '2026-10-05', NULL),
-    (900049, 900049, 900003, DATE '2026-10-05', NULL),
-    (900050, 900050, 900003, DATE '2026-10-05', NULL),
-    (900051, 900051, 900003, DATE '2026-10-05', NULL),
-    (900052, 900052, 900003, DATE '2026-10-05', NULL),
-    (900053, 900053, 900003, DATE '2026-10-05', NULL),
-    (900054, 900054, 900004, DATE '2026-09-21', NULL),
-    (900055, 900055, 900004, DATE '2026-09-21', NULL),
-    (900056, 900056, 900004, DATE '2026-09-21', NULL),
-    (900057, 900057, 900004, DATE '2026-09-21', NULL),
-    (900058, 900058, 900004, DATE '2026-09-21', NULL),
-    (900059, 900059, 900004, DATE '2026-09-21', NULL),
-    (900060, 900060, 900004, DATE '2026-09-21', NULL),
-    (900061, 900061, 900004, DATE '2026-09-21', NULL),
-    (900062, 900062, 900004, DATE '2026-09-21', NULL),
-    (900063, 900063, 900004, DATE '2026-09-21', NULL),
-    (900064, 900064, 900004, DATE '2026-09-21', NULL),
-    (900065, 900065, 900004, DATE '2026-09-21', NULL),
-    (900066, 900066, 900004, DATE '2026-09-21', NULL),
-    (900067, 900067, 900004, DATE '2026-09-21', NULL),
-    (900068, 900068, 900004, DATE '2026-09-21', NULL),
-    (900069, 900069, 900004, DATE '2026-09-21', NULL),
-    (900070, 900070, 900004, DATE '2026-09-21', NULL),
-    (900071, 900071, 900004, DATE '2026-09-21', NULL),
-    (900072, 900072, 900004, DATE '2026-09-21', NULL),
-    (900073, 900073, 900004, DATE '2026-09-21', NULL);
+-- ---------------------------------------------------------------- enrollments (app_user 3 = Student One, 4 = Student Two; left_at NULL so they count)
+INSERT INTO class_enrollment (id, student_id, class_id, joined_at, left_at)
+VALUES (1, 3, 1, DATE '2026-01-12', NULL),
+       (2, 4, 1, DATE '2026-01-12', NULL),
+       (3, 3, 2, DATE '2026-09-07', NULL),
+       (4, 4, 2, DATE '2026-09-07', NULL),
+       (5, 3, 3, DATE '2026-10-05', NULL),
+       (6, 4, 3, DATE '2026-10-05', NULL),
+       (7, 3, 4, DATE '2026-09-21', NULL),
+       (8, 4, 4, DATE '2026-09-21', NULL);
