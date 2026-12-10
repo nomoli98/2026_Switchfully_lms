@@ -25,7 +25,7 @@ public class CourseModuleController {
     @ResponseStatus(HttpStatus.CREATED)
     public List<LearningModuleSummaryResponseDto> assignModules(@PathVariable("courseId") Long courseId,
                                                                 @Valid @RequestBody AssignModulesRequestDto requestDto) {
-        return courseModuleService.assignModules(courseId, requestDto);
+        return courseModuleService.assignModules(courseId, requestDto.moduleIds());
     }
 
     @DeleteMapping(path = "/{moduleId}")
