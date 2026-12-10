@@ -1,14 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
-import { vi } from 'vitest';
+import { Observable, of, throwError } from 'rxjs';
+import { CoursesService } from '@core/services/courses/courses.service';
 import { ListingComponent } from './listing.component';
 
 describe('Courses ListingComponent', () => {
   let fixture: ComponentFixture<ListingComponent>;
   let el: HTMLElement;
+  let data$: Observable<unknown[]>;
 
-  const first = { id: 5, name: 'Java', moduleCount: 1 };
+  const first = { id: 5, name: 'Spring', moduleCount: 1 };
   const second = { id: 6, name: 'Angular', moduleCount: 3 };
 
   const rows = () => Array.from(el.querySelectorAll('[data-testid="item-row"]'));
@@ -17,24 +18,31 @@ describe('Courses ListingComponent', () => {
     await fixture.whenStable();
   };
 
-  beforeEach(async () => {
+  const setup = async (stream: Observable<unknown[]>, waitForData = true) => {
+    data$ = stream;
     await TestBed.configureTestingModule({
       imports: [ListingComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: CoursesService, useValue: { getAllCourses: () => data$ } },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(ListingComponent);
     el = fixture.nativeElement as HTMLElement;
-    fixture.componentRef.setInput('courses', undefined);
-    await render();
-  });
+    if (waitForData) {
+      await render();
+    } else {
+      fixture.detectChanges();
+    }
+  };
 
-  it('shows a loading skeleton while the data is undefined', () => {
+  it('shows a loading skeleton while the data is loading', async () => {
+    await setup(new Observable<unknown[]>(), false);
     expect(el.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
   it('shows the heading, one row per item and a link to its detail page', async () => {
-    fixture.componentRef.setInput('courses', [first, second]);
-    await render();
+    await setup(of([first, second]));
 
     expect(el.querySelector('h2')?.textContent?.trim()).toBe('Courses');
     expect(rows()).toHaveLength(2);
@@ -44,30 +52,20 @@ describe('Courses ListingComponent', () => {
   });
 
   it('shows the empty text when there is nothing', async () => {
-    fixture.componentRef.setInput('courses', []);
-    fixture.componentRef.setInput('emptyText', 'Nothing here.');
-    await render();
+    await setup(of([]));
 
-    expect(el.textContent).toContain('Nothing here.');
+    expect(el.textContent).toContain('No courses yet.');
   });
 
-  it('only shows remove buttons when a remove function is given', async () => {
-    fixture.componentRef.setInput('courses', [first]);
-    await render();
+  it('shows an error when loading fails', async () => {
+    await setup(throwError(() => new Error('boom')));
+
+    expect(el.querySelector('.alert-danger')).not.toBeNull();
+  });
+
+  it('never shows remove buttons', async () => {
+    await setup(of([first]));
+
     expect(el.querySelector('button.btn-outline-danger')).toBeNull();
-
-    const remove = vi.fn((_id: number) => of(undefined));
-    const removed = vi.fn<(id: number) => void>();
-    fixture.componentInstance.removed.subscribe(removed);
-    fixture.componentRef.setInput('remove', remove);
-    await render();
-
-    el.querySelector<HTMLButtonElement>('button.btn-outline-danger')!.click();
-    await render();
-    el.querySelector<HTMLButtonElement>('[role="alertdialog"] .btn-danger')!.click();
-    await render();
-
-    expect(remove).toHaveBeenCalledExactlyOnceWith(first.id);
-    expect(removed).toHaveBeenCalledExactlyOnceWith(first.id);
   });
 });
