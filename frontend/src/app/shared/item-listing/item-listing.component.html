@@ -6,6 +6,16 @@
         {{ items()!.length }}
       </span>
     }
+    @if (createLink(); as link) {
+      <a
+        class="btn btn-sm btn-primary ms-auto"
+        data-testid="create-link"
+        [routerLink]="link"
+        [queryParams]="createQueryParams()"
+      >
+        <span aria-hidden="true">+</span> {{ createLabel() }}
+      </a>
+    }
   </div>
 
   @if (loadError()) {
