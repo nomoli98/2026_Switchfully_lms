@@ -13,4 +13,3 @@ SELECT setval(pg_get_serial_sequence('sub_module', 'id'),       COALESCE((SELECT
 SELECT setval(pg_get_serial_sequence('codelab', 'id'),          COALESCE((SELECT MAX(id) FROM codelab), 0) + 1,          false);
 SELECT setval(pg_get_serial_sequence('school_class', 'id'),     COALESCE((SELECT MAX(id) FROM school_class), 0) + 1,     false);
 SELECT setval(pg_get_serial_sequence('class_course', 'id'),     COALESCE((SELECT MAX(id) FROM class_course), 0) + 1,     false);
-SELECT setval(pg_get_serial_sequence('class_enrollment', 'id'), COALESCE((SELECT MAX(id) FROM class_enrollment), 0) + 1, false);
