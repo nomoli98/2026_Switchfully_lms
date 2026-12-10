@@ -38,7 +38,7 @@ public class LearningModuleService {
     }
 
     public List<LearningModuleSummaryResponseDto> getAllLearningModulesByCourse(Long courseId) {
-        List<CourseModule> courseModules = courseModuleRepository.getAllByCourse_Id(courseId);
+        List<CourseModule> courseModules = courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(courseId);
         List<LearningModuleSummaryResponseDto> responseLearningModules = new ArrayList<>();
         for (CourseModule courseModule : courseModules) {
             Long subModuleCount = subModuleRepository.countByModule_Id(courseModule.getLearningModule().getId());
@@ -52,8 +52,9 @@ public class LearningModuleService {
         return responseLearningModules;
     }
 
+    @Transactional(readOnly = true)
     public List<LearningModuleResponseDto> getAllLearningModules() {
-        return learningModuleMapper.toDto(learningModuleRepository.findAll());
+        return learningModuleMapper.toDto(learningModuleRepository.findAllByOrderByNameAsc());
     }
 
     public LearningModuleResponseDto createLearningModule(LearningModuleRequestDto requestDto) {
@@ -75,6 +76,6 @@ public class LearningModuleService {
 
     private LearningModule findById(Long learningModuleId) {
         return learningModuleRepository.findById(learningModuleId)
-                               .orElseThrow(() -> new LearningModuleNotFoundException(learningModuleId));
+                .orElseThrow(() -> new LearningModuleNotFoundException(learningModuleId));
     }
 }

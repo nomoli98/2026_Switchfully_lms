@@ -6,6 +6,7 @@ import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules
 import { LearningModuleResponse } from '@core/dtos/responses/learningModules/learning-module.response';
 import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
 import { UpdateLearningModuleNameRequest } from '@core/dtos/requests/learningModules/update-learning-module-name.request';
+import { AssignModulesRequest } from '@core/dtos/requests/learningModules/assign-modules.request';
 
 @Service()
 export class LearningModulesService {
@@ -19,7 +20,28 @@ export class LearningModulesService {
 
   public getLearningModulesByCourse(id: number): Observable<LearningModuleSummaryResponse[]> {
     return this._http.get<LearningModuleSummaryResponse[]>(
-      `${environment.BACKEND_URL}/courses/${id}`,
+      `${environment.BACKEND_URL}/modules/courses/${id}`,
+    );
+  }
+
+  public getAllLearningModules(): Observable<LearningModuleResponse[]> {
+    return this._http.get<LearningModuleResponse[]>(`${environment.BACKEND_URL}/modules`);
+  }
+
+  public assignModulesToCourse(
+    courseId: number,
+    moduleIds: number[],
+  ): Observable<LearningModuleSummaryResponse[]> {
+    const request: AssignModulesRequest = { moduleIds };
+    return this._http.post<LearningModuleSummaryResponse[]>(
+      `${environment.BACKEND_URL}/course/${courseId}/modules`,
+      request,
+    );
+  }
+
+  public removeModuleFromCourse(courseId: number, moduleId: number): Observable<void> {
+    return this._http.delete<void>(
+      `${environment.BACKEND_URL}/course/${courseId}/modules/${moduleId}`,
     );
   }
 
