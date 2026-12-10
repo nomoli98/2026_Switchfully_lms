@@ -197,14 +197,3 @@ VALUES (1, 1, 1, 1),
        (9, 3, 5, 1),
        (10, 4, 6, 1),
        (11, 4, 7, 2);
-
--- ---------------------------------------------------------------- enrollments (app_user 3 = Student One, 4 = Student Two; left_at NULL so they count)
-INSERT INTO class_enrollment (id, student_id, class_id, joined_at, left_at)
-VALUES (1, 3, 1, DATE '2026-01-12', NULL),
-       (2, 4, 1, DATE '2026-01-12', NULL),
-       (3, 3, 2, DATE '2026-09-07', NULL),
-       (4, 4, 2, DATE '2026-09-07', NULL),
-       (5, 3, 3, DATE '2026-10-05', NULL),
-       (6, 4, 3, DATE '2026-10-05', NULL),
-       (7, 3, 4, DATE '2026-09-21', NULL),
-       (8, 4, 4, DATE '2026-09-21', NULL);
