@@ -263,6 +263,78 @@ class SchoolClassControllerIntegrationTest {
         assertThat(countClasses()).isZero();
     }
 
+    @Test
+    void getClassOverview_asCoach_returnsClassWithCoachesAndActiveStudents() throws Exception {
+        User coach = persistUser("kc-coach");
+        SchoolClass java = persistClass("Java 2026", TODAY.minusMonths(1), TODAY.plusMonths(5), Set.of(coach), Set.of());
+        enroll("kc-anna", java, null);
+        enroll("kc-bob", java, null);
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/{id}/overview", java.getId()).with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.id").value(java.getId()))
+               .andExpect(jsonPath("$.name").value("Java 2026"))
+               .andExpect(jsonPath("$.startDate").value("2026-11-03"))
+               .andExpect(jsonPath("$.endDate").value("2027-05-03"))
+               .andExpect(jsonPath("$.coaches[*].displayName", containsInAnyOrder("kc-coach")))
+               .andExpect(jsonPath("$.students[*].displayName", containsInAnyOrder("kc-anna", "kc-bob")))
+               .andExpect(jsonPath("$.students[*].email", containsInAnyOrder("kc-anna@example.com",
+                                                                             "kc-bob@example.com")));
+    }
+
+    @Test
+    void getClassOverview_asStudent_returns200() throws Exception {
+        SchoolClass java = persistClass("Java 2026", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        enroll("kc-student", java, null);
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/{id}/overview", java.getId())
+                                .with(jwt().jwt(token -> token.subject("kc-student"))
+                                           .authorities(new SimpleGrantedAuthority("student"))))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.students[*].displayName", containsInAnyOrder("kc-student")));
+    }
+
+    @Test
+    void getClassOverview_doesNotReturnStudentsWhoLeftOrStudentsOfOtherClasses() throws Exception {
+        SchoolClass java = persistClass("Java 2026", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        SchoolClass dotnet = persistClass(".NET 2026", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        enroll("kc-stayed", java, null);
+        enroll("kc-left", java, TODAY.minusDays(1));
+        enroll("kc-dotnet", dotnet, null);
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/{id}/overview", java.getId()).with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.students", hasSize(1)))
+               .andExpect(jsonPath("$.students[0].displayName").value("kc-stayed"));
+    }
+
+    @Test
+    void getClassOverview_classWithoutStudents_returnsEmptyStudentArray() throws Exception {
+        SchoolClass java = persistClass("Java 2026", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/{id}/overview", java.getId()).with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.students", hasSize(0)));
+    }
+
+    @Test
+    void getClassOverview_unknownClass_returns404() throws Exception {
+        mockMvc.perform(get("/classes/{id}/overview", 999_999L).with(coachToken("kc-coach")))
+               .andExpect(status().isNotFound())
+               .andExpect(jsonPath("$.detail").value("No class was found for id: 999999"));
+    }
+
+    @Test
+    void getClassOverview_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/classes/{id}/overview", 1L))
+               .andExpect(status().isUnauthorized());
+    }
+
     private long countClasses() {
         return entityManager.createQuery("select count(c) from SchoolClass c", Long.class).getSingleResult();
     }

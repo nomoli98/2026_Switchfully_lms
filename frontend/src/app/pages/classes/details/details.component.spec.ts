@@ -20,6 +20,19 @@ describe('Class DetailsComponent', () => {
 
   const parentSvc = {
     getCurrentClass: vi.fn((id: number) => of({ id, name: 'Java 2026' })),
+    getClassOverview: vi.fn((id: number) =>
+      of({
+        id,
+        name: 'Java 2026',
+        startDate: '2026-01-01',
+        endDate: '2026-06-30',
+        coaches: [{ id: 1, email: 'coach@lms.be', displayName: 'Coach Carl' }],
+        students: [
+          { id: 3, email: 'zoe@lms.be', displayName: 'Zoe' },
+          { id: 2, email: 'anna@lms.be', displayName: 'Anna' },
+        ],
+      }),
+    ),
     updateClassName: vi.fn((id: number, request: { name: string }) => of({ id, ...request })),
   };
   const childSvc = {
@@ -51,6 +64,10 @@ describe('Class DetailsComponent', () => {
   const button = (label: string) =>
     Array.from(el.querySelectorAll('button')).find((b) =>
       b.textContent?.replace(/\s+/g, ' ').trim().startsWith(label),
+    );
+  const names = (testId: string) =>
+    Array.from(el.querySelectorAll(`[data-testid="${testId}"] .fw-semibold`)).map((n) =>
+      n.textContent?.trim(),
     );
   const addLink = () =>
     Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === '+ Add new course');
@@ -103,7 +120,64 @@ describe('Class DetailsComponent', () => {
     expect(rowNames()).toEqual([first.name]);
   });
 
+  it('loads the overview of the class of the route id', async () => {
+    await create();
+
+    expect(parentSvc.getClassOverview).toHaveBeenCalledExactlyOnceWith(3);
+  });
+
+  it('shows the coaches of the class', async () => {
+    await create();
+
+    expect(names('coach-row')).toEqual(['Coach Carl']);
+  });
+
+  it('shows the students of the class, sorted by name', async () => {
+    await create();
+
+    expect(names('student-row')).toEqual(['Anna', 'Zoe']);
+    expect(el.querySelector('[data-testid="student-row"]')?.textContent).toContain('anna@lms.be');
+  });
+
+  it('shows an empty message when the class has no students', async () => {
+    parentSvc.getClassOverview.mockReturnValueOnce(
+      of({ id: 3, name: 'Java 2026', startDate: '', endDate: '', coaches: [], students: [] }),
+    );
+    await create();
+
+    expect(names('student-row')).toEqual([]);
+    expect(el.textContent).toContain('No student in this class yet.');
+  });
+
+  it('shows an error when the coaches and students could not be loaded', async () => {
+    parentSvc.getClassOverview.mockReturnValueOnce(throwError(() => new Error('500')));
+    await create();
+
+    expect(el.textContent).toContain('The coaches could not be loaded.');
+    expect(el.textContent).toContain('The students could not be loaded.');
+  });
+
+  it('keeps the courses listing below the coaches and students', async () => {
+    await create();
+
+    const students = el.querySelector('[data-testid="student-row"]')!;
+    const courses = el.querySelector('app-course-listing')!;
+    expect(
+      students.compareDocumentPosition(courses) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   describe('as a coach', () => {
+    it('can click through to the profile of each student', async () => {
+      await create();
+
+      const links = Array.from(el.querySelectorAll('[data-testid="student-row"] a'));
+      expect(links.map((a) => a.getAttribute('href'))).toEqual([
+        '/users/2/profile',
+        '/users/3/profile',
+      ]);
+    });
+
     it('shows the assign select, the add-new link and the edit button', async () => {
       await create();
 
@@ -177,6 +251,13 @@ describe('Class DetailsComponent', () => {
       expect(el.querySelector('button.btn-outline-danger')).toBeNull();
       expect(childSvc.getAvailableCoursesForClass).not.toHaveBeenCalled();
       expect(rowNames()).toEqual([first.name]);
+    });
+
+    it('sees the students but cannot click through to their profile', async () => {
+      await create();
+
+      expect(names('student-row')).toEqual(['Anna', 'Zoe']);
+      expect(el.querySelector('[data-testid="student-row"] a')).toBeNull();
     });
   });
 });
