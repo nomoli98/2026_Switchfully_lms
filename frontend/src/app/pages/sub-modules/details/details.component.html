@@ -26,8 +26,9 @@
     }
   </app-detail-header>
 
-  <app-codelab-listing
-    [codelabs]="codelabs.hasValue() ? codelabs.value() : undefined"
+  <app-item-listing
+    heading="Codelabs"
+    [items]="codelabItems()"
     [loadError]="!!codelabs.error()"
     emptyText="No codelab in this sub-module yet."
     [remove]="isCoach ? unassignCodelab : null"
@@ -44,5 +45,5 @@
         Add the first codelab
       </a>
     }
-  </app-codelab-listing>
+  </app-item-listing>
 </div>

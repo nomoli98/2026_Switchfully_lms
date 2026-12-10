@@ -6,13 +6,13 @@ import Keycloak from 'keycloak-js';
 import { hasAnyRole, Role } from '@core/auth/auth';
 import { ClassesService } from '@core/services/classes/classes.service';
 import { CoursesService } from '@core/services/courses/courses.service';
-import { ListingComponent } from '@pages/courses/listing/listing.component';
 import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
 import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
 import { SelectOption } from '@shared/magic-select/magic-select.component';
+import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
 @Component({
-  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
+  imports: [DetailHeaderComponent, AssignSelectComponent, RouterLink, ItemListingComponent],
   selector: 'app-class-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
@@ -65,4 +65,17 @@ export class DetailsComponent {
     this.courses.reload();
     this.availableCourses.reload();
   }
+
+  protected readonly courseItems = computed<ListItem[] | undefined>(() =>
+    this.courses.hasValue()
+      ? this.courses.value().map((course) => ({
+          id: course.id,
+          name: course.name,
+          link: ['/courses', course.id, 'details'],
+          ...(course.moduleCount != null
+            ? { count: { value: course.moduleCount, singular: 'module', plural: 'modules' } }
+            : {}),
+        }))
+      : undefined,
+  );
 }

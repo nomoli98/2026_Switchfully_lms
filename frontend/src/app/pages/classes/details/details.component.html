@@ -26,8 +26,9 @@
     }
   </app-detail-header>
 
-  <app-course-listing
-    [courses]="courses.hasValue() ? courses.value() : undefined"
+  <app-item-listing
+    heading="Courses"
+    [items]="courseItems()"
     [loadError]="!!courses.error()"
     emptyText="No course in this class yet."
     [remove]="isCoach ? removeCourse : null"
@@ -44,5 +45,5 @@
         Add the first course
       </a>
     }
-  </app-course-listing>
+  </app-item-listing>
 </div>

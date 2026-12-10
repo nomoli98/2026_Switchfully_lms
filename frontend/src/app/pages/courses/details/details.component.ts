@@ -10,9 +10,16 @@ import { ListingComponent } from '@pages/modules/listing/listing.component';
 import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
 import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
 import { SelectOption } from '@shared/magic-select/magic-select.component';
+import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
 @Component({
-  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
+  imports: [
+    DetailHeaderComponent,
+    AssignSelectComponent,
+    ListingComponent,
+    RouterLink,
+    ItemListingComponent,
+  ],
   selector: 'app-course-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
@@ -41,6 +48,18 @@ export class DetailsComponent {
     params: () => this.courseId(),
     stream: ({ params: id }) => this._learningModulesService.getLearningModulesByCourse(id),
   });
+
+  protected readonly moduleItems = computed<ListItem[] | undefined>(() =>
+    this.courseModules.hasValue()
+      ? this.courseModules.value().map((module) => ({
+          id: module.id,
+          name: module.name,
+          position: module.position,
+          link: ['/modules', module.id, 'details'],
+          count: { value: module.subModuleCount, singular: 'sub-module', plural: 'sub-modules' },
+        }))
+      : undefined,
+  );
 
   /** Every module (coaches only); the ones already in the course are left out of the select. */
   readonly allModules = rxResource({
