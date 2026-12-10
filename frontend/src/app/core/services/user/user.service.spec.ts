@@ -43,4 +43,15 @@ describe('UserService', () => {
 
     expect(result?.displayName).toBe('Anna B');
   });
+
+  it('gets another user by id with a GET on /users/{id}', () => {
+    let result: UserResponse | undefined;
+    service.getUserById(1).subscribe((user) => (result = user));
+
+    const request = httpTesting.expectOne(`${environment.BACKEND_URL}/users/1`);
+    expect(request.request.method).toBe('GET');
+    request.flush(anna);
+
+    expect(result).toEqual(anna);
+  });
 });
