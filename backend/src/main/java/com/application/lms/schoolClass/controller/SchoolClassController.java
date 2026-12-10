@@ -51,7 +51,7 @@ public class SchoolClassController {
     @PutMapping(path = "/{id}", produces = "application/json", consumes = "application/json")
     @PreAuthorize("hasAuthority('coach')")
     public SchoolClassResponseDto updateClass(@PathVariable("id") Long classId,
-                                          @Valid @RequestBody UpdateClassNameRequestDto updateDto) {
+                                              @Valid @RequestBody UpdateClassNameRequestDto updateDto) {
         return schoolClassService.updateClass(classId, updateDto);
     }
 

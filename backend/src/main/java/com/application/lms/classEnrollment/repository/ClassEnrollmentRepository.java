@@ -1,6 +1,7 @@
 package com.application.lms.classEnrollment.repository;
 
 import com.application.lms.classEnrollment.domain.ClassEnrollment;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -12,5 +13,6 @@ public interface ClassEnrollmentRepository extends JpaRepository<ClassEnrollment
 
     Optional<ClassEnrollment> findByStudent_KeycloakIdAndLeftAtIsNull(String keycloakId);
 
+    @EntityGraph(attributePaths = "student")
     List<ClassEnrollment> findAllBySchoolClass_IdAndLeftAtIsNull(Long classId);
 }
