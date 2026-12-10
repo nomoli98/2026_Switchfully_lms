@@ -41,6 +41,12 @@ export class ItemListingComponent {
   /** E.g. "No course assigned yet." */
   readonly emptyText = input('Nothing here yet.');
   readonly emptyHint = input<string | null>(null);
+  /** Router link of the create page, e.g. ['/courses', 'new']. Without it, no create button. */
+  readonly createLink = input<unknown[] | string | null>(null);
+  /** Text of the create button, e.g. "New course". */
+  readonly createLabel = input('New');
+  /** Optional query params for the create page, e.g. { courseId: 3 } to pre-select the parent. */
+  readonly createQueryParams = input<Record<string, unknown> | null>(null);
 
   /** Removes one item from its parent. Without it, rows have no remove button. */
   readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
