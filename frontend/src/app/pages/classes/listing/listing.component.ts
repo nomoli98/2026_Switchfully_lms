@@ -1,11 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { Component, inject } from '@angular/core';
 import { ClassesService } from '@core/services/classes/classes.service';
-import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
 /** Page listing every class. Each row links to its details page. */
 @Component({
-  imports: [ItemListingComponent],
+  imports: [],
   selector: 'app-class-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',

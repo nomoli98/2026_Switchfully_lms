@@ -1,31 +1,43 @@
-<section class="h-100 p-3 border border-primary bg-primary-subtle rounded d-flex flex-column gap-3">
-  <h2 class="h4 mb-0">{{ heading() }}</h2>
+<section class="card border-primary-subtle shadow-sm h-100">
+  <div class="card-body p-4 d-flex flex-column gap-3">
+    <div class="d-flex justify-content-between align-items-center gap-2">
+      <h2 class="h6 text-uppercase fw-semibold text-body-secondary mb-0">{{ heading() }}</h2>
+      <span class="badge rounded-pill text-bg-light border">{{ classes().length }}</span>
+    </div>
 
-  @if (classes().length) {
-    <ul
-      class="list-unstyled mb-0 d-flex flex-column gap-3"
-      [class.overview-list-compact]="compact()"
-      [attr.tabindex]="compact() ? 0 : null"
-      aria-label="Classes"
-    >
-      @for (schoolClass of classes(); track schoolClass.id) {
-        <li class="card" data-testid="class-card">
-          <div class="card-body d-flex flex-column gap-2">
-            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
-              <h3 class="h5 card-title mb-0">{{ schoolClass.name }}</h3>
-              <span class="small text-body-secondary text-nowrap">
-                {{ schoolClass.startDate | date: 'dd/MM/yyyy' }} → {{ schoolClass.endDate | date: 'dd/MM/yyyy' }}
-              </span>
+    @if (classes().length) {
+      <ul
+        class="list-unstyled mb-0 d-flex flex-column gap-2"
+        [class.overview-list-compact]="compact()"
+        [attr.tabindex]="compact() ? 0 : null"
+        aria-label="Classes"
+      >
+        @for (schoolClass of classes(); track schoolClass.id) {
+          <li class="d-flex gap-3 p-3 border rounded-3" data-testid="class-card">
+            <div class="flex-shrink-0 align-self-start p-2 rounded-3 bg-primary-subtle text-primary d-flex" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10 12 5 2 10l10 5 10-5Z"></path>
+                <path d="M6 12v5c3 2 9 2 12 0v-5"></path>
+              </svg>
             </div>
-            <p class="small text-body-secondary mb-0">
-              Students: {{ schoolClass.studentCount }} · Courses: {{ schoolClass.courseCount }} · Coaches: {{ schoolClass.coachCount }}
-            </p>
-            <a class="small align-self-start" [routerLink]="['/classes', schoolClass.id, 'details']">Open class page</a>
-          </div>
-        </li>
-      }
-    </ul>
-  } @else {
-    <p class="mb-0">{{ emptyMessage() }}</p>
-  }
+            <div class="flex-grow-1 d-flex flex-column gap-1">
+              <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+                <h3 class="fs-6 fw-semibold mb-0">{{ schoolClass.name }}</h3>
+                <span class="small text-body-secondary text-nowrap">
+                  {{ schoolClass.startDate | date: 'dd/MM/yyyy' }} → {{ schoolClass.endDate | date: 'dd/MM/yyyy' }}
+                </span>
+              </div>
+              <p class="small text-body-secondary mb-0">
+                Students: {{ schoolClass.studentCount }} · Courses: {{ schoolClass.courseCount }} · Coaches: {{ schoolClass.coachCount }}
+              </p>
+              <a class="small fw-semibold align-self-start" [routerLink]="['/classes', schoolClass.id, 'details']">Open class page</a>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mb-0 p-3 rounded-3 bg-body-tertiary text-body-secondary">{{ emptyMessage() }}</p>
+    }
+  </div>
 </section>

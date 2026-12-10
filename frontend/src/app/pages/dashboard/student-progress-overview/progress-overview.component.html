@@ -1,23 +1,31 @@
-<section class="p-3 border border-primary bg-primary-subtle rounded d-flex flex-column gap-3">
-  <h2 class="h4 mb-0">Students' progress</h2>
-
-  @if (selectedClass(); as current) {
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <label class="fw-semibold" for="progress-class">Class</label>
-      <select id="progress-class" class="form-select w-auto" (change)="selectClass($event)">
-        @for (c of classes(); track c.classId) {
-          <option [value]="c.classId" [selected]="c.classId === current.classId">{{ c.className }}</option>
-        }
-      </select>
-      <span class="small text-body-secondary">Codelabs marked Done</span>
+<section class="card border-primary-subtle shadow-sm">
+  <div class="card-body p-4 d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h2 class="h6 text-uppercase fw-semibold text-body-secondary mb-0">Students' progress</h2>
+        <span class="small text-body-secondary">Codelabs marked Done</span>
+      </div>
+      @if (selectedClass(); as current) {
+        <div class="d-flex align-items-center gap-2">
+          <label class="small text-body-secondary" for="progress-class">Class</label>
+          <select id="progress-class" class="form-select w-auto" (change)="selectClass($event)">
+            @for (c of classes(); track c.classId) {
+              <option [value]="c.classId" [selected]="c.classId === current.classId">{{ c.className }}</option>
+            }
+          </select>
+        </div>
+      }
     </div>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-      @for (s of current.students; track s.studentId) {
-        <div class="col">
-          <div class="card h-100 px-2" data-testid="student-card">
-            <div class="card-body">
-              <h3 class="h4 card-title mt-2">{{ s.displayName }}</h3>
+    @if (selectedClass(); as current) {
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+        @for (s of current.students; track s.studentId) {
+          <div class="col">
+            <div class="h-100 p-3 border rounded-3 d-flex flex-column gap-3" data-testid="student-card">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill text-bg-primary" aria-hidden="true">{{ initials(s.displayName) }}</span>
+                <h3 class="fs-6 fw-semibold mb-0 text-truncate">{{ s.displayName }}</h3>
+              </div>
               <div class="d-flex align-items-center gap-2">
                 <div
                   class="progress flex-grow-1"
@@ -27,16 +35,20 @@
                   aria-valuemin="0"
                   [attr.aria-valuemax]="s.totalCount"
                 >
-                  <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="percent(s)"></div>
+                  <div class="progress-bar" [class.bg-success]="percent(s) === 100" [style.width.%]="percent(s)"></div>
                 </div>
-                <span class="fw-semibold text-nowrap">{{ s.doneCount }}/{{ s.totalCount }}</span>
+                <span class="small fw-semibold text-nowrap">{{ s.doneCount }}/{{ s.totalCount }}</span>
               </div>
             </div>
           </div>
-        </div>
-      }
-    </div>
-  } @else {
-    <p class="mb-0">No student to show yet.</p>
-  }
+        } @empty {
+          <div class="col-12">
+            <p class="mb-0 p-3 rounded-3 bg-body-tertiary text-body-secondary">No student in this class yet.</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="mb-0 p-3 rounded-3 bg-body-tertiary text-body-secondary">No student to show yet.</p>
+    }
+  </div>
 </section>
