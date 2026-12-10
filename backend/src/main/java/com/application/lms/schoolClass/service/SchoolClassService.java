@@ -1,14 +1,12 @@
 package com.application.lms.schoolClass.service;
 
+import com.application.lms.classEnrollment.domain.ClassEnrollment;
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
 import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CoachNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
-import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
-import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
-import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
-import com.application.lms.schoolClass.dtos.UpdateClassNameRequestDto;
+import com.application.lms.schoolClass.dtos.*;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
@@ -138,4 +136,14 @@ public class SchoolClassService {
                                .orElseThrow(() -> new ClassNotFoundException(classId));
     }
 
+    @Transactional(readOnly = true)
+    public SchoolClassOverviewResponseDto getClassOverviewById(Long classId) {
+        SchoolClass schoolClass = findById(classId);
+        List<User> students = classEnrollmentRepository
+                .findAllBySchoolClass_IdAndLeftAtIsNull(classId)
+                .stream()
+                .map(ClassEnrollment::getStudent)
+                .toList();
+        return schoolClassMapper.toOverviewDto(schoolClass, students);
+    }
 }

@@ -1,10 +1,13 @@
 package com.application.lms.schoolClass.service;
 
+import com.application.lms.classEnrollment.domain.ClassEnrollment;
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
+import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CoachNotFoundException;
 import com.application.lms.exception.notFound.NotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
+import com.application.lms.schoolClass.dtos.SchoolClassOverviewResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
@@ -289,6 +292,50 @@ class SchoolClassServiceTest {
                 .hasMessage("No coach was found for id: kc-ghost");
 
         verifyNoInteractions(schoolClassRepository);
+    }
+
+    @Test
+    void getClassOverviewById_returnsClassWithCoachesAndActiveStudents() {
+        SchoolClass java = schoolClass(7L, "Java 2026", TODAY.minusMonths(1), TODAY.plusMonths(5),
+                                       Set.of(coach, otherCoach));
+        User anna = new User(10L, "kc-anna", "anna@example.com", "Anna");
+        User bob = new User(11L, "kc-bob", "bob@example.com", "Bob");
+        when(schoolClassRepository.findById(7L)).thenReturn(Optional.of(java));
+        when(classEnrollmentRepository.findAllBySchoolClass_IdAndLeftAtIsNull(7L))
+                .thenReturn(List.of(new ClassEnrollment(anna, java, TODAY.minusMonths(1), null),
+                                    new ClassEnrollment(bob, java, TODAY.minusMonths(1), null)));
+
+        SchoolClassOverviewResponseDto result = schoolClassService.getClassOverviewById(7L);
+
+        assertThat(result).isEqualTo(new SchoolClassOverviewResponseDto(
+                7L, "Java 2026", TODAY.minusMonths(1), TODAY.plusMonths(5),
+                Set.of(new UserResponseDto(1L, "coach@example.com", "Coach"),
+                       new UserResponseDto(2L, "other@example.com", "Other Coach")),
+                Set.of(new UserResponseDto(10L, "anna@example.com", "Anna"),
+                       new UserResponseDto(11L, "bob@example.com", "Bob"))));
+    }
+
+    @Test
+    void getClassOverviewById_whenClassHasNoStudents_returnsEmptyStudentSet() {
+        SchoolClass java = schoolClass(7L, "Java 2026", TODAY, TODAY.plusMonths(6), Set.of(coach));
+        when(schoolClassRepository.findById(7L)).thenReturn(Optional.of(java));
+        when(classEnrollmentRepository.findAllBySchoolClass_IdAndLeftAtIsNull(7L)).thenReturn(List.of());
+
+        SchoolClassOverviewResponseDto result = schoolClassService.getClassOverviewById(7L);
+
+        assertThat(result.students()).isEmpty();
+        assertThat(result.coaches()).hasSize(1);
+    }
+
+    @Test
+    void getClassOverviewById_whenClassUnknown_throwsClassNotFoundAndDoesNotLookUpStudents() {
+        when(schoolClassRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> schoolClassService.getClassOverviewById(999L))
+                .isInstanceOf(ClassNotFoundException.class)
+                .hasMessage("No class was found for id: 999");
+
+        verifyNoInteractions(classEnrollmentRepository);
     }
 
     private void givenSaveReturnsItsArgument() {
