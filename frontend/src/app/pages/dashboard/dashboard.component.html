@@ -1,31 +1,34 @@
-<div class="container py-3 d-flex flex-column gap-4">
-  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
-    <div>
-      <h1 class="h2 mb-1">Dashboard</h1>
-      <p class="text-body-secondary mb-0">
-        @switch (view()) {
-          @case (StatusEnum.ACTIVE) { Current classes. }
-          @case (StatusEnum.PAST) { Class archive. }
-          @case (StatusEnum.FUTURE) { Incoming classes. }
-        }
-      </p>
-    </div>
-
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <div class="btn-group" role="group" aria-label="Show past, active or future classes">
-        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
-               [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
-        <label class="btn btn-outline-primary" for="dashboard-view-past">Previous</label>
-
-        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
-               [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
-        <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
-
-        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
-               [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
-        <label class="btn btn-outline-primary" for="dashboard-view-future">Upcoming</label>
+<div class="container py-4 d-flex flex-column gap-4">
+  <div class="card border-primary-subtle shadow-sm">
+    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <p class="text-uppercase small fw-semibold text-primary mb-1">Coach</p>
+        <h1 class="mb-1">Dashboard</h1>
+        <p class="text-body-secondary mb-0">
+          @switch (view()) {
+            @case (StatusEnum.ACTIVE) { Current classes. }
+            @case (StatusEnum.PAST) { Class archive. }
+            @case (StatusEnum.FUTURE) { Incoming classes. }
+          }
+        </p>
       </div>
-      <app-create-menu />
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group" role="group" aria-label="Show past, active or future classes">
+          <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
+                 [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
+          <label class="btn btn-outline-primary" for="dashboard-view-past">Previous</label>
+
+          <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
+                 [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
+          <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
+
+          <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
+                 [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
+          <label class="btn btn-outline-primary" for="dashboard-view-future">Upcoming</label>
+        </div>
+        <app-create-menu />
+      </div>
     </div>
   </div>
 
