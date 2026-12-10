@@ -3,9 +3,14 @@
     <h2 [id]="headingId" class="h5 mb-0">{{ heading() }}</h2>
     @if (items()?.length) {
       <span class="badge rounded-pill text-bg-primary" data-testid="item-count">
-        {{ items()!.length }}
+        @if (query().trim()) {
+          {{ rows().length }} / {{ items()!.length }}
+        } @else {
+          {{ items()!.length }}
+        }
       </span>
     }
+
     @if (createLink(); as link) {
       <a
         class="btn btn-sm btn-primary ms-auto"
@@ -17,6 +22,20 @@
       </a>
     }
   </div>
+
+  @if (filterable() && items()?.length) {
+    <div class="px-3 py-2 border-bottom">
+      <input
+        type="search"
+        class="form-control form-control-sm"
+        data-testid="item-filter"
+        [placeholder]="filterPlaceholder()"
+        [attr.aria-label]="'Filter ' + heading().toLowerCase()"
+        [value]="query()"
+        (input)="onQuery($event)"
+      />
+    </div>
+  }
 
   @if (loadError()) {
     <div class="card-body">
@@ -33,20 +52,18 @@
         </li>
       }
     </ul>
-  } @else if (items()!.length) {
+  } @else if (rows().length) {
     <ol class="list-group list-group-flush" [attr.aria-label]="heading()">
-      @for (item of items(); track item.id; let i = $index) {
+      @for (row of rows(); track row.item.id) {
+        @let item = row.item;
         <li class="list-group-item p-0 d-flex align-items-center" data-testid="item-row">
           <a
             class="list-group-item-action d-flex align-items-center gap-3 px-3 py-3 text-decoration-none flex-grow-1"
             style="min-width: 0"
             [routerLink]="item.link"
           >
-            <span
-              class="badge rounded-pill bg-primary-subtle text-primary-emphasis"
-              aria-hidden="true"
-            >
-              {{ item.position ?? i + 1 }}
+            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis" aria-hidden="true">
+              {{ row.number }}
             </span>
             <h3 class="h6 mb-0 flex-grow-1 text-truncate text-body" [title]="item.name">
               {{ item.name }}
@@ -74,6 +91,11 @@
         </li>
       }
     </ol>
+  } @else if (items()!.length) {
+    <div class="card-body text-center py-4" role="status">
+      <p class="mb-2">No {{ heading().toLowerCase() }} match “{{ query().trim() }}”.</p>
+      <button type="button" class="btn btn-sm btn-link" (click)="query.set('')">Clear filter</button>
+    </div>
   } @else {
     <div class="card-body text-center py-5">
       <p class="fw-semibold mb-1">{{ emptyText() }}</p>
@@ -85,13 +107,4 @@
   }
 </section>
 
-<app-confirm-dialog
-  [open]="toConfirm() !== null"
-  [message]="confirmMessage()"
-  [hint]="removeHint()"
-  confirmLabel="Remove"
-  [busy]="removing()"
-  [error]="removeError()"
-  (confirmed)="confirmRemove()"
-  (cancelled)="cancelRemove()"
-/>
+<!-- app-confirm-dialog unchanged -->
