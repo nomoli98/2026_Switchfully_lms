@@ -17,6 +17,11 @@ export interface ListItem {
 
 let nextId = 0;
 
+/** Lower case, no accents: "Géo" → "geo". */
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
 /**
  * Listing card used everywhere (same look as the sub-module listing):
  * header with a count badge, numbered rows linking to the detail page, an optional
@@ -54,6 +59,12 @@ export class ItemListingComponent {
   readonly removeFrom = input('this page');
   /** Second line of the confirmation, e.g. what happens to the item. */
   readonly removeHint = input<string | null>(null);
+
+  /** Shows a text field that filters the rows by name. */
+  readonly filterable = input(false);
+  readonly filterPlaceholder = input('Filter by name');
+
+  protected readonly query = signal('');
 
   readonly removed = output<number>();
 
@@ -94,5 +105,17 @@ export class ItemListingComponent {
         },
         error: () => this.removeError.set('It could not be removed. Please try again.'),
       });
+  }
+
+  /** Rows to show, with their original number kept while filtering. */
+  protected readonly rows = computed(() => {
+    const q = normalize(this.query().trim());
+    return (this.items() ?? [])
+      .map((item, i) => ({ item, number: item.position ?? i + 1 }))
+      .filter(({ item }) => !q || normalize(item.name).includes(q));
+  });
+
+  protected onQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
   }
 }
