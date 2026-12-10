@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
 import { ClassOverviewComponent } from './overview.component';
-import {StatusEnum} from '@core/enums/status.enum';
+import { StatusEnum } from '@core/enums/status.enum';
 
 const JAVA: ClassSummaryResponse = {
   id: 1,
@@ -12,7 +12,7 @@ const JAVA: ClassSummaryResponse = {
   studentCount: 14,
   courseCount: 2,
   coachCount: 2,
-  status: StatusEnum.ACTIVE
+  status: StatusEnum.ACTIVE,
 };
 const DOTNET: ClassSummaryResponse = { ...JAVA, id: 2, name: '.NET 2026-10' };
 
@@ -52,7 +52,7 @@ describe('ClassOverviewComponent', () => {
 
     const link = element.querySelector<HTMLAnchorElement>('[data-testid="class-card"] a');
     expect(link?.textContent?.trim()).toBe('Open class page');
-    expect(link?.getAttribute('href')).toBe('/class/page/1');
+    expect(link?.getAttribute('href')).toBe('/classes/1/details');
   });
 
   it('has no create button anymore (the dashboard has a general "+ Create" menu)', () => {

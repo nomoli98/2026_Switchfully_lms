@@ -63,4 +63,8 @@ public class SchoolClass {
         return coaches;
     }
 
+    public void changeName(String name) {
+        this.name = name;
+    }
+
 }

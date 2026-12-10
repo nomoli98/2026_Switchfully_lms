@@ -1,0 +1,17 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="mb-0">Modules</h1>
+    <a class="btn btn-primary" routerLink="/modules/new">+ Add new module</a>
+  </div>
+
+  <app-module-listing
+    [modules]="modules.hasValue() ? modules.value() : undefined"
+    [loadError]="!!modules.error()"
+    heading="All modules"
+    emptyText="No module yet."
+  >
+    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/modules/new"
+      >Add the first module</a
+    >
+  </app-module-listing>
+</div>

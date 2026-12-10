@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -60,7 +60,7 @@ describe('PrefilledCreateComponent (codelab)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
     await TestBed.configureTestingModule({
       imports: [PrefilledCreateComponent],
       providers: [
@@ -96,18 +96,12 @@ describe('PrefilledCreateComponent (codelab)', () => {
     });
   });
 
-  it('confirms the creation and empties the name, keeping the sub-module', async () => {
+  it('opens the detail page of the new codelab', async () => {
     await create('4');
 
     await typeAndSubmit('While loop');
-    expect(window.alert).toHaveBeenCalledWith('New codelab created');
-    expect(nameInput().value).toBe('');
 
-    await typeAndSubmit('For loop');
-    expect(codelabsServiceMock.createCodelab).toHaveBeenLastCalledWith({
-      name: 'For loop',
-      subModuleId: 4,
-    });
+    expect(Router.prototype.navigate).toHaveBeenCalledExactlyOnceWith(['/codelabs', 10, 'details']);
   });
 
   it('logs the error and keeps the name when the creation fails', async () => {
@@ -117,7 +111,7 @@ describe('PrefilledCreateComponent (codelab)', () => {
 
     await typeAndSubmit('While loop');
 
-    expect(window.alert).not.toHaveBeenCalled();
+    expect(Router.prototype.navigate).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith('Create codelab failed', expect.any(Error));
     expect(nameInput().value).toBe('While loop');
   });

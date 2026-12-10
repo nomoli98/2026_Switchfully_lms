@@ -1,0 +1,17 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="mb-0">Sub-modules</h1>
+    <a class="btn btn-primary" routerLink="/sub-modules/new">+ Add new sub-module</a>
+  </div>
+
+  <app-sub-module-listing
+    [subModules]="subModules.hasValue() ? subModules.value() : undefined"
+    [loadError]="!!subModules.error()"
+    heading="All sub-modules"
+    emptyText="No sub-module yet."
+  >
+    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/sub-modules/new"
+      >Add the first sub-module</a
+    >
+  </app-sub-module-listing>
+</div>

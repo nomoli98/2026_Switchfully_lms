@@ -133,4 +133,42 @@ describe('SubModulesService', () => {
       expect(status).toBe(400);
     });
   });
+
+  describe('assigning', () => {
+    const basics = { id: 1, name: 'Basics', codelabCount: 0, position: 1 };
+
+    it('GETs the unassigned sub-modules from /submodules/available', () => {
+      let result: unknown;
+      service.getAvailableSubModules().subscribe((subModules) => (result = subModules));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/submodules/available`);
+      expect(req.request.method).toBe('GET');
+      req.flush([basics]);
+
+      expect(result).toEqual([basics]);
+    });
+
+    it('POSTs the sub-module ids to /submodules/modules/{moduleId}', () => {
+      let result: unknown;
+      service.assignSubModulesToModule(4, [1, 2]).subscribe((subModules) => (result = subModules));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/submodules/modules/4`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ subModuleIds: [1, 2] });
+      req.flush([basics]);
+
+      expect(result).toEqual([basics]);
+    });
+
+    it('DELETEs /submodules/modules/{moduleId}/{subModuleId} to unassign', () => {
+      let done = false;
+      service.unassignSubModuleFromModule(4, 1).subscribe(() => (done = true));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/submodules/modules/4/1`);
+      expect(req.request.method).toBe('DELETE');
+      req.flush(null);
+
+      expect(done).toBe(true);
+    });
+  });
 });

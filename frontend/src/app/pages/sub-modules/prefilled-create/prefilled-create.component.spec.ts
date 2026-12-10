@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -50,7 +50,7 @@ describe('PrefilledCreateComponent (sub-module)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
     await TestBed.configureTestingModule({
       imports: [PrefilledCreateComponent],
       providers: [
@@ -86,18 +86,16 @@ describe('PrefilledCreateComponent (sub-module)', () => {
     });
   });
 
-  it('confirms the creation and empties the name, keeping the module', async () => {
+  it('opens the detail page of the new sub-module', async () => {
     await create('2');
 
     await typeAndSubmit('Classes');
-    expect(window.alert).toHaveBeenCalledWith('New sub-module created');
-    expect(nameInput().value).toBe('');
 
-    await typeAndSubmit('Objects');
-    expect(subModulesServiceMock.createSubModule).toHaveBeenLastCalledWith({
-      name: 'Objects',
-      learningModuleId: 2,
-    });
+    expect(Router.prototype.navigate).toHaveBeenCalledExactlyOnceWith([
+      '/sub-modules',
+      10,
+      'details',
+    ]);
   });
 
   it('logs the error and keeps the name when the creation fails', async () => {
@@ -107,7 +105,7 @@ describe('PrefilledCreateComponent (sub-module)', () => {
 
     await typeAndSubmit('Classes');
 
-    expect(window.alert).not.toHaveBeenCalled();
+    expect(Router.prototype.navigate).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith('Create sub-module failed', expect.any(Error));
     expect(nameInput().value).toBe('Classes');
   });

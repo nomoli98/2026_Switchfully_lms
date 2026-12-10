@@ -1,4 +1,5 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { FormComponent } from '@pages/courses/form/form.component';
 import { CoursesService } from '@core/services/courses/courses.service';
@@ -11,8 +12,8 @@ import { CreateCourseRequest } from '@core/dtos/requests/courses/create-course.r
   templateUrl: './create.component.html',
 })
 export class CreateComponent {
+  private readonly _router = inject(Router);
   private readonly coursesService = inject(CoursesService);
-  private readonly form = viewChild.required(FormComponent);
   protected readonly isLoading = signal(false);
 
   protected create(request: CreateCourseRequest) {
@@ -21,10 +22,7 @@ export class CreateComponent {
       .createCourse(request)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () => {
-          alert('New course created');
-          this.form().reset();
-        },
+        next: (created) => this._router.navigate(['/courses', created.id, 'details']),
         error: (err) => console.error('Create course failed', err),
       });
   }

@@ -1,46 +1,15 @@
-<section class="card border-0 shadow-sm" aria-labelledby="sub-modules-heading">
-  <div class="card-header bg-body d-flex align-items-center gap-2 py-3">
-    <h2 id="sub-modules-heading" class="h5 mb-0">Sub-modules</h2>
-    @if (subModules()?.length) {
-      <span class="badge rounded-pill text-bg-primary">{{ subModules()!.length }}</span>
-    }
-  </div>
-
-  @if (subModules() === undefined) {
-    <ul class="list-group list-group-flush placeholder-glow" aria-busy="true">
-      @for (i of [1, 2, 3]; track i) {
-        <li class="list-group-item py-3">
-          <span class="placeholder col-5 me-2"></span>
-          <span class="placeholder col-2"></span>
-        </li>
-      }
-    </ul>
-  } @else if (subModules()?.length) {
-    <ol class="list-group list-group-flush" aria-label="Sub-modules">
-      @for (subModule of subModules(); track subModule.id) {
-        <li class="list-group-item p-0" data-testid="sub-module-card">
-          <a
-            class="list-group-item-action d-flex align-items-center gap-3 px-3 py-3 text-decoration-none"
-            [routerLink]="['/sub-modules', subModule.id, 'details']"
-          >
-            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis" aria-hidden="true">
-              {{ subModule.position }}
-            </span>
-            <h3 class="h6 mb-0 flex-grow-1 text-truncate text-body" [title]="subModule.name">
-              {{ subModule.name }}
-            </h3>
-            <span class="badge rounded-pill text-bg-light border">
-              {{ subModule.codelabCount }} {{ subModule.codelabCount === 1 ? 'codelab' : 'codelabs' }}
-            </span>
-            <span class="text-body-tertiary" aria-hidden="true">›</span>
-          </a>
-        </li>
-      }
-    </ol>
-  } @else {
-    <div class="card-body text-center py-5">
-      <p class="fw-semibold mb-1">No sub-module found.</p>
-      <a class="btn btn-outline-primary btn-sm" [routerLink]="['/sub-modules/module', learningModuleId(), 'new']">Add the first sub-module</a>
-    </div>
-  }
-</section>
+<app-item-listing
+  [heading]="heading()"
+  [items]="items()"
+  [loadError]="loadError()"
+  [emptyText]="emptyText()"
+  [emptyHint]="emptyHint()"
+  [remove]="remove()"
+  [removeFrom]="removeFrom()"
+  [removeHint]="removeHint()"
+  (removed)="removed.emit($event)"
+>
+  <ng-container ngProjectAs="[emptyAction]">
+    <ng-content select="[emptyAction]" />
+  </ng-container>
+</app-item-listing>

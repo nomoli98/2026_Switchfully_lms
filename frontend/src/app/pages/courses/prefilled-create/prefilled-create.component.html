@@ -1,0 +1,9 @@
+
+@if (schoolClass.isLoading()) {
+  <p class="mt-3">Loading class...</p>
+} @else if (schoolClass.value(); as selected) {
+  <app-course-form [method]="'Create new Course for ' + selected.name" [loading]="isLoading()"
+                   (save)="create($event)" [editableClass]="false" [selectedClass]="selected"/>
+} @else {
+  <p class="text-danger mt-3">Class not found.</p>
+}

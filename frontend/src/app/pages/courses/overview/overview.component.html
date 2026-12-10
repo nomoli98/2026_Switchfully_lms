@@ -1,0 +1,17 @@
+<div class="container py-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="mb-0">Courses</h1>
+    <a class="btn btn-primary" routerLink="/courses/new">+ Add new course</a>
+  </div>
+
+  <app-course-listing
+    [courses]="courses.hasValue() ? courses.value() : undefined"
+    [loadError]="!!courses.error()"
+    heading="All courses"
+    emptyText="No course yet."
+  >
+    <a emptyAction class="btn btn-outline-primary btn-sm" routerLink="/courses/new"
+      >Add the first course</a
+    >
+  </app-course-listing>
+</div>

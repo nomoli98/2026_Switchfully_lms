@@ -1,4 +1,5 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
 import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
 import { finalize } from 'rxjs';
@@ -11,8 +12,8 @@ import { FormComponent } from '@pages/modules/form/form.component';
   templateUrl: './create.component.html',
 })
 export class CreateComponent {
+  private readonly _router = inject(Router);
   private readonly learningModulesService = inject(LearningModulesService);
-  private readonly form = viewChild.required(FormComponent);
   protected readonly isLoading = signal(false);
 
   protected create(request: CreateLearningModuleRequest) {
@@ -21,10 +22,7 @@ export class CreateComponent {
       .createLearningModule(request)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () => {
-          alert('New learning module created');
-          this.form().reset();
-        },
+        next: (created) => this._router.navigate(['/modules', created.id, 'details']),
         error: (err) => console.error('Create learning module failed', err),
       });
   }

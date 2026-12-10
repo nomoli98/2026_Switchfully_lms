@@ -1,0 +1,85 @@
+// Relies on Bootstrap 5.3 being loaded globally (form-select, dropdown-menu, btn-close…).
+
+:host {
+  display: block;
+}
+
+.app-select__trigger {
+  cursor: pointer;
+  user-select: none;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: calc(1.5em + 0.75rem + 2px); // keep height when empty
+
+  &--clearable {
+    padding-right: 4rem; // room for × and the caret
+  }
+
+  &.disabled {
+    cursor: not-allowed;
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-secondary-bg);
+  }
+}
+
+.app-select__placeholder {
+  color: var(--bs-secondary-color);
+}
+
+.app-select__clear {
+  position: absolute;
+  top: 50%;
+  right: 2.25rem;
+  transform: translateY(-50%);
+  font-size: 0.6rem;
+  z-index: 2;
+}
+
+// Bootstrap puts the invalid icon where the × sits; shift the × left.
+.app-select.is-invalid .app-select__clear {
+  right: 4.25rem;
+}
+.app-select.is-invalid .app-select__trigger--clearable {
+  padding-right: 6rem;
+}
+
+.app-select__menu {
+  top: 100%;
+  left: 0;
+  margin-top: 0.125rem;
+  z-index: 1000;
+}
+
+.app-select__list {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.dropdown-item {
+  cursor: pointer;
+
+  &.disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Keyboard / hover highlight (Bootstrap's .active is kept for the selected item).
+.app-select__item--focused:not(.active) {
+  background-color: var(--bs-tertiary-bg);
+}
+.app-select__item--focused.active {
+  outline: 2px solid var(--bs-focus-ring-color);
+  outline-offset: -2px;
+}
+
+// Multiple mode: the checkbox shows the selection, so selected rows aren't filled blue.
+.app-select__list .form-check-input {
+  pointer-events: none; // the whole row handles the click
+}
+
+.app-select__hide-toggle {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}

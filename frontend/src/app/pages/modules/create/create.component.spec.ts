@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -26,7 +27,7 @@ describe('CreateComponent (learning module)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+    vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await TestBed.configureTestingModule({
@@ -54,11 +55,10 @@ describe('CreateComponent (learning module)', () => {
     });
   });
 
-  it('confirms the creation and clears the form', async () => {
+  it('opens the detail page of the new module', async () => {
     await fillInAndSubmit('Basics');
 
-    expect(window.alert).toHaveBeenCalledExactlyOnceWith('New learning module created');
-    expect(nameInput().value).toBe('');
+    expect(Router.prototype.navigate).toHaveBeenCalledExactlyOnceWith(['/modules', 10, 'details']);
   });
 
   it('disables the submit button while the request is running', async () => {
@@ -87,7 +87,7 @@ describe('CreateComponent (learning module)', () => {
     await fillInAndSubmit('Basics');
 
     expect(console.error).toHaveBeenCalledWith('Create learning module failed', expect.any(Error));
-    expect(window.alert).not.toHaveBeenCalled();
+    expect(Router.prototype.navigate).not.toHaveBeenCalled();
     expect(nameInput().value).toBe('Basics');
     expect(submitButton().disabled).toBe(false);
   });
