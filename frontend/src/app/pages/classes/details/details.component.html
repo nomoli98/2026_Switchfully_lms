@@ -1,0 +1,48 @@
+<div class="container py-4">
+  <app-detail-header
+    type="Class"
+    [title]="class.hasValue() ? class.value().name : undefined"
+    [loading]="class.isLoading()"
+    [loadError]="!!class.error()"
+    [editName]="editName"
+    [canEdit]="isCoach"
+  >
+    @if (isCoach) {
+      <div class="d-flex flex-wrap align-items-start gap-2">
+        <app-assign-select
+          placeholder="Assign existing courses"
+          itemsLabel="courses"
+          allAssignedText="All courses are already in this class"
+          [options]="courseOptions()"
+          [loading]="availableCourses.isLoading()"
+          [loadError]="!!availableCourses.error()"
+          [assign]="assignCourses"
+          (assigned)="refresh()"
+        />
+        <a class="btn btn-primary" [routerLink]="['/courses/class', classId(), 'new']">
+          + Add new course
+        </a>
+      </div>
+    }
+  </app-detail-header>
+
+  <app-course-listing
+    [courses]="courses.hasValue() ? courses.value() : undefined"
+    [loadError]="!!courses.error()"
+    emptyText="No course in this class yet."
+    [remove]="isCoach ? removeCourse : null"
+    removeFrom="this class"
+    removeHint="The course itself is not deleted: you can assign it again later."
+    (removed)="refresh()"
+  >
+    @if (isCoach) {
+      <a
+        emptyAction
+        class="btn btn-outline-primary btn-sm"
+        [routerLink]="['/courses/class', classId(), 'new']"
+      >
+        Add the first course
+      </a>
+    }
+  </app-course-listing>
+</div>

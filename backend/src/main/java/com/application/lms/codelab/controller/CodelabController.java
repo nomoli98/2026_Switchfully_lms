@@ -1,5 +1,6 @@
 package com.application.lms.codelab.controller;
 
+import com.application.lms.codelab.dtos.AssignCodelabsRequestDto;
 import com.application.lms.codelab.dtos.CodelabRequestDto;
 import com.application.lms.codelab.dtos.CodelabResponseDto;
 import com.application.lms.codelab.dtos.UpdateCodelabNameRequestDto;
@@ -44,5 +45,27 @@ public class CodelabController {
     public CodelabResponseDto updateCodelab(@PathVariable("id") Long codelabId,
                                                 @Valid @RequestBody UpdateCodelabNameRequestDto updateDto) {
         return codelabService.updateCodelabName(codelabId, updateDto);
+    }
+
+    @GetMapping(path = "/available", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<CodelabResponseDto> getAvailableCodelabs() {
+        return codelabService.getAvailableCodelabs();
+    }
+
+    @PostMapping(path = "/submodules/{subModuleId}", consumes = "application/json", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<CodelabResponseDto> assignCodelabs(@PathVariable("subModuleId") Long subModuleId,
+                                                   @Valid @RequestBody AssignCodelabsRequestDto requestDto) {
+        return codelabService.assignCodelabs(subModuleId, requestDto);
+    }
+
+    @DeleteMapping(path = "/submodules/{subModuleId}/{codelabId}")
+    @PreAuthorize("hasAuthority('coach')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unassignCodelab(@PathVariable("subModuleId") Long subModuleId,
+                                @PathVariable("codelabId") Long codelabId) {
+        codelabService.unassignCodelab(subModuleId, codelabId);
     }
 }

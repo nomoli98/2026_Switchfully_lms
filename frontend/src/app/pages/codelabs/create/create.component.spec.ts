@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -61,7 +61,7 @@ describe('CreateComponent (codelab)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    vi.spyOn(Router.prototype, 'navigate').mockResolvedValue(true);
     await TestBed.configureTestingModule({
       imports: [CreateComponent],
       providers: [
@@ -110,15 +110,13 @@ describe('CreateComponent (codelab)', () => {
     });
   });
 
-  it('confirms the creation and empties the form', async () => {
+  it('opens the detail page of the new codelab', async () => {
     await create();
 
     await fillIn('Hello world', 4);
     await submit();
 
-    expect(window.alert).toHaveBeenCalledWith('New codelab created');
-    expect(nameInput().value).toBe('');
-    expect(submitButton().disabled).toBe(true);
+    expect(Router.prototype.navigate).toHaveBeenCalledExactlyOnceWith(['/codelabs', 10, 'details']);
   });
 
   it('disables submit while the codelab is being created, and enables it again after', async () => {
@@ -144,7 +142,7 @@ describe('CreateComponent (codelab)', () => {
     await fillIn('Hello world', 4);
     await submit();
 
-    expect(window.alert).not.toHaveBeenCalled();
+    expect(Router.prototype.navigate).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith('Create codelab failed', expect.any(Error));
     expect(nameInput().value).toBe('Hello world');
     expect(submitButton().disabled).toBe(false);

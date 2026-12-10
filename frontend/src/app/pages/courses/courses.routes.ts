@@ -7,10 +7,17 @@ export const routes: Routes = [
   },
   {
     path: 'listing',
-    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
+    loadComponent: () => import('./overview/overview.component').then((m) => m.OverviewComponent),
   },
   {
     path: ':courseId/details',
     loadComponent: () => import('./details/details.component').then((m) => m.DetailsComponent),
+  },
+  {
+    path: 'class/:classId/new',
+    loadComponent: () =>
+      import('./prefilled-create/prefilled-create.component').then(
+        (m) => m.PrefilledCreateComponent,
+      ),
   },
 ];

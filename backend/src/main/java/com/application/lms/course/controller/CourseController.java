@@ -2,12 +2,15 @@ package com.application.lms.course.controller;
 
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
+import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.service.CourseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(path = "courses")
@@ -34,5 +37,11 @@ public class CourseController {
     public CourseResponseDto updateCourse(@PathVariable("id") Long courseId,
                                           @Valid @RequestBody UpdateCourseNameRequestDto updateDto) {
         return courseService.updateCourse(courseId, updateDto);
+    }
+
+    @GetMapping(produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<CourseSummaryResponseDto> getAllCourses() {
+        return courseService.getAllCourses();
     }
 }

@@ -1,32 +1,42 @@
-import { Component, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, input, output } from '@angular/core';
+import { Observable } from 'rxjs';
 import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
+import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
+/** Modules listing, in the shared listing style. Presentational: the parent loads the data. */
 @Component({
-  imports: [RouterLink],
+  imports: [ItemListingComponent],
   selector: 'app-module-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',
 })
 export class ListingComponent {
-  readonly modules = input.required<LearningModuleSummaryResponse[] | undefined>();
-  readonly canManage = input(false);
+  /** Undefined while loading. Only id and name are required, the rest is shown when present. */
+  readonly modules = input.required<
+    | (Pick<LearningModuleSummaryResponse, 'id' | 'name'> &
+        Partial<LearningModuleSummaryResponse>)[]
+    | undefined
+  >();
+  readonly loadError = input(false);
+  readonly heading = input('Modules');
+  readonly emptyText = input('No module found.');
+  readonly emptyHint = input<string | null>(null);
+  /** Unassigns one item from its parent. Without it, rows have no remove button. */
+  readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
+  readonly removeFrom = input('this page');
+  readonly removeHint = input<string | null>(null);
 
-  readonly remove = output<number>();
-  readonly assignRequested = output<void>();
+  readonly removed = output<number>();
 
-  protected readonly confirmingId = signal<number | null>(null);
-
-  protected askToRemove(moduleId: number): void {
-    this.confirmingId.set(moduleId);
-  }
-
-  protected confirmRemove(moduleId: number): void {
-    this.confirmingId.set(null);
-    this.remove.emit(moduleId);
-  }
-
-  protected cancelRemove(): void {
-    this.confirmingId.set(null);
-  }
+  protected readonly items = computed<ListItem[] | undefined>(() =>
+    this.modules()?.map((item) => ({
+      id: item.id,
+      name: item.name,
+      position: item.position,
+      link: ['/modules', item.id, 'details'],
+      ...(item.subModuleCount != null
+        ? { count: { value: item.subModuleCount, singular: 'sub-module', plural: 'sub-modules' } }
+        : {}),
+    })),
+  );
 }

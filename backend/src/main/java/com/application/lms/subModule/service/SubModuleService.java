@@ -1,11 +1,14 @@
 package com.application.lms.subModule.service;
 
 import com.application.lms.codelab.repository.CodelabRepository;
+import com.application.lms.exception.ConflictException;
 import com.application.lms.exception.notFound.LearningModuleNotFoundException;
 import com.application.lms.exception.notFound.SubModuleNotFoundException;
+import com.application.lms.exception.notFound.SubModuleNotInModuleException;
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.learningModule.repository.LearningModuleRepository;
 import com.application.lms.subModule.domain.SubModule;
+import com.application.lms.subModule.dtos.AssignSubModulesRequestDto;
 import com.application.lms.subModule.dtos.SubModuleRequestDto;
 import com.application.lms.subModule.dtos.SubModuleResponseDto;
 import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
@@ -15,6 +18,8 @@ import com.application.lms.subModule.repository.SubModuleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 @Transactional
@@ -82,5 +87,54 @@ public class SubModuleService {
 
     public List<SubModuleResponseDto> getAllSubModules() {
         return subModuleMapper.toDto(subModuleRepository.findAll());
+    }
+
+    public List<SubModuleSummaryResponseDto> getAvailableSubModules() {
+        return subModuleRepository.findAllByModuleIsNullOrderByNameAsc()
+                                  .stream()
+                                  .map(subModule -> subModuleMapper.toSummaryDto(
+                                          subModule,
+                                          codelabRepository.countBySubModuleId(subModule.getId()),
+                                          subModule.getPosition()))
+                                  .toList();
+    }
+
+    public List<SubModuleSummaryResponseDto> assignSubModules(Long moduleId, AssignSubModulesRequestDto requestDto) {
+        LearningModule learningModule = learningModuleRepository.findById(moduleId)
+                                                                .orElseThrow(() -> new LearningModuleNotFoundException(moduleId));
+
+        List<SubModule> subModulesToAssign = new ArrayList<>();
+        for (Long subModuleId : new LinkedHashSet<>(requestDto.subModuleIds())) {
+            SubModule subModule = findById(subModuleId);
+            if (subModule.getModule() != null) {
+                throw new ConflictException("Sub-module " + subModuleId + " is already assigned to a module");
+            }
+            subModulesToAssign.add(subModule);
+        }
+
+        long position = subModuleRepository.countByModule_Id(moduleId);
+        for (SubModule subModule : subModulesToAssign) {
+            subModule.assignTo(learningModule, ++position);
+        }
+        subModuleRepository.flush();
+
+        return getAllSubModulesByLearningModule(moduleId);
+    }
+
+    public void unassignSubModule(Long moduleId, Long subModuleId) {
+        if (!learningModuleRepository.existsById(moduleId)) {
+            throw new LearningModuleNotFoundException(moduleId);
+        }
+        SubModule subModule = findById(subModuleId);
+        if (subModule.getModule() == null || !subModule.getModule().getId().equals(moduleId)) {
+            throw new SubModuleNotInModuleException(moduleId, subModuleId);
+        }
+        subModule.unassign();
+        subModuleRepository.flush();
+
+        List<SubModule> remaining = subModuleRepository.findAllByModuleIdOrderByPositionAsc(moduleId);
+        for (int index = 0; index < remaining.size(); index++) {
+            remaining.get(index).moveTo(index + 1L);
+        }
     }
 }

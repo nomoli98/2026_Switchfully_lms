@@ -5,6 +5,7 @@ import { environment } from '@env/environment';
 import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
 import { SubModuleResponse } from '@core/dtos/responses/subModules/sub-module.response';
 import { SubModuleSummaryResponse } from '@core/dtos/responses/subModules/sub-module-summary.response';
+import { AssignSubModulesRequest } from '@core/dtos/requests/subModules/assign-sub-modules.request';
 import { UpdateSubModuleNameRequest } from '@core/dtos/requests/subModules/update-sub-module-name.request';
 
 @Service()
@@ -36,6 +37,29 @@ export class SubModulesService {
     return this._http.put<SubModuleResponse>(
       `${environment.BACKEND_URL}/submodules/${id}`,
       request,
+    );
+  }
+
+  public getAvailableSubModules(): Observable<SubModuleSummaryResponse[]> {
+    return this._http.get<SubModuleSummaryResponse[]>(
+      `${environment.BACKEND_URL}/submodules/available`,
+    );
+  }
+
+  public assignSubModulesToModule(
+    moduleId: number,
+    subModuleIds: number[],
+  ): Observable<SubModuleSummaryResponse[]> {
+    const request: AssignSubModulesRequest = { subModuleIds };
+    return this._http.post<SubModuleSummaryResponse[]>(
+      `${environment.BACKEND_URL}/submodules/modules/${moduleId}`,
+      request,
+    );
+  }
+
+  public unassignSubModuleFromModule(moduleId: number, subModuleId: number): Observable<void> {
+    return this._http.delete<void>(
+      `${environment.BACKEND_URL}/submodules/modules/${moduleId}/${subModuleId}`,
     );
   }
 }

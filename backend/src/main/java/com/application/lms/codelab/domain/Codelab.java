@@ -51,4 +51,17 @@ public class Codelab {
         this.name = name;
     }
 
+    public void assignTo(SubModule subModule, Long position) {
+        this.subModule = subModule;
+        this.position = position;
+    }
+
+    public void unassign() {
+        this.subModule = null;
+        this.position = null;
+    }
+
+    public void moveTo(Long position) {
+        this.position = position;
+    }
 }

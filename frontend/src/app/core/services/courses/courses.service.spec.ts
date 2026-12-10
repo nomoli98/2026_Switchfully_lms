@@ -27,15 +27,68 @@ describe('CoursesService', () => {
   describe('getCoursesByClass', () => {
     const summaries = [{ id: 1, name: 'Java', moduleCount: 4 }];
 
-    it('GETs the courses of the class from /courses/class/{classId}', () => {
+    it('GETs the courses of the class from /class/{classId}/courses', () => {
       let result: unknown;
       service.getCoursesByClass(3).subscribe((courses) => (result = courses));
 
-      const req = http.expectOne(`${environment.BACKEND_URL}/courses/class/3`);
+      const req = http.expectOne(`${environment.BACKEND_URL}/class/3/courses`);
       expect(req.request.method).toBe('GET');
       req.flush(summaries);
 
       expect(result).toEqual(summaries);
+    });
+  });
+
+  describe('getAvailableCoursesForClass', () => {
+    it('GETs the courses not linked to the class yet', () => {
+      let result: unknown;
+      service.getAvailableCoursesForClass(3).subscribe((courses) => (result = courses));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/class/3/available-courses`);
+      expect(req.request.method).toBe('GET');
+      req.flush([java]);
+
+      expect(result).toEqual([java]);
+    });
+  });
+
+  describe('assignCoursesToClass', () => {
+    it('POSTs the course ids to /class/{classId}/courses', () => {
+      let done = false;
+      service.assignCoursesToClass(3, { courseIds: [5, 6] }).subscribe(() => (done = true));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/class/3/courses`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ courseIds: [5, 6] });
+      req.flush(null);
+
+      expect(done).toBe(true);
+    });
+  });
+
+  describe('removeCourseFromClass', () => {
+    it('DELETEs the link between the class and the course', () => {
+      let done = false;
+      service.removeCourseFromClass(3, 5).subscribe(() => (done = true));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/class/3/course/5`);
+      expect(req.request.method).toBe('DELETE');
+      req.flush(null);
+
+      expect(done).toBe(true);
+    });
+  });
+
+  describe('getAllCourses', () => {
+    it('GETs every course from /courses', () => {
+      let result: unknown;
+      service.getAllCourses().subscribe((courses) => (result = courses));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/courses`);
+      expect(req.request.method).toBe('GET');
+      req.flush([{ id: 5, name: 'Java', moduleCount: 2 }]);
+
+      expect(result).toEqual([{ id: 5, name: 'Java', moduleCount: 2 }]);
     });
   });
 

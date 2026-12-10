@@ -3,7 +3,9 @@ package com.application.lms.schoolClass.controller;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
+import com.application.lms.schoolClass.dtos.UpdateClassNameRequestDto;
 import com.application.lms.schoolClass.service.SchoolClassService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,5 +37,18 @@ public class SchoolClassController {
     public SchoolClassResponseDto createClass(@AuthenticationPrincipal Jwt jwt, @RequestBody
     SchoolClassRequestDto requestDto) {
         return schoolClassService.createSchoolClass(requestDto, jwt.getSubject());
+    }
+
+    @GetMapping(path = "/{id}", produces = "application/json")
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
+    public SchoolClassResponseDto getClass(@PathVariable("id") Long classId) {
+        return schoolClassService.getClassById(classId);
+    }
+
+    @PutMapping(path = "/{id}", produces = "application/json", consumes = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public SchoolClassResponseDto updateClass(@PathVariable("id") Long classId,
+                                          @Valid @RequestBody UpdateClassNameRequestDto updateDto) {
+        return schoolClassService.updateClass(classId, updateDto);
     }
 }

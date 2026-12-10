@@ -1,53 +1,48 @@
 <div class="container py-4">
-  <div class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="flex-grow-1">
-        <p class="text-uppercase small fw-semibold text-primary mb-1">Course</p>
-        @if (course.hasValue()) {
-          <app-editable-title [title]="course.value().name" [editName]="editName" />
-        } @else if (course.isLoading()) {
-          <p class="placeholder-glow mb-0" aria-busy="true">
-            <span class="placeholder placeholder-lg col-6"></span>
-          </p>
-        } @else {
-          <div class="alert alert-danger py-2 mb-0" role="alert">
-            This course could not be loaded.
-          </div>
-        }
+  <app-detail-header
+    type="Course"
+    [title]="course.hasValue() ? course.value().name : undefined"
+    [loading]="course.isLoading()"
+    [loadError]="!!course.error()"
+    [editName]="editName"
+    [canEdit]="isCoach"
+  >
+    @if (isCoach) {
+      <div class="d-flex flex-wrap align-items-start gap-2">
+        <app-assign-select
+          placeholder="Assign existing modules"
+          itemsLabel="modules"
+          allAssignedText="All modules are already in this course"
+          [options]="moduleOptions()"
+          [loading]="allModules.isLoading()"
+          [loadError]="!!allModules.error()"
+          [assign]="assignModules"
+        />
+        <a class="btn btn-primary" [routerLink]="['/modules/course', courseId(), 'new']">
+          + Add new module
+        </a>
       </div>
+    }
+  </app-detail-header>
 
-      @if (isCoach && !assigning()) {
-        <button type="button" class="btn btn-primary" (click)="openAssignPanel()">
-          + Assign modules
-        </button>
-      }
-    </div>
-  </div>
-
-  @if (isCoach && assigning()) {
-    <app-assign-modules
-      class="d-block mb-4"
-      [courseId]="courseId()"
-      [assignedModuleIds]="assignedModuleIds()"
-      (assigned)="onAssigned($event)"
-      (cancelled)="assigning.set(false)"
-    />
-  }
-
-  @if (removeError()) {
-    <div class="alert alert-danger mb-4" role="alert">{{ removeError() }}</div>
-  }
-
-  @if (courseModules.error()) {
-    <div class="alert alert-danger" role="alert">
-      The modules of this course could not be loaded.
-    </div>
-  } @else {
-    <app-module-listing
-      [modules]="listedModules()"
-      [canManage]="isCoach"
-      (remove)="removeModule($event)"
-      (assignRequested)="openAssignPanel()"
-    />
-  }
+  <app-module-listing
+    [modules]="courseModules.hasValue() ? courseModules.value() : undefined"
+    [loadError]="!!courseModules.error()"
+    emptyText="No module in this course yet."
+    emptyHint="Modules group the sub-modules of this course."
+    [remove]="isCoach ? removeModule : null"
+    removeFrom="this course"
+    removeHint="The module itself is not deleted: you can assign it again later."
+    (removed)="refresh()"
+  >
+    @if (isCoach) {
+      <a
+        emptyAction
+        class="btn btn-outline-primary btn-sm"
+        [routerLink]="['/modules/course', courseId(), 'new']"
+      >
+        Add the first module
+      </a>
+    }
+  </app-module-listing>
 </div>

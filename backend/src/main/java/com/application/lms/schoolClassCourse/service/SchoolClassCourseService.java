@@ -12,6 +12,7 @@ import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -51,6 +52,18 @@ public class SchoolClassCourseService {
         return responseCourses;
     }
 
+    /** Every course, by name, with its module count: the standalone courses listing. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<CourseSummaryResponseDto> getAllCourses() {
+        return courseRepository.findAll(Sort.by("name"))
+                               .stream()
+                               .map(course -> new CourseSummaryResponseDto(
+                                       course.getId(),
+                                       course.getName(),
+                                       courseModuleRepository.countByCourse_Id(course.getId())))
+                               .toList();
+    }
+
     public void addCourseToClass(Long classId, Long courseId) {
         SchoolClass schoolClass = schoolClassRepository.findById(classId)
                                                        .orElseThrow(() -> new ClassNotFoundException(
@@ -64,6 +77,32 @@ public class SchoolClassCourseService {
 
         Long nextPosition = schoolClassCourseRepository.findMaxPosition(classId) + 1;
         schoolClassCourseRepository.save(new SchoolClassCourse(schoolClass, course, nextPosition));
+    }
+
+    /**
+     * Links several existing courses to a class, after the courses it already has.
+     * Everything is checked before anything is saved, so either all courses are
+     * linked or none are. Duplicate ids in the request are linked once.
+     */
+    public void addCoursesToClass(Long classId, List<Long> courseIds) {
+        SchoolClass schoolClass = schoolClassRepository.findById(classId)
+                                                       .orElseThrow(() -> new ClassNotFoundException(
+                                                               classId));
+
+        List<Course> coursesToLink = new ArrayList<>();
+        for (Long courseId : courseIds.stream().distinct().toList()) {
+            Course course = courseRepository.findById(courseId)
+                                            .orElseThrow(() -> new CourseNotFoundException(courseId));
+            if (schoolClassCourseRepository.existsByClasses_IdAndCourses_Id(classId, courseId)) {
+                throw new ConflictException("Course " + courseId + " already linked to this class");
+            }
+            coursesToLink.add(course);
+        }
+
+        long position = schoolClassCourseRepository.findMaxPosition(classId);
+        for (Course course : coursesToLink) {
+            schoolClassCourseRepository.save(new SchoolClassCourse(schoolClass, course, ++position));
+        }
     }
 
     public void removeCourseFromClass(Long classId, Long courseId) {

@@ -1,0 +1,68 @@
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { tap } from 'rxjs';
+import Keycloak from 'keycloak-js';
+import { hasAnyRole, Role } from '@core/auth/auth';
+import { ClassesService } from '@core/services/classes/classes.service';
+import { CoursesService } from '@core/services/courses/courses.service';
+import { ListingComponent } from '@pages/courses/listing/listing.component';
+import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
+import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
+import { SelectOption } from '@shared/magic-select/magic-select.component';
+
+@Component({
+  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
+  selector: 'app-class-details',
+  styleUrl: './details.component.css',
+  templateUrl: './details.component.html',
+})
+export class DetailsComponent {
+  private readonly _classesService = inject(ClassesService);
+  private readonly _coursesService = inject(CoursesService);
+  private readonly _keycloak = inject(Keycloak);
+
+  readonly classId = input.required({ transform: numberAttribute });
+
+  protected readonly isCoach = hasAnyRole(this._keycloak, [Role.Coach]);
+
+  readonly class = rxResource({
+    params: () => this.classId(),
+    stream: ({ params: id }) => this._classesService.getCurrentClass(id),
+  });
+
+  readonly editName = (updatedName: string) =>
+    this._classesService
+      .updateClassName(this.classId(), { name: updatedName })
+      .pipe(tap((response) => this.class.value.set(response)));
+
+  /** Courses linked to this class. */
+  readonly courses = rxResource({
+    params: () => this.classId(),
+    stream: ({ params: id }) => this._coursesService.getCoursesByClass(id),
+  });
+
+  /** Courses not linked to this class yet: the options of the assign select (coaches only). */
+  readonly availableCourses = rxResource({
+    params: () => (this.isCoach ? this.classId() : undefined),
+    stream: ({ params: id }) => this._coursesService.getAvailableCoursesForClass(id),
+  });
+
+  protected readonly courseOptions = computed<SelectOption<number>[]>(() =>
+    this.availableCourses.hasValue()
+      ? this.availableCourses.value().map((course) => ({ value: course.id, label: course.name }))
+      : [],
+  );
+
+  protected readonly assignCourses = (courseIds: number[]) =>
+    this._coursesService.assignCoursesToClass(this.classId(), { courseIds });
+
+  protected readonly removeCourse = (courseId: number) =>
+    this._coursesService.removeCourseFromClass(this.classId(), courseId);
+
+  /** After an assign or a remove: the listing and the select options both changed. */
+  protected refresh(): void {
+    this.courses.reload();
+    this.availableCourses.reload();
+  }
+}

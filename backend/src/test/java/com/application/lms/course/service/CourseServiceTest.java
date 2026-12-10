@@ -6,7 +6,9 @@ import com.application.lms.course.dtos.CourseResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
+import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CourseNotFoundException;
+import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,12 +30,15 @@ class CourseServiceTest {
     @Mock
     private CourseRepository courseRepository;
 
+    @Mock
+    private SchoolClassCourseService schoolClassCourseService;
+
     private CourseService courseService;
 
     @BeforeEach
     void setUp() {
         // CourseMapper has no dependencies, so the real one is used instead of a mock
-        courseService = new CourseService(courseRepository, new CourseMapper());
+        courseService = new CourseService(courseRepository, new CourseMapper(), schoolClassCourseService);
     }
 
     // ---------- createCourse ----------
@@ -43,7 +48,7 @@ class CourseServiceTest {
         when(courseRepository.save(any(Course.class))).thenAnswer(call -> savedCopyOf(call.getArgument(0), 10L));
         ArgumentCaptor<Course> captor = ArgumentCaptor.forClass(Course.class);
 
-        courseService.createCourse(new CourseRequestDto("Spring Boot"));
+        courseService.createCourse(new CourseRequestDto("Spring Boot", null));
 
         verify(courseRepository).save(captor.capture());
         assertThat(captor.getValue().getName()).isEqualTo("Spring Boot");
@@ -54,7 +59,7 @@ class CourseServiceTest {
     void createCourse_returnsTheSavedCourseWithItsGeneratedId() {
         when(courseRepository.save(any(Course.class))).thenAnswer(call -> savedCopyOf(call.getArgument(0), 10L));
 
-        CourseResponseDto result = courseService.createCourse(new CourseRequestDto("Spring Boot"));
+        CourseResponseDto result = courseService.createCourse(new CourseRequestDto("Spring Boot", null));
 
         assertThat(result).isEqualTo(new CourseResponseDto(10L, "Spring Boot"));
     }
@@ -64,9 +69,37 @@ class CourseServiceTest {
         Course stored = courseWithId(99L, "Stored name");
         when(courseRepository.save(any(Course.class))).thenReturn(stored);
 
-        CourseResponseDto result = courseService.createCourse(new CourseRequestDto("Spring Boot"));
+        CourseResponseDto result = courseService.createCourse(new CourseRequestDto("Spring Boot", null));
 
         assertThat(result).isEqualTo(new CourseResponseDto(99L, "Stored name"));
+    }
+
+    @Test
+    void createCourse_withoutClassId_doesNotLinkToAClass() {
+        when(courseRepository.save(any(Course.class))).thenAnswer(call -> savedCopyOf(call.getArgument(0), 10L));
+
+        courseService.createCourse(new CourseRequestDto("Spring Boot", null));
+
+        verifyNoInteractions(schoolClassCourseService);
+    }
+
+    @Test
+    void createCourse_withClassId_linksTheSavedCourseToThatClass() {
+        when(courseRepository.save(any(Course.class))).thenAnswer(call -> savedCopyOf(call.getArgument(0), 10L));
+
+        CourseResponseDto result = courseService.createCourse(new CourseRequestDto("Spring Boot", 3L));
+
+        verify(schoolClassCourseService).addCourseToClass(3L, 10L);
+        assertThat(result).isEqualTo(new CourseResponseDto(10L, "Spring Boot"));
+    }
+
+    @Test
+    void createCourse_withUnknownClassId_propagatesClassNotFound() {
+        when(courseRepository.save(any(Course.class))).thenAnswer(call -> savedCopyOf(call.getArgument(0), 10L));
+        doThrow(new ClassNotFoundException(404L)).when(schoolClassCourseService).addCourseToClass(404L, 10L);
+
+        assertThatThrownBy(() -> courseService.createCourse(new CourseRequestDto("Spring Boot", 404L)))
+                .isInstanceOf(ClassNotFoundException.class);
     }
 
     // ---------- getCourseById ----------

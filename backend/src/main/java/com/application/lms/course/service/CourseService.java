@@ -3,28 +3,38 @@ package com.application.lms.course.service;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.dtos.CourseRequestDto;
 import com.application.lms.course.dtos.CourseResponseDto;
+import com.application.lms.course.dtos.CourseSummaryResponseDto;
 import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.mapper.CourseMapper;
 import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.exception.notFound.CourseNotFoundException;
+import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Transactional
 @Service
 public class CourseService {
     private final CourseRepository courseRepository;
     private final CourseMapper courseMapper;
+    private final SchoolClassCourseService schoolClassCourseService;
 
     public CourseService(CourseRepository courseRepository,
-                         CourseMapper courseMapper) {
+                         CourseMapper courseMapper,
+                         SchoolClassCourseService schoolClassCourseService) {
         this.courseRepository = courseRepository;
         this.courseMapper = courseMapper;
+        this.schoolClassCourseService = schoolClassCourseService;
     }
 
     public CourseResponseDto createCourse(CourseRequestDto requestDto) {
-        Course newCourse = courseMapper.toDomain(requestDto);
-        return courseMapper.toDto(courseRepository.save(newCourse));
+        Course savedCourse = courseRepository.save(courseMapper.toDomain(requestDto));
+        if (requestDto.classId() != null) {
+            schoolClassCourseService.addCourseToClass(requestDto.classId(), savedCourse.getId());
+        }
+        return courseMapper.toDto(savedCourse);
     }
 
     @Transactional(readOnly = true)
@@ -44,4 +54,7 @@ public class CourseService {
                                .orElseThrow(() -> new CourseNotFoundException(courseId));
     }
 
+    public List<CourseSummaryResponseDto> getAllCourses() {
+        return schoolClassCourseService.getAllCourses();
+    }
 }

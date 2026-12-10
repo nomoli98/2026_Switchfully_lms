@@ -20,7 +20,7 @@
             <p class="small text-body-secondary mb-0">
               Students: {{ schoolClass.studentCount }} · Courses: {{ schoolClass.courseCount }} · Coaches: {{ schoolClass.coachCount }}
             </p>
-            <a class="small align-self-start" [routerLink]="['/class/page', schoolClass.id]">Open class page</a>
+            <a class="small align-self-start" [routerLink]="['/classes', schoolClass.id, 'details']">Open class page</a>
           </div>
         </li>
       }

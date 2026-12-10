@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { CodelabResponse } from '@core/dtos/responses/codelabs/codelab.response';
 import { environment } from '@env/environment';
 import { CodelabSummaryResponse } from '@core/dtos/responses/codelabs/codelab-summary.response';
+import { AssignCodelabsRequest } from '@core/dtos/requests/codelabs/assign-codelabs.request';
 import { UpdateCodelabRequest } from '@core/dtos/requests/codelabs/update-codelab.request';
 
 @Service()
@@ -27,5 +28,28 @@ export class CodelabsService {
 
   public updateCodelab(id: number, request: UpdateCodelabRequest): Observable<CodelabResponse> {
     return this._http.put<CodelabResponse>(`${environment.BACKEND_URL}/codelabs/${id}`, request);
+  }
+
+  public getAvailableCodelabs(): Observable<CodelabSummaryResponse[]> {
+    return this._http.get<CodelabSummaryResponse[]>(
+      `${environment.BACKEND_URL}/codelabs/available`,
+    );
+  }
+
+  public assignCodelabsToSubModule(
+    subModuleId: number,
+    codelabIds: number[],
+  ): Observable<CodelabSummaryResponse[]> {
+    const request: AssignCodelabsRequest = { codelabIds };
+    return this._http.post<CodelabSummaryResponse[]>(
+      `${environment.BACKEND_URL}/codelabs/submodules/${subModuleId}`,
+      request,
+    );
+  }
+
+  public unassignCodelabFromSubModule(subModuleId: number, codelabId: number): Observable<void> {
+    return this._http.delete<void>(
+      `${environment.BACKEND_URL}/codelabs/submodules/${subModuleId}/${codelabId}`,
+    );
   }
 }

@@ -15,6 +15,26 @@
     </div>
 
     @if (editable()) {
+      <div class="form-field">
+        <label>Class (optional)</label>
+        @if (classes()) {
+          <select [formField]="courseForm.classId" class="form-control">
+            @if (selectedClass()) {
+              <option [value]="selectedClass()!.id">{{ selectedClass()!.name }}</option>
+            } @else {
+              <option value="">No class</option>
+              @for (c of classes(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            }
+          </select>
+        } @else {
+          <span class="form-text">No classes found. The course will be created without a class.</span>
+        }
+      </div>
+    }
+
+    @if (editable()) {
       <button type="submit" class="btn btn-primary mt-3" [disabled]="loading() || courseForm().invalid()">
         {{ submitLabel() }}
       </button>

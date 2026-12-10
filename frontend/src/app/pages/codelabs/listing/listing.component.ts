@@ -1,23 +1,35 @@
-import { Component, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
-import { CodelabsService } from '@core/services/codelabs/codelabs.service';
-import { RouterLink } from '@angular/router';
+import { Component, computed, input, output } from '@angular/core';
+import { Observable } from 'rxjs';
+import { CodelabSummaryResponse } from '@core/dtos/responses/codelabs/codelab-summary.response';
+import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 
+/** Codelabs listing, in the shared listing style. Presentational: the parent loads the data. */
 @Component({
-  imports: [RouterLink],
+  imports: [ItemListingComponent],
   selector: 'app-codelab-listing',
   styleUrl: './listing.component.css',
   templateUrl: './listing.component.html',
 })
 export class ListingComponent {
-  private readonly _codelabsService = inject(CodelabsService);
+  readonly codelabs = input.required<
+    (Pick<CodelabSummaryResponse, 'id' | 'name'> & Partial<CodelabSummaryResponse>)[] | undefined
+  >();
+  readonly loadError = input(false);
+  readonly heading = input('Codelabs');
+  readonly emptyText = input('No codelab found.');
+  readonly emptyHint = input<string | null>(null);
+  readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
+  readonly removeFrom = input('this page');
+  readonly removeHint = input<string | null>(null);
 
-  readonly subModuleId = input.required<number>();
+  readonly removed = output<number>();
 
-  readonly codelabs = toSignal(
-    toObservable(this.subModuleId).pipe(
-      switchMap((subModuleId) => this._codelabsService.getCodelabsBySubModule(subModuleId)),
-    ),
+  protected readonly items = computed<ListItem[] | undefined>(() =>
+    this.codelabs()?.map((item) => ({
+      id: item.id,
+      name: item.name,
+      position: item.position,
+      link: ['/codelabs', item.id, 'details'],
+    })),
   );
 }
