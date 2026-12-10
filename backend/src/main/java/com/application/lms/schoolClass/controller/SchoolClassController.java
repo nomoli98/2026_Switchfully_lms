@@ -1,9 +1,6 @@
 package com.application.lms.schoolClass.controller;
 
-import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
-import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
-import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
-import com.application.lms.schoolClass.dtos.UpdateClassNameRequestDto;
+import com.application.lms.schoolClass.dtos.*;
 import com.application.lms.schoolClass.service.SchoolClassService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -56,5 +53,11 @@ public class SchoolClassController {
     public SchoolClassResponseDto updateClass(@PathVariable("id") Long classId,
                                           @Valid @RequestBody UpdateClassNameRequestDto updateDto) {
         return schoolClassService.updateClass(classId, updateDto);
+    }
+
+    @GetMapping(path = "{id}/overview", produces = "application/json")
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
+    public SchoolClassOverviewResponseDto getClassOverview(@PathVariable("id") Long classId) {
+        return schoolClassService.getClassOverviewById(classId);
     }
 }

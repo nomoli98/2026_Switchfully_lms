@@ -2,6 +2,7 @@ package com.application.lms.schoolClass.mappers;
 
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.domain.Status;
+import com.application.lms.schoolClass.dtos.SchoolClassOverviewResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
@@ -9,6 +10,7 @@ import com.application.lms.user.domain.User;
 import com.application.lms.user.dtos.UserResponseDto;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -52,5 +54,21 @@ public class SchoolClassMapper {
                                requestDto.startDate(),
                                requestDto.endDate(),
                                coaches);
+    }
+
+    public SchoolClassOverviewResponseDto toOverviewDto(SchoolClass entity, List<User> students) {
+        return new SchoolClassOverviewResponseDto(
+                entity.getId(),
+                entity.getName(),
+                entity.getStartDate(),
+                entity.getEndDate(),
+                toUserDtos(entity.getCoaches()),
+                toUserDtos(students));
+    }
+
+    private Set<UserResponseDto> toUserDtos(Collection<User> users) {
+        return users.stream()
+                    .map(u -> new UserResponseDto(u.getId(), u.getEmail(), u.getDisplayName()))
+                    .collect(Collectors.toSet());
     }
 }
