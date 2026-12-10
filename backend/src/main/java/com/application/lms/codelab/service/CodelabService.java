@@ -76,7 +76,6 @@ public class CodelabService {
                 .orElseThrow(() -> new CodelabNotFoundException(codelabId));
     }
 
-    /** Codelabs that are not assigned to any sub-module: the ones a sub-module can pick from. */
     public List<CodelabResponseDto> getAvailableCodelabs() {
         return codelabRepository.findAllBySubModuleIsNullOrderByNameAsc()
                                 .stream()
@@ -84,11 +83,6 @@ public class CodelabService {
                                 .toList();
     }
 
-    /**
-     * Assigns unassigned codelabs to a sub-module, after the ones it already has.
-     * Everything is checked before anything changes, so either all are assigned or none.
-     * Duplicate ids in the request are assigned once.
-     */
     public List<CodelabResponseDto> assignCodelabs(Long subModuleId, AssignCodelabsRequestDto requestDto) {
         SubModule subModule = subModuleRepository.findById(subModuleId)
                                                  .orElseThrow(() -> new SubModuleNotFoundException(subModuleId));
@@ -111,7 +105,6 @@ public class CodelabService {
         return getAllCodelabBySubModule(subModuleId);
     }
 
-    /** Detaches a codelab from its sub-module (it becomes unassigned) and renumbers the ones left. */
     public void unassignCodelab(Long subModuleId, Long codelabId) {
         if (!subModuleRepository.existsById(subModuleId)) {
             throw new SubModuleNotFoundException(subModuleId);

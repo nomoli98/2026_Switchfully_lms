@@ -3,7 +3,6 @@ package com.application.lms.courseModule.service;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.courseModule.domain.CourseModule;
-import com.application.lms.courseModule.dtos.AssignModulesRequestDto;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.ConflictException;
 import com.application.lms.exception.notFound.CourseModuleNotFoundException;
@@ -39,12 +38,12 @@ public class CourseModuleService {
         this.learningModuleService = learningModuleService;
     }
 
-    public List<LearningModuleSummaryResponseDto> assignModules(Long courseId, AssignModulesRequestDto requestDto) {
+    public List<LearningModuleSummaryResponseDto> assignModules(Long courseId, List<Long> moduleIds) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException(courseId));
 
         List<LearningModule> modulesToAssign = new ArrayList<>();
-        for (Long moduleId : new LinkedHashSet<>(requestDto.moduleIds())) {
+        for (Long moduleId : new LinkedHashSet<>(moduleIds)) {
             LearningModule module = learningModuleRepository.findById(moduleId)
                     .orElseThrow(() -> new LearningModuleNotFoundException(moduleId));
             if (courseModuleRepository.existsByCourse_IdAndLearningModule_Id(courseId, moduleId)) {

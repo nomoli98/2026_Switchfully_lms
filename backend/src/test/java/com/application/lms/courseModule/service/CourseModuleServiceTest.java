@@ -3,7 +3,6 @@ package com.application.lms.courseModule.service;
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.repository.CourseRepository;
 import com.application.lms.courseModule.domain.CourseModule;
-import com.application.lms.courseModule.dtos.AssignModulesRequestDto;
 import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.ConflictException;
 import com.application.lms.exception.notFound.CourseModuleNotFoundException;
@@ -70,7 +69,7 @@ class CourseModuleServiceTest {
         when(learningModuleRepository.findById(2L)).thenReturn(Optional.of(oop));
         when(courseModuleRepository.countByCourse_Id(COURSE_ID)).thenReturn(2L);
 
-        courseModuleService.assignModules(COURSE_ID, new AssignModulesRequestDto(List.of(1L, 2L)));
+        courseModuleService.assignModules(COURSE_ID, List.of(1L, 2L));
 
         ArgumentCaptor<CourseModule> saved = ArgumentCaptor.forClass(CourseModule.class);
         verify(courseModuleRepository, times(2)).save(saved.capture());
@@ -91,8 +90,7 @@ class CourseModuleServiceTest {
         when(courseModuleRepository.countByCourse_Id(COURSE_ID)).thenReturn(0L);
         when(learningModuleService.getAllLearningModulesByCourse(COURSE_ID)).thenReturn(updatedList);
 
-        List<LearningModuleSummaryResponseDto> result =
-                courseModuleService.assignModules(COURSE_ID, new AssignModulesRequestDto(List.of(1L)));
+        List<LearningModuleSummaryResponseDto> result = courseModuleService.assignModules(COURSE_ID, List.of(1L));
 
         assertThat(result).isEqualTo(updatedList);
     }
@@ -103,7 +101,7 @@ class CourseModuleServiceTest {
         when(learningModuleRepository.findById(1L)).thenReturn(Optional.of(moduleWithId(1L, "Basics")));
         when(courseModuleRepository.countByCourse_Id(COURSE_ID)).thenReturn(0L);
 
-        courseModuleService.assignModules(COURSE_ID, new AssignModulesRequestDto(List.of(1L, 1L)));
+        courseModuleService.assignModules(COURSE_ID, List.of(1L, 1L));
 
         verify(courseModuleRepository, times(1)).save(any(CourseModule.class));
     }
@@ -112,7 +110,7 @@ class CourseModuleServiceTest {
     void assignModules_unknownCourse_throwsAndSavesNothing() {
         when(courseRepository.findById(COURSE_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> courseModuleService.assignModules(COURSE_ID, new AssignModulesRequestDto(List.of(1L))))
+        assertThatThrownBy(() -> courseModuleService.assignModules(COURSE_ID, List.of(1L)))
                 .isInstanceOf(CourseNotFoundException.class);
         verify(courseModuleRepository, never()).save(any());
     }
@@ -123,7 +121,7 @@ class CourseModuleServiceTest {
         when(learningModuleRepository.findById(1L)).thenReturn(Optional.of(moduleWithId(1L, "Basics")));
         when(learningModuleRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> courseModuleService.assignModules(COURSE_ID, new AssignModulesRequestDto(List.of(1L, 99L))))
+        assertThatThrownBy(() -> courseModuleService.assignModules(COURSE_ID, List.of(1L, 99L)))
                 .isInstanceOf(LearningModuleNotFoundException.class);
         verify(courseModuleRepository, never()).save(any());
     }
@@ -134,7 +132,7 @@ class CourseModuleServiceTest {
         when(learningModuleRepository.findById(1L)).thenReturn(Optional.of(moduleWithId(1L, "Basics")));
         when(courseModuleRepository.existsByCourse_IdAndLearningModule_Id(COURSE_ID, 1L)).thenReturn(true);
 
-        assertThatThrownBy(() -> courseModuleService.assignModules(COURSE_ID, new AssignModulesRequestDto(List.of(1L))))
+        assertThatThrownBy(() -> courseModuleService.assignModules(COURSE_ID, List.of(1L)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Module 1 is already assigned to course 42");
         verify(courseModuleRepository, never()).save(any());

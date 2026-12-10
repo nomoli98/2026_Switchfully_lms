@@ -11,7 +11,6 @@ import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listin
   templateUrl: './listing.component.html',
 })
 export class ListingComponent {
-  /** Undefined while loading. Only id and name are required, the rest is shown when present. */
   readonly codelabs = input.required<
     (Pick<CodelabSummaryResponse, 'id' | 'name'> & Partial<CodelabSummaryResponse>)[] | undefined
   >();
@@ -19,7 +18,6 @@ export class ListingComponent {
   readonly heading = input('Codelabs');
   readonly emptyText = input('No codelab found.');
   readonly emptyHint = input<string | null>(null);
-  /** Unassigns one item from its parent. Without it, rows have no remove button. */
   readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
   readonly removeFrom = input('this page');
   readonly removeHint = input<string | null>(null);

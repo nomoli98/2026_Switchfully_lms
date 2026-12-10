@@ -30,14 +30,12 @@ export class CodelabsService {
     return this._http.put<CodelabResponse>(`${environment.BACKEND_URL}/codelabs/${id}`, request);
   }
 
-  /** Codelabs that are not assigned to any sub-module yet. */
   public getAvailableCodelabs(): Observable<CodelabSummaryResponse[]> {
     return this._http.get<CodelabSummaryResponse[]>(
       `${environment.BACKEND_URL}/codelabs/available`,
     );
   }
 
-  /** Assigns unassigned codelabs to a sub-module (all or nothing) and returns its codelabs. */
   public assignCodelabsToSubModule(
     subModuleId: number,
     codelabIds: number[],
@@ -49,7 +47,6 @@ export class CodelabsService {
     );
   }
 
-  /** Detaches a codelab from its sub-module: it becomes unassigned, it is not deleted. */
   public unassignCodelabFromSubModule(subModuleId: number, codelabId: number): Observable<void> {
     return this._http.delete<void>(
       `${environment.BACKEND_URL}/codelabs/submodules/${subModuleId}/${codelabId}`,
