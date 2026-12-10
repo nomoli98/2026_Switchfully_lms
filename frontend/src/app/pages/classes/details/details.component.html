@@ -26,6 +26,88 @@
     }
   </app-detail-header>
 
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <section class="card border-0 shadow-sm h-100" aria-labelledby="coaches-heading">
+        <div class="card-header bg-body d-flex align-items-center gap-2 py-3">
+          <h2 id="coaches-heading" class="h5 mb-0">Coaches</h2>
+          @if (coaches()?.length) {
+            <span class="badge rounded-pill text-bg-primary">{{ coaches()!.length }}</span>
+          }
+        </div>
+        @if (overview.error()) {
+          <div class="card-body">
+            <div class="alert alert-danger mb-0" role="alert">The coaches could not be loaded.</div>
+          </div>
+        } @else if (coaches() === undefined) {
+          <ul class="list-group list-group-flush placeholder-glow" aria-busy="true">
+            <li class="list-group-item py-3"><span class="placeholder col-6"></span></li>
+          </ul>
+        } @else {
+          <ul class="list-group list-group-flush" aria-label="Coaches">
+            @for (coach of coaches(); track coach.id) {
+              <li class="list-group-item py-3" data-testid="coach-row">
+                <div class="fw-semibold text-truncate">{{ coach.displayName }}</div>
+                <div class="small text-body-secondary text-truncate">{{ coach.email }}</div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <div class="col-lg-8">
+      <section class="card border-0 shadow-sm h-100" aria-labelledby="students-heading">
+        <div class="card-header bg-body d-flex align-items-center gap-2 py-3">
+          <h2 id="students-heading" class="h5 mb-0">Students</h2>
+          @if (students()?.length) {
+            <span class="badge rounded-pill text-bg-primary">{{ students()!.length }}</span>
+          }
+        </div>
+        @if (overview.error()) {
+          <div class="card-body">
+            <div class="alert alert-danger mb-0" role="alert">The students could not be loaded.</div>
+          </div>
+        } @else if (students() === undefined) {
+          <ul class="list-group list-group-flush placeholder-glow" aria-busy="true">
+            @for (i of [1, 2, 3]; track i) {
+              <li class="list-group-item py-3"><span class="placeholder col-5"></span></li>
+            }
+          </ul>
+        } @else if (students()!.length) {
+          <ul class="list-group list-group-flush" aria-label="Students">
+            @for (student of students(); track student.id) {
+              <li class="list-group-item p-0" data-testid="student-row">
+                @if (isCoach) {
+                  <a
+                    class="list-group-item-action d-flex align-items-center gap-3 px-3 py-3 text-decoration-none"
+                    [routerLink]="['/users', student.id, 'profile']"
+                  >
+                    <div class="flex-grow-1" style="min-width: 0">
+                      <div class="fw-semibold text-body text-truncate">{{ student.displayName }}</div>
+                      <div class="small text-body-secondary text-truncate">{{ student.email }}</div>
+                    </div>
+                    <span class="text-body-tertiary" aria-hidden="true">›</span>
+                  </a>
+                } @else {
+                  <div class="px-3 py-3">
+                    <div class="fw-semibold text-truncate">{{ student.displayName }}</div>
+                    <div class="small text-body-secondary text-truncate">{{ student.email }}</div>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="card-body text-center py-5">
+            <p class="fw-semibold mb-0">No student in this class yet.</p>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+
+
   <app-course-listing
     [courses]="courses.hasValue() ? courses.value() : undefined"
     [loadError]="!!courses.error()"

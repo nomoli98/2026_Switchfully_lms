@@ -6,6 +6,7 @@ import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
 import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
 import { UpdateClassNameRequest } from '@core/dtos/requests/classes/update-class-name.request';
+import { ClassOverviewResponse } from '@core/dtos/responses/classes/class-overview.response';
 
 @Service()
 export class ClassesService {
@@ -29,5 +30,9 @@ export class ClassesService {
 
   public updateClassName(id: number, request: UpdateClassNameRequest): Observable<ClassResponse> {
     return this._http.put<ClassResponse>(`${environment.BACKEND_URL}/classes/${id}`, request);
+  }
+
+  public getClassOverview(id: number): Observable<ClassOverviewResponse> {
+    return this._http.get<ClassOverviewResponse>(`${environment.BACKEND_URL}/classes/${id}/overview`);
   }
 }

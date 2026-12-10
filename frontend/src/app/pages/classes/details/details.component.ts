@@ -10,6 +10,10 @@ import { ListingComponent } from '@pages/courses/listing/listing.component';
 import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
 import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
 import { SelectOption } from '@shared/magic-select/magic-select.component';
+import { UserResponse } from '@core/dtos/responses/users/user.response';
+
+const sortByName = (users: UserResponse[]) =>
+  [...users].sort((a, b) => a.displayName.localeCompare(b.displayName));
 
 @Component({
   imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
@@ -25,6 +29,18 @@ export class DetailsComponent {
   readonly classId = input.required({ transform: numberAttribute });
 
   protected readonly isCoach = hasAnyRole(this._keycloak, [Role.Coach]);
+
+  readonly overview = rxResource({
+    params: () => this.classId(),
+    stream: ({ params: id }) => this._classesService.getClassOverview(id),
+  });
+
+  protected readonly coaches = computed(() =>
+    this.overview.hasValue() ? sortByName(this.overview.value().coaches) : undefined,
+  );
+  protected readonly students = computed(() =>
+    this.overview.hasValue() ? sortByName(this.overview.value().students) : undefined,
+  );
 
   readonly class = rxResource({
     params: () => this.classId(),
