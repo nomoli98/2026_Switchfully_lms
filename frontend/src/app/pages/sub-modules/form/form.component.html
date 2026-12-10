@@ -16,12 +16,13 @@
     <div class="form-field">
       <label>Module</label>
       @if (modules()) {
-        <select [formField]="subModuleForm.learningModuleId" class="form-control"
+        <select [formField]="subModuleForm.learningModuleId" class="form-select"
                 [class.is-invalid]="subModuleForm.learningModuleId().touched() && subModuleForm.learningModuleId().invalid()">
           @if (selectedModule()) {
             <option [value]="selectedModule()!.id">{{ selectedModule()!.name }}</option>
           } @else {
-            <option [value]="0">Select your module</option>
+            <option value="" disabled hidden>Select your module</option>
+            <option [value]="0">Select later</option>
             @for (m of modules(); track m.id) {
               <option [value]="m.id">{{ m.name }}</option>
             }

@@ -27,6 +27,7 @@ export class FormComponent {
   readonly editableModule = input<boolean>(true);
   readonly selectedModule = input<LearningModuleResponse>();
   readonly submitLabel = input('Submit');
+
   private readonly _learningModuleService = inject(LearningModulesService);
 
   readonly save = output<CreateSubModuleRequest>();
@@ -43,7 +44,7 @@ export class FormComponent {
     readonly(field.learningModuleId, () => !this.editableModule());
     required(field.name, { message: 'Name is required' });
     maxLength(field.name, 100, { message: 'Sub-module name is too long' });
-    required(field.learningModuleId, { message: 'You need to select a module' });
+    required(field.learningModuleId, { message: 'You need to select an option' });
   });
 
   protected onSubmit(event: Event) {

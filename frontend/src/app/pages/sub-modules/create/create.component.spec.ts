@@ -61,6 +61,7 @@ describe('CreateComponent (sub-module)', () => {
     expect(el.querySelector('h3')?.textContent?.trim()).toBe('Create new sub-module');
     expect(Array.from(moduleSelect().options).map((o) => o.textContent?.trim())).toEqual([
       'Select your module',
+      'Select later',
       'Basics',
       'OOP',
     ]);

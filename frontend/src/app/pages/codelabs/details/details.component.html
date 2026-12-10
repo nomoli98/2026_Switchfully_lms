@@ -1,1 +1,32 @@
-<p>details works!</p>
+<div class="container py-4">
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="flex-grow-1">
+        @if (codelab.hasValue()) {
+          <a
+            class="link-secondary small"
+            [routerLink]="['/sub-modules', codelab.value().subModuleId, 'details']"
+          >
+            ‹ Back to sub-module
+          </a>
+          <p class="text-uppercase small fw-semibold text-primary mb-1">Codelab</p>
+          <app-editable-title [title]="codelab.value().name" [editName]="editName" />
+        } @else if (codelab.isLoading()) {
+          <p class="placeholder-glow mb-0" aria-busy="true">
+            <span class="placeholder placeholder-lg col-6"></span>
+          </p>
+        } @else {
+          <div class="alert alert-danger py-2 mb-0" role="alert">
+            This codelab could not be loaded.
+          </div>
+        }
+      </div>
+
+      @if (codelab.hasValue()) {
+        <a class="btn btn-outline-primary" [routerLink]="['/codelabs', codelabId(), 'edit']">
+          Edit codelab
+        </a>
+      }
+    </div>
+  </div>
+</div>

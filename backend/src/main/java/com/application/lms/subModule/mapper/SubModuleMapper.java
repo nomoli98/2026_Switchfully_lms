@@ -7,6 +7,8 @@ import com.application.lms.subModule.dtos.SubModuleResponseDto;
 import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class SubModuleMapper {
 
@@ -16,6 +18,12 @@ public class SubModuleMapper {
                 subModule.getName(),
                 subModule.getPosition()
         );
+    }
+
+    public List<SubModuleResponseDto> toDto(List<SubModule> subModules) {
+        return subModules.stream()
+                         .map(this::toDto)
+                         .toList();
     }
 
     public SubModuleSummaryResponseDto toSummaryDto(SubModule subModule,

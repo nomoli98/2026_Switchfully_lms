@@ -5,15 +5,39 @@
   <form (submit)="onSubmit($event)">
     <div class="form-field">
       <label>Name</label>
-      <input type="text" [formField]="createForm.name" class="form-control"
-             [class.is-invalid]="createForm.name().touched() && createForm.name().invalid()"/>
-      @if (createForm.name().touched() && createForm.name().invalid()) {
-        @for (error of createForm.name().errors(); track error.kind) {
+      <input type="text" [formField]="codelabForm.name" class="form-control"
+             [class.is-invalid]="codelabForm.name().touched() && codelabForm.name().invalid()"/>
+      @if (codelabForm.name().touched() && codelabForm.name().invalid()) {
+        @for (error of codelabForm.name().errors(); track error.kind) {
           <span class="invalid-feedback">{{ error.message }}</span>
         }
       }
     </div>
-    <button type="submit" class="btn btn-primary mt-3" [disabled]="isLoading() || createForm().invalid()">
+    <div class="form-field">
+      <label>Sub-module</label>
+      @if (subModules()) {
+        <select [formField]="codelabForm.subModuleId" class="form-select"
+                [class.is-invalid]="codelabForm.subModuleId().touched() && codelabForm.subModuleId().invalid()">
+          @if (selectedSubModule()) {
+            <option [value]="selectedSubModule()!.id">{{ selectedSubModule()!.name }}</option>
+          } @else {
+            <option value="" disabled hidden>Select your sub-module</option>
+            <option [value]="0">Select later</option>
+            @for (m of subModules(); track m.id) {
+              <option [value]="m.id">{{ m.name }}</option>
+            }
+          }
+        </select>
+        @if (codelabForm.subModuleId().touched() && codelabForm.subModuleId().invalid()) {
+          @for (error of codelabForm.subModuleId().errors(); track error.kind) {
+            <span class="invalid-feedback">{{ error.message }}</span>
+          }
+        }
+      } @else {
+        <span class="invalid-feedback">No sub-modules found. Try again later.</span>
+      }
+    </div>
+    <button type="submit" class="btn btn-primary mt-3" [disabled]="loading() || codelabForm().invalid()">
       Submit
     </button>
   </form>

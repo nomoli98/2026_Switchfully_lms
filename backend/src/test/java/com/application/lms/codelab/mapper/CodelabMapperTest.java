@@ -1,0 +1,60 @@
+package com.application.lms.codelab.mapper;
+
+import com.application.lms.codelab.domain.Codelab;
+import com.application.lms.codelab.dtos.CodelabRequestDto;
+import com.application.lms.codelab.dtos.CodelabResponseDto;
+import com.application.lms.learningModule.domain.LearningModule;
+import com.application.lms.subModule.domain.SubModule;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CodelabMapperTest {
+
+    private static final SubModule VARIABLES = new SubModule("Variables", new LearningModule("Basics"), 1L);
+
+    private final CodelabMapper mapper = new CodelabMapper();
+
+    @Test
+    void toDto_mapsIdNameAndPosition() {
+        Codelab codelab = codelabWithId(7L, "Hello world", VARIABLES, 2L);
+
+        CodelabResponseDto result = mapper.toDto(codelab);
+
+        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", 2L));
+    }
+
+    @Test
+    void toDto_codelabWithoutSubModule_hasNoPosition() {
+        Codelab codelab = codelabWithId(7L, "Hello world", null, null);
+
+        CodelabResponseDto result = mapper.toDto(codelab);
+
+        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", null));
+    }
+
+    @Test
+    void toDomain_buildsAnUnsavedCodelabInTheGivenSubModuleAndPosition() {
+        Codelab result = mapper.toDomain(new CodelabRequestDto("Hello world", 3L), VARIABLES, 4L);
+
+        assertThat(result.getId()).isNull();
+        assertThat(result.getName()).isEqualTo("Hello world");
+        assertThat(result.getSubModule()).isSameAs(VARIABLES);
+        assertThat(result.getPosition()).isEqualTo(4L);
+    }
+
+    @Test
+    void toDomain_usesTheGivenSubModule_notTheIdInTheRequest() {
+        Codelab result = mapper.toDomain(new CodelabRequestDto("Hello world", 999L), null, null);
+
+        assertThat(result.getSubModule()).isNull();
+        assertThat(result.getPosition()).isNull();
+    }
+
+    private static Codelab codelabWithId(Long id, String name, SubModule subModule, Long position) {
+        Codelab codelab = new Codelab(name, subModule, position);
+        ReflectionTestUtils.setField(codelab, "id", id);
+        return codelab;
+    }
+}
