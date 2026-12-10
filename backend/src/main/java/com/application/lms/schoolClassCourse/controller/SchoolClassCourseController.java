@@ -1,7 +1,9 @@
 package com.application.lms.schoolClassCourse.controller;
 
 import com.application.lms.course.dtos.CourseSummaryResponseDto;
+import com.application.lms.schoolClassCourse.dtos.AssignCoursesRequestDto;
 import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,6 +30,13 @@ public class SchoolClassCourseController {
     @PreAuthorize("hasAuthority('coach')")
     public void addCourseToClass(@PathVariable("classId") Long classId, @PathVariable("courseId") Long courseId){
         classCourseService.addCourseToClass(classId, courseId);
+    }
+
+    @PostMapping(path = "/{classId}/courses", consumes = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public void addCoursesToClass(@PathVariable("classId") Long classId,
+                                  @Valid @RequestBody AssignCoursesRequestDto requestDto) {
+        classCourseService.addCoursesToClass(classId, requestDto.courseIds());
     }
 
     @DeleteMapping(path="/{classId}/course/{courseId}")

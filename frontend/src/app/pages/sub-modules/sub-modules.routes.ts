@@ -14,7 +14,7 @@ export const routes: Routes = [
   },
   {
     path: 'listing',
-    loadComponent: () => import('./listing/listing.component').then((m) => m.ListingComponent),
+    loadComponent: () => import('./overview/overview.component').then((m) => m.OverviewComponent),
   },
   {
     path: ':subModuleId/details',

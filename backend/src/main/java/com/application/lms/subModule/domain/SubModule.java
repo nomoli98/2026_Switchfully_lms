@@ -50,4 +50,20 @@ public class SubModule {
     public void changeName(String name) {
         this.name = name;
     }
+
+    /** Attaches this item to a parent, at the given position. */
+    public void assignTo(LearningModule module, Long position) {
+        this.module = module;
+        this.position = position;
+    }
+
+    /** Detaches this item from its parent: it becomes unassigned (no parent, no position). */
+    public void unassign() {
+        this.module = null;
+        this.position = null;
+    }
+
+    public void moveTo(Long position) {
+        this.position = position;
+    }
 }

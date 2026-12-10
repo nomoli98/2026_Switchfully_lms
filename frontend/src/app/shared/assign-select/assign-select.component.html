@@ -1,0 +1,33 @@
+<div class="d-flex flex-wrap align-items-start gap-2">
+  <app-magic-select
+    class="assign-select"
+    [formControl]="selection"
+    [placeholder]="placeholder()"
+    [options]="options()"
+    [multiple]="true"
+    [searchable]="true"
+    [noResultsText]="emptyText()"
+    [allSelectedText]="emptyText()"
+  />
+
+  <button
+    type="button"
+    class="btn btn-outline-primary"
+    [disabled]="selectedCount() === 0 || isAssigning()"
+    (click)="submit()"
+  >
+    @if (isAssigning()) {
+      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+      Assigning…
+    } @else {
+      Assign
+      @if (selectedCount() > 0) {
+        ({{ selectedCount() }})
+      }
+    }
+  </button>
+</div>
+
+@if (error(); as message) {
+  <div class="alert alert-danger py-2 mt-2 mb-0" role="alert">{{ message }}</div>
+}

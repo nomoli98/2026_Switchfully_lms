@@ -1,4 +1,5 @@
-import { Component, inject, input, numberAttribute, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { Component, inject, input, numberAttribute, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';
 import { CreateSubModuleRequest } from '@core/dtos/requests/subModules/create-sub-module.request';
@@ -13,9 +14,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
   templateUrl: './prefilled-create.component.html',
 })
 export class PrefilledCreateComponent {
+  private readonly _router = inject(Router);
   private readonly _learningModulesService = inject(LearningModulesService);
   private readonly _subModulesService = inject(SubModulesService);
-  private readonly form = viewChild.required(FormComponent);
   protected readonly isLoading = signal(false);
   readonly moduleId = input.required({ transform: numberAttribute });
   readonly module = rxResource({
@@ -29,10 +30,7 @@ export class PrefilledCreateComponent {
       .createSubModule(request)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () => {
-          alert('New sub-module created');
-          this.form().reset();
-        },
+        next: (created) => this._router.navigate(['/sub-modules', created.id, 'details']),
         error: (err) => console.error('Create sub-module failed', err),
       });
   }

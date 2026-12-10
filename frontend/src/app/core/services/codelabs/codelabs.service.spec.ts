@@ -122,4 +122,42 @@ describe('CodelabsService', () => {
       expect(status).toBe(400);
     });
   });
+
+  describe('assigning', () => {
+    const helloWorld = { id: 7, name: 'Hello world', position: 1 };
+
+    it('GETs the unassigned codelabs from /codelabs/available', () => {
+      let result: unknown;
+      service.getAvailableCodelabs().subscribe((codelabs) => (result = codelabs));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/codelabs/available`);
+      expect(req.request.method).toBe('GET');
+      req.flush([helloWorld]);
+
+      expect(result).toEqual([helloWorld]);
+    });
+
+    it('POSTs the codelab ids to /codelabs/submodules/{subModuleId}', () => {
+      let result: unknown;
+      service.assignCodelabsToSubModule(2, [7, 8]).subscribe((codelabs) => (result = codelabs));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/codelabs/submodules/2`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ codelabIds: [7, 8] });
+      req.flush([helloWorld]);
+
+      expect(result).toEqual([helloWorld]);
+    });
+
+    it('DELETEs /codelabs/submodules/{subModuleId}/{codelabId} to unassign', () => {
+      let done = false;
+      service.unassignCodelabFromSubModule(2, 7).subscribe(() => (done = true));
+
+      const req = http.expectOne(`${environment.BACKEND_URL}/codelabs/submodules/2/7`);
+      expect(req.request.method).toBe('DELETE');
+      req.flush(null);
+
+      expect(done).toBe(true);
+    });
+  });
 });

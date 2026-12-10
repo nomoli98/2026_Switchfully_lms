@@ -2,6 +2,8 @@ package com.application.lms.course.controller;
 
 import com.application.lms.course.domain.Course;
 import com.application.lms.course.repository.CourseRepository;
+import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -37,6 +42,9 @@ class CourseControllerIntegrationTest {
 
     @Autowired
     private CourseRepository courseRepository;
+
+    @Autowired
+    private SchoolClassCourseRepository schoolClassCourseRepository;
 
     // ---------- POST /courses ----------
 
@@ -76,6 +84,43 @@ class CourseControllerIntegrationTest {
                                         .contentType(MediaType.TEXT_PLAIN)
                                         .content("Spring Boot"))
                .andExpect(status().isUnsupportedMediaType());
+    }
+
+    @Test
+    void createCourse_withClassId_linksTheNewCourseToThatClass() throws Exception {
+        SchoolClass schoolClass = new SchoolClass("Java Fall 2026", LocalDate.of(2026, 9, 1),
+                                                  LocalDate.of(2027, 1, 31), Set.of());
+        entityManager.persist(schoolClass);
+        flushAndClear();
+
+        mockMvc.perform(post("/courses").with(token("coach"))
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content("""
+                                                {
+                                                  "name": "Spring Boot",
+                                                  "classId": %d
+                                                }
+                                                """.formatted(schoolClass.getId())))
+               .andExpect(status().isCreated())
+               .andExpect(jsonPath("$.name").value("Spring Boot"));
+
+        flushAndClear();
+        assertThat(schoolClassCourseRepository.getAllByClassesId(schoolClass.getId()))
+                .extracting(Course::getName)
+                .containsExactly("Spring Boot");
+    }
+
+    @Test
+    void createCourse_withUnknownClassId_returns404() throws Exception {
+        mockMvc.perform(post("/courses").with(token("coach"))
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .content("""
+                                                {
+                                                  "name": "Spring Boot",
+                                                  "classId": 999999
+                                                }
+                                                """))
+               .andExpect(status().isNotFound());
     }
 
     // ---------- GET /courses/{id} ----------

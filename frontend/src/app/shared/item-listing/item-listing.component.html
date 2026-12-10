@@ -1,0 +1,87 @@
+<section class="card border-0 shadow-sm" [attr.aria-labelledby]="headingId">
+  <div class="card-header bg-body d-flex align-items-center gap-2 py-3">
+    <h2 [id]="headingId" class="h5 mb-0">{{ heading() }}</h2>
+    @if (items()?.length) {
+      <span class="badge rounded-pill text-bg-primary" data-testid="item-count">
+        {{ items()!.length }}
+      </span>
+    }
+  </div>
+
+  @if (loadError()) {
+    <div class="card-body">
+      <div class="alert alert-danger mb-0" role="alert">
+        The {{ heading().toLowerCase() }} could not be loaded.
+      </div>
+    </div>
+  } @else if (items() === undefined) {
+    <ul class="list-group list-group-flush placeholder-glow" aria-busy="true">
+      @for (i of [1, 2, 3]; track i) {
+        <li class="list-group-item py-3">
+          <span class="placeholder col-5 me-2"></span>
+          <span class="placeholder col-2"></span>
+        </li>
+      }
+    </ul>
+  } @else if (items()!.length) {
+    <ol class="list-group list-group-flush" [attr.aria-label]="heading()">
+      @for (item of items(); track item.id; let i = $index) {
+        <li class="list-group-item p-0 d-flex align-items-center" data-testid="item-row">
+          <a
+            class="list-group-item-action d-flex align-items-center gap-3 px-3 py-3 text-decoration-none flex-grow-1"
+            style="min-width: 0"
+            [routerLink]="item.link"
+          >
+            <span
+              class="badge rounded-pill bg-primary-subtle text-primary-emphasis"
+              aria-hidden="true"
+            >
+              {{ item.position ?? i + 1 }}
+            </span>
+            <h3 class="h6 mb-0 flex-grow-1 text-truncate text-body" [title]="item.name">
+              {{ item.name }}
+            </h3>
+            @if (item.count; as count) {
+              <span class="badge rounded-pill text-bg-light border">
+                {{ count.value }} {{ count.value === 1 ? count.singular : count.plural }}
+              </span>
+            }
+            <span class="text-body-tertiary" aria-hidden="true">›</span>
+          </a>
+
+          @if (remove()) {
+            <div class="pe-3 flex-shrink-0">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                [attr.aria-label]="'Remove ' + item.name + ' from ' + removeFrom()"
+                (click)="askToRemove(item)"
+              >
+                Remove
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="card-body text-center py-5">
+      <p class="fw-semibold mb-1">{{ emptyText() }}</p>
+      @if (emptyHint()) {
+        <p class="small text-body-secondary mb-3">{{ emptyHint() }}</p>
+      }
+      <ng-content select="[emptyAction]" />
+    </div>
+  }
+</section>
+
+<app-confirm-dialog
+  [open]="toConfirm() !== null"
+  [message]="confirmMessage()"
+  [hint]="removeHint()"
+  confirmLabel="Remove"
+  [busy]="removing()"
+  [error]="removeError()"
+  (confirmed)="confirmRemove()"
+  (cancelled)="cancelRemove()"
+/>

@@ -13,7 +13,7 @@ import { CreateClassRequest } from '@core/dtos/requests/classes/create-class.req
 })
 export class CreateComponent {
   private readonly classesService = inject(ClassesService);
-  private readonly router = inject(Router);
+  private readonly _router = inject(Router);
   protected readonly isLoading = signal(false);
 
   protected create(request: CreateClassRequest) {
@@ -22,10 +22,7 @@ export class CreateComponent {
       .createClass(request)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: (created) => {
-          alert('New class created');
-          this.router.navigate(['/course', created.id]);
-        },
+        next: (created) => this._router.navigate(['/classes', created.id, 'details']),
         error: (err) => console.error('Create class failed', err),
       });
   }

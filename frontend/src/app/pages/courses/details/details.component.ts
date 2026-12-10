@@ -1,18 +1,19 @@
-import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { Component, computed, inject, input, numberAttribute } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { tap } from 'rxjs';
 import Keycloak from 'keycloak-js';
-import { EditableTitleComponent } from '@shared/editable-title/editable-title.component';
+import { hasAnyRole, Role } from '@core/auth/auth';
 import { CoursesService } from '@core/services/courses/courses.service';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
-import { LearningModuleSummaryResponse } from '@core/dtos/responses/learningModules/learning-module-summary.response';
-import { hasAnyRole, Role } from '@core/auth/auth';
 import { ListingComponent } from '@pages/modules/listing/listing.component';
-import { AssignComponent } from '@pages/modules/assign/assign.component';
+import { AssignSelectComponent } from '@shared/assign-select/assign-select.component';
+import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
+import { SelectOption } from '@shared/magic-select/magic-select.component';
 
 @Component({
-  imports: [EditableTitleComponent, ListingComponent, AssignComponent],
-  selector: 'app-details',
+  imports: [DetailHeaderComponent, AssignSelectComponent, ListingComponent, RouterLink],
+  selector: 'app-course-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',
 })
@@ -30,40 +31,43 @@ export class DetailsComponent {
     stream: ({ params: id }) => this._coursesService.getCurrentCourse(id),
   });
 
-  readonly courseModules = rxResource({
-    params: () => this.courseId(),
-    stream: ({ params: id }) => this._learningModulesService.getLearningModulesByCourse(id),
-  });
-
-  protected readonly listedModules = computed<LearningModuleSummaryResponse[] | undefined>(() =>
-    this.courseModules.hasValue() ? this.courseModules.value() : undefined,
-  );
-  protected readonly assignedModuleIds = computed(() =>
-    (this.listedModules() ?? []).map((module) => module.id),
-  );
-
-  protected readonly assigning = signal(false);
-  protected readonly removeError = signal<string | null>(null);
-
   readonly editName = (updatedName: string) =>
     this._coursesService
       .updateCourseName(this.courseId(), { name: updatedName })
       .pipe(tap((response) => this.course.value.set(response)));
 
-  protected openAssignPanel(): void {
-    this.assigning.set(true);
-  }
+  /** Modules assigned to this course. */
+  readonly courseModules = rxResource({
+    params: () => this.courseId(),
+    stream: ({ params: id }) => this._learningModulesService.getLearningModulesByCourse(id),
+  });
 
-  protected onAssigned(modules: LearningModuleSummaryResponse[]): void {
-    this.courseModules.value.set(modules);
-    this.assigning.set(false);
-  }
+  /** Every module (coaches only); the ones already in the course are left out of the select. */
+  readonly allModules = rxResource({
+    params: () => (this.isCoach ? true : undefined),
+    stream: () => this._learningModulesService.getAllLearningModules(),
+  });
 
-  protected removeModule(moduleId: number): void {
-    this.removeError.set(null);
-    this._learningModulesService.removeModuleFromCourse(this.courseId(), moduleId).subscribe({
-      next: () => this.courseModules.reload(),
-      error: () => this.removeError.set('Could not remove the module. Please try again.'),
-    });
+  protected readonly moduleOptions = computed<SelectOption<number>[]>(() => {
+    if (!this.allModules.hasValue()) return [];
+    const assigned = new Set(
+      this.courseModules.hasValue() ? this.courseModules.value().map((module) => module.id) : [],
+    );
+    return this.allModules
+      .value()
+      .filter((module) => !assigned.has(module.id))
+      .map((module) => ({ value: module.id, label: module.name }));
+  });
+
+  protected readonly assignModules = (moduleIds: number[]) =>
+    this._learningModulesService
+      .assignModulesToCourse(this.courseId(), moduleIds)
+      .pipe(tap((modules) => this.courseModules.value.set(modules)));
+
+  protected readonly removeModule = (moduleId: number) =>
+    this._learningModulesService.removeModuleFromCourse(this.courseId(), moduleId);
+
+  protected refresh(): void {
+    this.courseModules.reload();
   }
 }

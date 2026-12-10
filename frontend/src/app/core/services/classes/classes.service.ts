@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '@env/environment';
 import { Observable } from 'rxjs';
 import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
+import { UpdateClassNameRequest } from '@core/dtos/requests/classes/update-class-name.request';
 
 @Service()
 export class ClassesService {
@@ -20,5 +21,13 @@ export class ClassesService {
 
   public getAllFutureClasses(): Observable<ClassResponse[]> {
     return this._http.get<ClassResponse[]>(`${environment.BACKEND_URL}/classes/future`);
+  }
+
+  public getCurrentClass(id: number): Observable<ClassResponse> {
+    return this._http.get<ClassResponse>(`${environment.BACKEND_URL}/classes/${id}`);
+  }
+
+  public updateClassName(id: number, request: UpdateClassNameRequest): Observable<ClassResponse> {
+    return this._http.put<ClassResponse>(`${environment.BACKEND_URL}/classes/${id}`, request);
   }
 }

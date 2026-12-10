@@ -1,0 +1,27 @@
+<div class="card border-1 border-primary-subtle shadow-sm mb-4">
+  <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="flex-grow-1">
+      <ng-content select="[headerTop]" />
+      <p class="text-uppercase small fw-semibold text-primary mb-1">{{ type() }}</p>
+      @if (title() !== undefined) {
+        @if (canEdit() && editName(); as save) {
+          <app-editable-title [title]="title()!" [editName]="save" />
+        } @else {
+          <h1 class="mb-0">{{ title() }}</h1>
+        }
+      } @else if (loading()) {
+        <p class="placeholder-glow mb-0" aria-busy="true">
+          <span class="placeholder placeholder-lg col-6"></span>
+        </p>
+      } @else if (loadError()) {
+        <div class="alert alert-danger py-2 mb-0" role="alert">
+          This {{ type().toLowerCase() }} could not be loaded.
+        </div>
+      }
+    </div>
+
+    <ng-content />
+
+    <ng-content select="[headerBottom]" />
+  </div>
+</div>

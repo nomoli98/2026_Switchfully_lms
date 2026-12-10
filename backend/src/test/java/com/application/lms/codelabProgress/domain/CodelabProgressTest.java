@@ -2,8 +2,6 @@ package com.application.lms.codelabProgress.domain;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class CodelabProgressTest {
 
     @Test

@@ -6,7 +6,7 @@ import {
   ReadyArgs,
   typeEventArgs,
 } from 'keycloak-angular';
-import { Role, rolesOf } from '@core/auth/auth';
+import { mainRoleOf, Role, rolesOf } from '@core/auth/auth';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -15,9 +15,10 @@ export class AuthService {
 
   readonly authenticated = signal(false);
   private readonly roles = signal<string[]>([]);
+  readonly mainRole = computed(() => mainRoleOf(this.roles()));
 
-  readonly isStudent = computed(() => this.roles().includes(Role.Student));
-  readonly isCoach = computed(() => this.roles().includes(Role.Coach));
+  readonly isCoach = computed(() => this.mainRole() === Role.Coach);
+  readonly isStudent = computed(() => this.mainRole() === Role.Student);
   readonly isAdmin = computed(() => this.roles().includes(Role.Admin));
 
   constructor() {
@@ -41,3 +42,4 @@ export class AuthService {
     });
   }
 }
+
