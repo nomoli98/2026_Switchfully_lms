@@ -23,10 +23,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Comments live in a thread per student (class enrollment) per codelab.
- * The student writes in their own thread; coaches reply in the threads of the students in their classes.
- */
 @Service
 @Transactional
 public class CodelabCommentService {
@@ -52,9 +48,6 @@ public class CodelabCommentService {
         this.clock = clock;
     }
 
-    /**
-     * The student's own thread on the codelab, for their current class. Empty when they are not in a class.
-     */
     @Transactional(readOnly = true)
     public List<CodelabCommentResponseDto> getMyComments(String studentKeycloakId, Long codelabId) {
         ensureCodelabExists(codelabId);
@@ -76,9 +69,6 @@ public class CodelabCommentService {
         return save(codelab, enrollment, student, requestDto);
     }
 
-    /**
-     * All threads on the codelab of the students in the classes the coach coaches.
-     */
     @Transactional(readOnly = true)
     public List<CodelabCommentResponseDto> getCommentsForCoach(String coachKeycloakId, Long codelabId) {
         ensureCodelabExists(codelabId);
