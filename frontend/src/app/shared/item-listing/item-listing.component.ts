@@ -1,7 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
-import { ConfirmDialogComponent } from '@shared/confirm-dialog/confirm-dialog.component';
+import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.component';
 
 /** One row of a listing. */
 export interface ListItem {
@@ -16,6 +16,11 @@ export interface ListItem {
 }
 
 let nextId = 0;
+
+/** Lower case, no accents: "Géo" → "geo". */
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
 
 /**
  * Listing card used everywhere (same look as the sub-module listing):
@@ -41,6 +46,12 @@ export class ItemListingComponent {
   /** E.g. "No course assigned yet." */
   readonly emptyText = input('Nothing here yet.');
   readonly emptyHint = input<string | null>(null);
+  /** Router link of the create page, e.g. ['/courses', 'new']. Without it, no create button. */
+  readonly createLink = input<unknown[] | string | null>(null);
+  /** Text of the create button, e.g. "New course". */
+  readonly createLabel = input('New');
+  /** Optional query params for the create page, e.g. { courseId: 3 } to pre-select the parent. */
+  readonly createQueryParams = input<Record<string, unknown> | null>(null);
 
   /** Removes one item from its parent. Without it, rows have no remove button. */
   readonly remove = input<((id: number) => Observable<unknown>) | null>(null);
@@ -48,6 +59,12 @@ export class ItemListingComponent {
   readonly removeFrom = input('this page');
   /** Second line of the confirmation, e.g. what happens to the item. */
   readonly removeHint = input<string | null>(null);
+
+  /** Shows a text field that filters the rows by name. */
+  readonly filterable = input(false);
+  readonly filterPlaceholder = input('Filter by name');
+
+  protected readonly query = signal('');
 
   readonly removed = output<number>();
 
@@ -88,5 +105,17 @@ export class ItemListingComponent {
         },
         error: () => this.removeError.set('It could not be removed. Please try again.'),
       });
+  }
+
+  /** Rows to show, with their original number kept while filtering. */
+  protected readonly rows = computed(() => {
+    const q = normalize(this.query().trim());
+    return (this.items() ?? [])
+      .map((item, i) => ({ item, number: item.position ?? i + 1 }))
+      .filter(({ item }) => !q || normalize(item.name).includes(q));
+  });
+
+  protected onQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
   }
 }
