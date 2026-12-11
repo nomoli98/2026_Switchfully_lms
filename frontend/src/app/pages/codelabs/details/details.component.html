@@ -17,4 +17,8 @@
       </a>
     }
   </app-detail-header>
+
+  @if (codelab.hasValue()) {
+    <app-codelab-comments [codelabId]="codelabId()"/>
+  }
 </div>

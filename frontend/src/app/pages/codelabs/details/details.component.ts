@@ -6,10 +6,10 @@ import Keycloak from 'keycloak-js';
 import { hasAnyRole, Role } from '@core/auth/auth';
 import { CodelabsService } from '@core/services/codelabs/codelabs.service';
 import { DetailHeaderComponent } from '@shared/detail-header/detail-header.component';
+import { CodelabCommentsComponent } from '@pages/codelab-comments/codelab-comments.component';
 
-/** Codelabs are the bottom of the tree: the page is the header only. */
 @Component({
-  imports: [DetailHeaderComponent, RouterLink],
+  imports: [DetailHeaderComponent, RouterLink, CodelabCommentsComponent],
   selector: 'app-codelab-details',
   styleUrl: './details.component.css',
   templateUrl: './details.component.html',

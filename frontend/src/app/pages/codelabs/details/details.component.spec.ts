@@ -3,7 +3,11 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import Keycloak from 'keycloak-js';
+import { signal } from '@angular/core';
+import { Role } from '@core/auth/auth';
+import { AuthService } from '@core/services/auth/auth.service';
 import { CodelabsService } from '@core/services/codelabs/codelabs.service';
+import { CodelabCommentsService } from '@core/services/codelabComments/codelab-comments.service';
 import { DetailsComponent } from './details.component';
 
 describe('Codelab DetailsComponent', () => {
@@ -22,6 +26,10 @@ describe('Codelab DetailsComponent', () => {
       of({ id, position: 1, ...request }),
     ),
   };
+  const commentsServiceMock = {
+    getMyComments: vi.fn(() => of([])),
+    getCommentsForCoach: vi.fn(() => of([])),
+  };
   const keycloakMock = { tokenParsed: { realm_access: { roles: ['coach'] } } };
   const loginAs = (role: string) =>
     (keycloakMock.tokenParsed = { realm_access: { roles: [role] } });
@@ -36,7 +44,9 @@ describe('Codelab DetailsComponent', () => {
       imports: [DetailsComponent],
       providers: [
         { provide: CodelabsService, useValue: codelabsServiceMock },
+        { provide: CodelabCommentsService, useValue: commentsServiceMock },
         { provide: Keycloak, useValue: keycloakMock },
+        { provide: AuthService, useValue: { mainRole: signal(Role.Coach) } },
         provideRouter([]),
       ],
     }).compileComponents();
@@ -59,6 +69,20 @@ describe('Codelab DetailsComponent', () => {
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Hello world');
     expect(el.querySelector('app-assign-select')).toBeNull();
     expect(el.querySelector('app-item-listing')).toBeNull();
+  });
+
+  it('shows the comments of the codelab below the header', async () => {
+    await create();
+
+    expect(el.querySelector('app-codelab-comments')).not.toBeNull();
+    expect(commentsServiceMock.getCommentsForCoach).toHaveBeenCalledExactlyOnceWith(7);
+  });
+
+  it('shows no comments when the codelab could not be loaded', async () => {
+    codelabsServiceMock.getCurrentCodelab.mockReturnValueOnce(throwError(() => new Error('404')));
+    await create();
+
+    expect(el.querySelector('app-codelab-comments')).toBeNull();
   });
 
   it('lets a coach rename the codelab', async () => {

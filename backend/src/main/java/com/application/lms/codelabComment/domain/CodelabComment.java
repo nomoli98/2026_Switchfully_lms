@@ -37,10 +37,19 @@ public class CodelabComment {
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
 
+    @Column(name = "READ")
+    private boolean read;
+
     protected CodelabComment() {
     }
 
-    public CodelabComment(Long id, Codelab codelab, ClassEnrollment classEnrollment, User author, String content, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public CodelabComment(Long id,
+                          Codelab codelab,
+                          ClassEnrollment classEnrollment,
+                          User author,
+                          String content,
+                          LocalDateTime createdAt,
+                          LocalDateTime updatedAt) {
         this.id = id;
         this.codelab = codelab;
         this.classEnrollment = classEnrollment;
@@ -48,6 +57,23 @@ public class CodelabComment {
         this.content = content;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.read = false;
+    }
+
+    public CodelabComment(Codelab codelab,
+                          ClassEnrollment classEnrollment,
+                          User author,
+                          String content,
+                          LocalDateTime createdAt) {
+        this(null, codelab, classEnrollment, author, content, createdAt, null);
+    }
+
+    public boolean isWrittenByStudent() {
+        return author.getId().equals(classEnrollment.getStudent().getId());
+    }
+
+    public void markAsRead() {
+        this.read = true;
     }
 
     public Long getId() {
@@ -76,5 +102,9 @@ public class CodelabComment {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isRead() {
+        return read;
     }
 }
