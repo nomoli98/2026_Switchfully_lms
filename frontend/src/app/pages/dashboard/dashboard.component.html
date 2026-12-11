@@ -15,7 +15,7 @@
       <div class="btn-group" role="group" aria-label="Show past, active or future classes">
         <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
                [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
-        <label class="btn btn-outline-primary" for="dashboard-view-past">Past</label>
+        <label class="btn btn-outline-primary" for="dashboard-view-past">Previous</label>
 
         <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
                [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
@@ -23,7 +23,7 @@
 
         <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
                [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
-        <label class="btn btn-outline-primary" for="dashboard-view-future">Future</label>
+        <label class="btn btn-outline-primary" for="dashboard-view-future">Upcoming</label>
       </div>
       <app-create-menu />
     </div>

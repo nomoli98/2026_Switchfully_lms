@@ -14,6 +14,7 @@ export const PROFILE_URL = '/profile';
 export const EDIT_CREDENTIALS_URL = '/users/edit';
 export const CHANGE_CLASS_URL = '/users/class';
 export const DASHBOARD_URL = '/dashboard';
+export const MY_CLASSES_URL = '/classes/mine';
 export const AUTH_REDIRECT_URL = '/auth-redirect';
 
 export function rolesOf(keycloak: Keycloak): string[] {

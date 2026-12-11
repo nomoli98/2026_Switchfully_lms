@@ -338,6 +338,68 @@ class SchoolClassServiceTest {
         verifyNoInteractions(classEnrollmentRepository);
     }
 
+    @Test
+    void getAllClassesByStudent_returnsEveryClassOfTheStudentWithItsStatusSortedByStartDate() {
+        User student = new User(10L, "kc-student", "anna@example.com", "Anna");
+        SchoolClass future = schoolClass(3L, "Spring 2027", TODAY.plusMonths(1), TODAY.plusMonths(7), Set.of());
+        SchoolClass past = schoolClass(1L, "Java 2025", TODAY.minusYears(1), TODAY.minusMonths(6), Set.of(coach));
+        SchoolClass active = schoolClass(2L, "Angular 2026", TODAY.minusMonths(1), TODAY.plusMonths(5), Set.of(coach));
+        when(classEnrollmentRepository.findAllByStudent_KeycloakId("kc-student")).thenReturn(List.of(
+                new ClassEnrollment(student, future, TODAY, null),
+                new ClassEnrollment(student, past, TODAY.minusYears(1), TODAY.minusMonths(6)),
+                new ClassEnrollment(student, active, TODAY.minusMonths(1), TODAY.minusDays(1))));
+        when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(any())).thenReturn(0L);
+        when(schoolClassCourseRepository.countByClasses_Id(any())).thenReturn(0L);
+        when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(2L)).thenReturn(14L);
+        when(schoolClassCourseRepository.countByClasses_Id(2L)).thenReturn(4L);
+
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByStudent("kc-student");
+
+        assertThat(result).extracting(SchoolClassSummaryResponseDto::name, SchoolClassSummaryResponseDto::status)
+                          .containsExactly(tuple("Java 2025", Status.PAST),
+                                           tuple("Angular 2026", Status.ACTIVE),
+                                           tuple("Spring 2027", Status.FUTURE));
+        assertThat(result.get(1)).isEqualTo(new SchoolClassSummaryResponseDto(
+                2L, "Angular 2026", TODAY.minusMonths(1), TODAY.plusMonths(5), 14L, 4L, 1, Status.ACTIVE));
+    }
+
+    @Test
+    void getAllClassesByStudent_leavesOutClassesLeftBeforeOrOnTheirStartDate() {
+        User student = new User(10L, "kc-student", "anna@example.com", "Anna");
+        SchoolClass leftBefore = schoolClass(1L, "Left before start", TODAY.plusDays(10), TODAY.plusMonths(6), Set.of());
+        SchoolClass leftOnStart = schoolClass(2L, "Left on start day", TODAY.minusDays(5), TODAY.plusMonths(6), Set.of());
+        SchoolClass current = schoolClass(3L, "Current", TODAY.plusMonths(1), TODAY.plusMonths(7), Set.of());
+        when(classEnrollmentRepository.findAllByStudent_KeycloakId("kc-student")).thenReturn(List.of(
+                new ClassEnrollment(student, leftBefore, TODAY.minusDays(20), TODAY.minusDays(10)),
+                new ClassEnrollment(student, leftOnStart, TODAY.minusDays(10), TODAY.minusDays(5)),
+                new ClassEnrollment(student, current, TODAY.minusDays(5), null)));
+
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByStudent("kc-student");
+
+        assertThat(result).extracting(SchoolClassSummaryResponseDto::name).containsExactly("Current");
+    }
+
+    @Test
+    void getAllClassesByStudent_listsAClassOnlyOnceWhenTheStudentWasEnrolledTwice() {
+        User student = new User(10L, "kc-student", "anna@example.com", "Anna");
+        SchoolClass java = schoolClass(1L, "Java 2026", TODAY.minusMonths(1), TODAY.plusMonths(5), Set.of());
+        when(classEnrollmentRepository.findAllByStudent_KeycloakId("kc-student")).thenReturn(List.of(
+                new ClassEnrollment(student, java, TODAY.minusMonths(2), TODAY.minusDays(3)),
+                new ClassEnrollment(student, java, TODAY.minusDays(1), null)));
+
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClassesByStudent("kc-student");
+
+        assertThat(result).extracting(SchoolClassSummaryResponseDto::id).containsExactly(1L);
+    }
+
+    @Test
+    void getAllClassesByStudent_whenStudentHasNoEnrollments_returnsEmptyList() {
+        when(classEnrollmentRepository.findAllByStudent_KeycloakId("kc-student")).thenReturn(List.of());
+
+        assertThat(schoolClassService.getAllClassesByStudent("kc-student")).isEmpty();
+        verifyNoInteractions(schoolClassCourseRepository);
+    }
+
     private void givenSaveReturnsItsArgument() {
         when(schoolClassRepository.save(any(SchoolClass.class))).thenAnswer(invocation -> invocation.getArgument(
                 0));
