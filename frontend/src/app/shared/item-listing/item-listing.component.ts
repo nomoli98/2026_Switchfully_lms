@@ -1,7 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
-import { ConfirmDialogComponent } from '@shared/confirm-dialog/confirm-dialog.component';
 
 /** One row of a listing. */
 export interface ListItem {
@@ -33,7 +32,7 @@ function normalize(text: string): string {
  * Content projection: `[emptyAction]` is shown in the empty state (e.g. an "Add the first …" button).
  */
 @Component({
-  imports: [RouterLink, ConfirmDialogComponent],
+  imports: [RouterLink],
   selector: 'app-item-listing',
   templateUrl: './item-listing.component.html',
 })
