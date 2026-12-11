@@ -107,4 +107,12 @@
   }
 </section>
 
-<!-- app-confirm-dialog unchanged -->
+<app-confirm-dialog
+  [open]="toConfirm() !== null"
+  [message]="confirmMessage()"
+  [hint]="removeHint()"
+  [busy]="removing()"
+  [error]="removeError()"
+  (confirmed)="confirmRemove()"
+  (cancelled)="cancelRemove()"
+/>
