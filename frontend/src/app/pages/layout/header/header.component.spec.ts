@@ -82,6 +82,12 @@ describe('HeaderComponent (login)', () => {
       });
     });
 
+    it('does not show the My classes button', async () => {
+      await setUp(false);
+
+      expect(el.querySelector('a[href="/classes/mine"]')).toBeNull();
+    });
+
     it('does not call the backend', async () => {
       await setUp(false);
 
@@ -110,6 +116,13 @@ describe('HeaderComponent (login)', () => {
       await setUp(true);
 
       expect(el.querySelector('a[href="/profile"]')).not.toBeNull();
+    });
+
+    it('shows a My classes button that leads to the student classes page', async () => {
+      await setUp(true);
+
+      const link = el.querySelector<HTMLAnchorElement>('a[href="/classes/mine"]');
+      expect(link?.textContent?.trim()).toBe('My classes');
     });
 
     it('greets the student by name', async () => {

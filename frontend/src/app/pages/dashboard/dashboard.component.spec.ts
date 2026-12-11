@@ -84,7 +84,7 @@ describe('DashboardComponent', () => {
   it('shows only the past classes and their students after choosing "Past"', () => {
     choose('past');
 
-    expect(classHeading()).toBe('My past classes');
+    expect(classHeading()).toBe('My previous classes');
     expect(text()).toContain('Class archive.');
     expect(text()).toContain('Java 2026-03');
     expect(classOptions()).toEqual(['Java 2026-03']);

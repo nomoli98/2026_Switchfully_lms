@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -335,6 +336,80 @@ class SchoolClassControllerIntegrationTest {
                .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void getEnrolledClasses_asStudent_returnsPastActiveAndFutureClassesSortedByStartDate() throws Exception {
+        User student = persistUser("kc-student");
+        User coach = persistUser("kc-coach");
+        SchoolClass past = persistClass("Java 2025", TODAY.minusYears(1), TODAY.minusMonths(6), Set.of(coach), Set.of(persistCourse("Java")));
+        SchoolClass active = persistClass("Angular 2026", TODAY.minusMonths(1), TODAY.plusMonths(5), Set.of(coach), Set.of());
+        SchoolClass future = persistClass("Spring 2027", TODAY.plusMonths(1), TODAY.plusMonths(7), Set.of(), Set.of());
+        enroll(student, future, null);
+        enroll(student, past, TODAY.minusMonths(6));
+        enroll(student, active, TODAY.minusDays(1));
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/enrolled").with(studentToken("kc-student")))
+               .andExpect(status().isOk())
+               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$", hasSize(3)))
+               .andExpect(jsonPath("$[*].name", contains("Java 2025", "Angular 2026", "Spring 2027")))
+               .andExpect(jsonPath("$[*].status", contains("PAST", "ACTIVE", "FUTURE")))
+               .andExpect(jsonPath("$[0].id").value(past.getId()))
+               .andExpect(jsonPath("$[0].courseCount").value(1))
+               .andExpect(jsonPath("$[0].coachCount").value(1));
+    }
+
+    @Test
+    void getEnrolledClasses_leavesOutClassesTheStudentSwitchedAwayFromBeforeTheyStarted() throws Exception {
+        User student = persistUser("kc-student");
+        SchoolClass abandoned = persistClass("Abandoned", TODAY.plusMonths(1), TODAY.plusMonths(7), Set.of(), Set.of());
+        SchoolClass chosen = persistClass("Chosen", TODAY.plusMonths(2), TODAY.plusMonths(8), Set.of(), Set.of());
+        enroll(student, abandoned, TODAY);
+        enroll(student, chosen, null);
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/enrolled").with(studentToken("kc-student")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$[*].name", contains("Chosen")));
+    }
+
+    @Test
+    void getEnrolledClasses_doesNotReturnClassesOfOtherStudents() throws Exception {
+        User student = persistUser("kc-student");
+        User other = persistUser("kc-other");
+        SchoolClass mine = persistClass("Mine", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(), Set.of());
+        SchoolClass theirs = persistClass("Theirs", TODAY.minusMonths(1), TODAY.plusMonths(1), Set.of(), Set.of());
+        enroll(student, mine, null);
+        enroll(other, theirs, null);
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/enrolled").with(studentToken("kc-student")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$[*].name", contains("Mine")));
+    }
+
+    @Test
+    void getEnrolledClasses_studentWithoutClasses_returnsEmptyArray() throws Exception {
+        persistUser("kc-student");
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/enrolled").with(studentToken("kc-student")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void getEnrolledClasses_asCoach_returns403() throws Exception {
+        mockMvc.perform(get("/classes/enrolled").with(coachToken("kc-coach")))
+               .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getEnrolledClasses_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/classes/enrolled"))
+               .andExpect(status().isUnauthorized());
+    }
+
     private long countClasses() {
         return entityManager.createQuery("select count(c) from SchoolClass c", Long.class).getSingleResult();
     }
@@ -342,6 +417,11 @@ class SchoolClassControllerIntegrationTest {
     private RequestPostProcessor coachToken(String keycloakId) {
         return jwt().jwt(token -> token.subject(keycloakId))
                     .authorities(new SimpleGrantedAuthority("coach"));
+    }
+
+    private RequestPostProcessor studentToken(String keycloakId) {
+        return jwt().jwt(token -> token.subject(keycloakId))
+                    .authorities(new SimpleGrantedAuthority("student"));
     }
 
     private User persistUser(String keycloakId) {
@@ -369,6 +449,10 @@ class SchoolClassControllerIntegrationTest {
     private void enroll(String studentKeycloakId, SchoolClass schoolClass, LocalDate leftAt) {
         User student = persistUser(studentKeycloakId);
         entityManager.persist(new ClassEnrollment(student, schoolClass, LocalDate.of(2026, 9, 1), leftAt));
+    }
+
+    private void enroll(User student, SchoolClass schoolClass, LocalDate leftAt) {
+        entityManager.persist(new ClassEnrollment(student, schoolClass, schoolClass.getStartDate().minusMonths(1), leftAt));
     }
 
     private void flushAndClear() {

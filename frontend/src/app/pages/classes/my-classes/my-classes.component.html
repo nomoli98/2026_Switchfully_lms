@@ -1,0 +1,43 @@
+<div class="container py-4 d-flex flex-column gap-4">
+  <div>
+    <h1 class="h2 mb-1">My classes</h1>
+    <p class="text-body-secondary mb-0">
+      Every class you are part of: active, upcoming and previous.
+    </p>
+  </div>
+
+  @if (classes.error()) {
+    <div class="alert alert-danger mb-0" role="alert">Your classes could not be loaded.</div>
+  } @else if (classes.isLoading()) {
+    <p class="text-body-secondary mb-0" aria-busy="true">Loading your classes…</p>
+  } @else if (classes.value()?.length === 0) {
+    <div
+      class="border border-primary-subtle rounded-3 p-4 d-flex flex-column align-items-start gap-2"
+      style="border-style: dashed !important"
+      data-testid="no-classes"
+    >
+      <span class="text-body-secondary">You are not part of any class yet.</span>
+      <a class="fw-semibold" [routerLink]="CHANGE_CLASS_URL">Choose your class</a>
+    </div>
+  } @else {
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-lg-4" data-testid="previous-classes">
+        <app-class-overview
+          [classes]="previous()"
+          heading="Previous"
+          emptyMessage="No previous class."
+        />
+      </div>
+      <div class="col-12 col-lg-4" data-testid="active-classes">
+        <app-class-overview [classes]="active()" heading="Active" emptyMessage="No active class." />
+      </div>
+      <div class="col-12 col-lg-4" data-testid="upcoming-classes">
+        <app-class-overview
+          [classes]="upcoming()"
+          heading="Upcoming"
+          emptyMessage="No upcoming class."
+        />
+      </div>
+    </div>
+  }
+</div>

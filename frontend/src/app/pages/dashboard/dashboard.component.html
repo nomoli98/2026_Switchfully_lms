@@ -13,21 +13,19 @@
         </p>
       </div>
 
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="btn-group" role="group" aria-label="Show past, active or future classes">
-          <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
-                 [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
-          <label class="btn btn-outline-primary" for="dashboard-view-past">Past</label>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="btn-group" role="group" aria-label="Show past, active or future classes">
+        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-past"
+               [checked]="view() === StatusEnum.PAST" (change)="view.set(StatusEnum.PAST)" />
+        <label class="btn btn-outline-primary" for="dashboard-view-past">Previous</label>
 
           <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-active"
                  [checked]="view() === StatusEnum.ACTIVE" (change)="view.set(StatusEnum.ACTIVE)" />
           <label class="btn btn-outline-primary" for="dashboard-view-active">Active</label>
 
-          <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
-                 [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
-          <label class="btn btn-outline-primary" for="dashboard-view-future">Future</label>
-        </div>
-        <app-create-menu />
+        <input type="radio" class="btn-check" name="dashboard-view" id="dashboard-view-future"
+               [checked]="view() === StatusEnum.FUTURE" (change)="view.set(StatusEnum.FUTURE)" />
+        <label class="btn btn-outline-primary" for="dashboard-view-future">Upcoming</label>
       </div>
     </div>
   </div>
