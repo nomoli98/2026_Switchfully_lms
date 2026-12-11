@@ -29,7 +29,7 @@ export class DashboardComponent {
 
   private readonly labels: Record<StatusEnum, string> = {
     [StatusEnum.ACTIVE]: 'active',
-    [StatusEnum.PAST]: 'past',
+    [StatusEnum.PAST]: 'previous',
     [StatusEnum.FUTURE]: 'upcoming',
   };
   readonly label = computed(() => this.labels[this.view()]);
