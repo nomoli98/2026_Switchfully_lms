@@ -12,6 +12,7 @@ import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
 import com.application.lms.subModule.dtos.UpdateSubModuleNameRequestDto;
 import com.application.lms.subModule.mapper.SubModuleMapper;
 import com.application.lms.subModule.repository.SubModuleRepository;
+import com.application.lms.exception.notFound.SubModuleNotInModuleException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -255,6 +256,59 @@ class SubModuleServiceTest {
                 .isInstanceOf(SubModuleNotFoundException.class)
                 .hasMessage("No submodule was found for id: 404");
         verify(subModuleRepository, never()).save(any());
+    }
+
+    // ---------- unassignSubModule ----------
+
+    @Test
+    void unassignSubModule_detachesItAndRenumbersTheOthers() {
+        SubModule variables = subModuleWithId(1L, "Variables", 1L);
+        SubModule loops = subModuleWithId(2L, "Loops", 2L);
+        SubModule methods = subModuleWithId(3L, "Methods", 3L);
+        when(learningModuleRepository.existsById(MODULE_ID)).thenReturn(true);
+        when(subModuleRepository.findById(2L)).thenReturn(Optional.of(loops));
+        when(subModuleRepository.findAllByModuleIdOrderByPositionAsc(MODULE_ID)).thenReturn(List.of(variables, methods));
+
+        subModuleService.unassignSubModule(MODULE_ID, 2L);
+
+        assertThat(loops.getModule()).isNull();
+        assertThat(loops.getPosition()).isNull();
+        assertThat(variables.getPosition()).isEqualTo(1L);
+        assertThat(methods.getPosition()).isEqualTo(2L);
+    }
+
+    @Test
+    void unassignSubModule_unknownModule_throwsLearningModuleNotFound() {
+        when(learningModuleRepository.existsById(MODULE_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> subModuleService.unassignSubModule(MODULE_ID, 2L))
+                .isInstanceOf(LearningModuleNotFoundException.class);
+        verify(subModuleRepository, never()).findById(any());
+    }
+
+    @Test
+    void unassignSubModule_unassignedSubModule_throwsSubModuleNotInModule() {
+        SubModule loose = new SubModule("Loose", null, null);
+        ReflectionTestUtils.setField(loose, "id", 5L);
+        when(learningModuleRepository.existsById(MODULE_ID)).thenReturn(true);
+        when(subModuleRepository.findById(5L)).thenReturn(Optional.of(loose));
+
+        assertThatThrownBy(() -> subModuleService.unassignSubModule(MODULE_ID, 5L))
+                .isInstanceOf(SubModuleNotInModuleException.class)
+                .hasMessage("Sub-module 5 is not assigned to module 42");
+    }
+
+    @Test
+    void unassignSubModule_subModuleOfAnotherModule_throwsSubModuleNotInModuleAndKeepsIt() {
+        LearningModule other = moduleWithId(99L, "Other");
+        SubModule elsewhere = new SubModule("Elsewhere", other, 1L);
+        ReflectionTestUtils.setField(elsewhere, "id", 6L);
+        when(learningModuleRepository.existsById(MODULE_ID)).thenReturn(true);
+        when(subModuleRepository.findById(6L)).thenReturn(Optional.of(elsewhere));
+
+        assertThatThrownBy(() -> subModuleService.unassignSubModule(MODULE_ID, 6L))
+                .isInstanceOf(SubModuleNotInModuleException.class);
+        assertThat(elsewhere.getModule()).isSameAs(other);
     }
 
     // ---------- helpers ----------

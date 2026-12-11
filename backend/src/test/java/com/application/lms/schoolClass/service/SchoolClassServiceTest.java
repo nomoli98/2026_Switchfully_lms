@@ -11,6 +11,7 @@ import com.application.lms.schoolClass.dtos.SchoolClassOverviewResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassRequestDto;
 import com.application.lms.schoolClass.dtos.SchoolClassResponseDto;
 import com.application.lms.schoolClass.dtos.SchoolClassSummaryResponseDto;
+import com.application.lms.schoolClass.dtos.UpdateClassNameRequestDto;
 import com.application.lms.schoolClass.mappers.SchoolClassMapper;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
@@ -25,6 +26,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Clock;
@@ -398,6 +400,89 @@ class SchoolClassServiceTest {
 
         assertThat(schoolClassService.getAllClassesByStudent("kc-student")).isEmpty();
         verifyNoInteractions(schoolClassCourseRepository);
+    }
+
+    // ---------- getAllClasses ----------
+
+    @Test
+    void getAllClasses_returnsEveryClassSortedByStartDateWithCountsAndStatus() {
+        SchoolClass past = schoolClass(1L, "Past", TODAY.minusMonths(6), TODAY.minusDays(1), Set.of(coach));
+        SchoolClass active = schoolClass(2L, "Active", TODAY.minusDays(10), TODAY.plusDays(10),
+                                         Set.of(coach, otherCoach));
+        SchoolClass future = schoolClass(3L, "Future", TODAY.plusDays(1), TODAY.plusMonths(6), Set.of());
+        when(schoolClassRepository.findAll(Sort.by("startDate"))).thenReturn(List.of(past, active, future));
+        when(classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(any())).thenReturn(4L);
+        when(schoolClassCourseRepository.countByClasses_Id(any())).thenReturn(2L);
+
+        List<SchoolClassSummaryResponseDto> result = schoolClassService.getAllClasses();
+
+        assertThat(result)
+                .extracting(SchoolClassSummaryResponseDto::id,
+                            SchoolClassSummaryResponseDto::coachCount,
+                            SchoolClassSummaryResponseDto::studentCount,
+                            SchoolClassSummaryResponseDto::courseCount,
+                            SchoolClassSummaryResponseDto::status)
+                .containsExactly(
+                        tuple(1L, 1, 4L, 2L, Status.PAST),
+                        tuple(2L, 2, 4L, 2L, Status.ACTIVE),
+                        tuple(3L, 0, 4L, 2L, Status.FUTURE));
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void getAllClasses_whenThereAreNoClasses_returnsEmptyList() {
+        when(schoolClassRepository.findAll(Sort.by("startDate"))).thenReturn(List.of());
+
+        assertThat(schoolClassService.getAllClasses()).isEmpty();
+        verifyNoInteractions(classEnrollmentRepository, schoolClassCourseRepository);
+    }
+
+    // ---------- getClassById ----------
+
+    @Test
+    void getClassById_returnsTheClassAsDto() {
+        SchoolClass schoolClass = schoolClass(5L, "Java Fall 2026",
+                                              LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of());
+        when(schoolClassRepository.findById(5L)).thenReturn(Optional.of(schoolClass));
+
+        SchoolClassResponseDto result = schoolClassService.getClassById(5L);
+
+        assertThat(result.id()).isEqualTo(5L);
+        assertThat(result.name()).isEqualTo("Java Fall 2026");
+        assertThat(result.startDate()).isEqualTo(LocalDate.of(2026, 9, 1));
+        assertThat(result.endDate()).isEqualTo(LocalDate.of(2027, 1, 31));
+    }
+
+    @Test
+    void getClassById_whenClassUnknown_throwsClassNotFound() {
+        when(schoolClassRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> schoolClassService.getClassById(99L))
+                .isInstanceOf(ClassNotFoundException.class)
+                .hasMessage("No class was found for id: 99");
+    }
+
+    // ---------- updateClass ----------
+
+    @Test
+    void updateClass_renamesTheClassWithTheTrimmedName() {
+        SchoolClass schoolClass = schoolClass(5L, "Old name",
+                                              LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31), Set.of());
+        when(schoolClassRepository.findById(5L)).thenReturn(Optional.of(schoolClass));
+
+        SchoolClassResponseDto result = schoolClassService.updateClass(5L,
+                                                                       new UpdateClassNameRequestDto("  New name  "));
+
+        assertThat(schoolClass.getName()).isEqualTo("New name");
+        assertThat(result.name()).isEqualTo("New name");
+    }
+
+    @Test
+    void updateClass_whenClassUnknown_throwsClassNotFound() {
+        when(schoolClassRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> schoolClassService.updateClass(99L, new UpdateClassNameRequestDto("Name")))
+                .isInstanceOf(ClassNotFoundException.class);
     }
 
     private void givenSaveReturnsItsArgument() {

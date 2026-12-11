@@ -5,6 +5,8 @@ import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.subModule.dtos.SubModuleRequestDto;
 import com.application.lms.subModule.dtos.SubModuleResponseDto;
 import com.application.lms.subModule.dtos.SubModuleSummaryResponseDto;
+import com.application.lms.subModule.dtos.SubModuleListingResponseDto;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -57,5 +59,28 @@ class SubModuleMapperTest {
         SubModule subModule = new SubModule(name, BASICS, position);
         ReflectionTestUtils.setField(subModule, "id", id);
         return subModule;
+    }
+
+    @Test
+    void toDto_list_mapsEverySubModuleAndKeepsTheOrder() {
+        List<SubModuleResponseDto> result = mapper.toDto(List.of(
+                subModuleWithId(8L, "Loops", 2L),
+                subModuleWithId(7L, "Variables", 1L)));
+
+        assertThat(result).containsExactly(
+                new SubModuleResponseDto(8L, "Loops", 2L),
+                new SubModuleResponseDto(7L, "Variables", 1L));
+    }
+
+    @Test
+    void toDto_emptyList_returnsAnEmptyList() {
+        assertThat(mapper.toDto(List.<SubModule>of())).isEmpty();
+    }
+
+    @Test
+    void toListingDto_addsTheGivenCodelabCount() {
+        SubModuleListingResponseDto result = mapper.toListingDto(subModuleWithId(7L, "Variables", 1L), 5L);
+
+        assertThat(result).isEqualTo(new SubModuleListingResponseDto(7L, "Variables", 5L));
     }
 }

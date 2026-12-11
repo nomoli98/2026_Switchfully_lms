@@ -46,4 +46,9 @@ class CourseModuleTest {
         assertThatThrownBy(() -> courseModule.moveTo(null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void newCourseModule_hasNoIdUntilItIsSaved() {
+        assertThat(new CourseModule(JAVA, BASICS, 1L).getId()).isNull();
+    }
 }
