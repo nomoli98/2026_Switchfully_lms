@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { ClassesService } from '@core/services/classes/classes.service';
-import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
+import {rxResource} from '@angular/core/rxjs-interop';
+import {ItemListingComponent, ListItem} from '@shared/item-listing/item-listing.component';
 
 /** Page listing every class. Each row links to its details page. */
 @Component({

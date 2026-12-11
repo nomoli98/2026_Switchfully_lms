@@ -24,6 +24,15 @@ export class ProgressOverviewComponent {
     this.selectedClassId.set(Number((event.target as HTMLSelectElement).value));
   }
 
+  initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  }
+
   percent(student: StudentProgressResponse): number {
     if (!student.totalCount) return 0; // avoid dividing by 0
     return Math.min(100, (student.doneCount / student.totalCount) * 100);
