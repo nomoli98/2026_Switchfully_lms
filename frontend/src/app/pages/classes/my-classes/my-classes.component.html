@@ -21,6 +21,13 @@
     </div>
   } @else {
     <div class="row g-4 align-items-start">
+      <div class="col-12 col-lg-4" data-testid="previous-classes">
+        <app-class-overview
+          [classes]="previous()"
+          heading="Previous"
+          emptyMessage="No previous class."
+        />
+      </div>
       <div class="col-12 col-lg-4" data-testid="active-classes">
         <app-class-overview [classes]="active()" heading="Active" emptyMessage="No active class." />
       </div>
@@ -29,13 +36,6 @@
           [classes]="upcoming()"
           heading="Upcoming"
           emptyMessage="No upcoming class."
-        />
-      </div>
-      <div class="col-12 col-lg-4" data-testid="previous-classes">
-        <app-class-overview
-          [classes]="previous()"
-          heading="Previous"
-          emptyMessage="No previous class."
         />
       </div>
     </div>
