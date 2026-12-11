@@ -20,6 +20,10 @@ export class ClassesService {
     return this._http.get<ClassSummaryResponse[]>(`${environment.BACKEND_URL}/classes/mine`);
   }
 
+  public getMyEnrolledClasses(): Observable<ClassSummaryResponse[]> {
+    return this._http.get<ClassSummaryResponse[]>(`${environment.BACKEND_URL}/classes/enrolled`);
+  }
+
   public getAllFutureClasses(): Observable<ClassResponse[]> {
     return this._http.get<ClassResponse[]>(`${environment.BACKEND_URL}/classes/future`);
   }

@@ -28,6 +28,12 @@ public class SchoolClassController {
         return schoolClassService.getAllClassesByCoach(jwt.getSubject());
     }
 
+    @GetMapping(path = "/enrolled", produces = "application/json")
+    @PreAuthorize("hasAuthority('student')")
+    public List<SchoolClassSummaryResponseDto> getAllClassesByStudent(@AuthenticationPrincipal Jwt jwt) {
+        return schoolClassService.getAllClassesByStudent(jwt.getSubject());
+    }
+
     @GetMapping(path = "/future", produces = "application/json")
     @PreAuthorize("hasAuthority('student')")
     public List<SchoolClassResponseDto> getAllFutureClasses() {

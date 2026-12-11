@@ -32,6 +32,12 @@
             <a class="nav-link active" routerLink="/codelabs/all">Codelabs</a>
           </li>
         }
+        @if (auth.isStudent()) {
+          <li>
+            <a class="btn btn-primary" [routerLink]="MY_CLASSES_URL" routerLinkActive="active"
+               ariaCurrentWhenActive="page">My classes</a>
+          </li>
+        }
       </ul>
       <div class="d-flex align-items-center">
         @if (auth.authenticated()) {

@@ -41,4 +41,15 @@ describe('ClassesService', () => {
 
     expect(result).toEqual(overview);
   });
+
+  it('gets every class the logged-in student is part of', () => {
+    let result: unknown;
+    service.getMyEnrolledClasses().subscribe((value) => (result = value));
+
+    const req = http.expectOne(`${environment.BACKEND_URL}/classes/enrolled`);
+    expect(req.request.method).toBe('GET');
+    req.flush([{ id: 7, name: 'Java 2026', status: 'ACTIVE' }]);
+
+    expect(result).toEqual([{ id: 7, name: 'Java 2026', status: 'ACTIVE' }]);
+  });
 });

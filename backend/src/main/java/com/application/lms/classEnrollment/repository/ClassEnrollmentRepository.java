@@ -15,4 +15,7 @@ public interface ClassEnrollmentRepository extends JpaRepository<ClassEnrollment
 
     @EntityGraph(attributePaths = "student")
     List<ClassEnrollment> findAllBySchoolClass_IdAndLeftAtIsNull(Long classId);
+
+    @EntityGraph(attributePaths = "schoolClass")
+    List<ClassEnrollment> findAllByStudent_KeycloakId(String keycloakId);
 }

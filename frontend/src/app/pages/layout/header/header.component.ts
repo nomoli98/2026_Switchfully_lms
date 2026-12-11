@@ -1,5 +1,5 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import Keycloak from 'keycloak-js';
 import {
   KEYCLOAK_EVENT_SIGNAL,
@@ -9,17 +9,18 @@ import {
 } from 'keycloak-angular';
 import { UserService } from '@core/services/user/user.service';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
-import { AUTH_REDIRECT_URL, PROFILE_URL } from '@core/auth/auth';
+import { AUTH_REDIRECT_URL, MY_CLASSES_URL, PROFILE_URL } from '@core/auth/auth';
 import { AuthService } from '@core/services/auth/auth.service';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-header',
   styleUrl: './header.component.css',
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {
   readonly PROFILE_URL = PROFILE_URL;
+  readonly MY_CLASSES_URL = MY_CLASSES_URL;
 
   private readonly keycloak = inject(Keycloak);
   private readonly userService = inject(UserService);

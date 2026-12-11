@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -120,7 +121,7 @@ public class SchoolClassService {
     }
 
     @Transactional(readOnly = true)
-    public SchoolClassResponseDto getClassById (Long classId) {
+    public SchoolClassResponseDto getClassById(Long classId) {
         SchoolClass schoolClass = findById(classId);
         return schoolClassMapper.toDto(schoolClass);
     }
@@ -133,7 +134,7 @@ public class SchoolClassService {
 
     private SchoolClass findById(Long classId) {
         return schoolClassRepository.findById(classId)
-                               .orElseThrow(() -> new ClassNotFoundException(classId));
+                                    .orElseThrow(() -> new ClassNotFoundException(classId));
     }
 
     @Transactional(readOnly = true)
@@ -145,5 +146,44 @@ public class SchoolClassService {
                 .map(ClassEnrollment::getStudent)
                 .toList();
         return schoolClassMapper.toOverviewDto(schoolClass, students);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SchoolClassSummaryResponseDto> getAllClassesByStudent(String keycloakId) {
+        List<SchoolClass> classes = classEnrollmentRepository.findAllByStudent_KeycloakId(keycloakId)
+                                                             .stream()
+                                                             .filter(this::wasActuallyFollowed)
+                                                             .map(ClassEnrollment::getSchoolClass)
+                                                             .distinct()
+                                                             .sorted(Comparator.comparing(SchoolClass::getStartDate))
+                                                             .toList();
+        return toSummaryDtos(classes);
+    }
+
+    private boolean wasActuallyFollowed(ClassEnrollment enrollment) {
+        return enrollment.getLeftAt() == null
+                || enrollment.getLeftAt().isAfter(enrollment.getSchoolClass().getStartDate());
+    }
+
+    private List<SchoolClassSummaryResponseDto> toSummaryDtos(List<SchoolClass> classes) {
+        return classes.stream().map(this::toSummaryDto).toList();
+    }
+
+    private SchoolClassSummaryResponseDto toSummaryDto(SchoolClass schoolClass) {
+        Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(schoolClass.getId());
+        Long courseCount = schoolClassCourseRepository.countByClasses_Id(schoolClass.getId());
+        int coachCount = schoolClass.getCoaches().size();
+        return schoolClassMapper.toSummaryDto(schoolClass, studentCount, courseCount, coachCount, statusOf(schoolClass));
+    }
+
+    private Status statusOf(SchoolClass schoolClass) {
+        LocalDate today = LocalDate.now(clock);
+        if (schoolClass.getEndDate().isBefore(today)) {
+            return Status.PAST;
+        }
+        if (schoolClass.getStartDate().isAfter(today)) {
+            return Status.FUTURE;
+        }
+        return Status.ACTIVE;
     }
 }
