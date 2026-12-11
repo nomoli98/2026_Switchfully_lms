@@ -111,7 +111,7 @@ export class CodelabCommentsComponent {
 
   private messageFor(response: HttpErrorResponse): string {
     if (!this.isCoach() && response.status === 404) {
-      return 'You need to be in a class before you can leave a comments.';
+      return 'You need to be in a class before you can leave a comment.';
     }
     if (this.isCoach() && response.status === 403) {
       return 'You can only reply to students of your own classes.';
