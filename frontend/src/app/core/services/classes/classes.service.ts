@@ -7,6 +7,8 @@ import { Observable } from 'rxjs';
 import { ClassSummaryResponse } from '@core/dtos/responses/classes/class-summary.response';
 import { UpdateClassNameRequest } from '@core/dtos/requests/classes/update-class-name.request';
 import { ClassOverviewResponse } from '@core/dtos/responses/classes/class-overview.response';
+import { AssignableCoachResponse } from '@core/dtos/responses/classes/assignable-coach.response';
+import { AssignCoachesRequest } from '@core/dtos/requests/classes/assign-coaches.request';
 
 @Service()
 export class ClassesService {
@@ -44,5 +46,19 @@ export class ClassesService {
     return this._http.get<ClassOverviewResponse>(
       `${environment.BACKEND_URL}/classes/${id}/overview`,
     );
+  }
+
+  public getAssignableCoaches(classId: number): Observable<AssignableCoachResponse[]> {
+    return this._http.get<AssignableCoachResponse[]>(
+      `${environment.BACKEND_URL}/class/${classId}/assignable-coaches`,
+    );
+  }
+
+  public assignCoaches(classId: number, request: AssignCoachesRequest): Observable<void> {
+    return this._http.post<void>(`${environment.BACKEND_URL}/class/${classId}/coaches`, request);
+  }
+
+  public removeCoach(classId: number, coachId: number): Observable<void> {
+    return this._http.delete<void>(`${environment.BACKEND_URL}/class/${classId}/coach/${coachId}`);
   }
 }

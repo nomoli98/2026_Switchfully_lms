@@ -35,6 +35,20 @@
             <span class="badge rounded-pill text-bg-primary">{{ coaches()!.length }}</span>
           }
         </div>
+        @if (isCoachOfClass()) {
+          <div class="card-body border-bottom">
+            <app-assign-select
+              placeholder="Add coaches"
+              itemsLabel="coaches"
+              allAssignedText="Every coach is already in this class"
+              [options]="coachOptions()"
+              [loading]="assignableCoaches.isLoading()"
+              [loadError]="!!assignableCoaches.error()"
+              [assign]="assignCoaches"
+              (assigned)="refreshCoaches()"
+            />
+          </div>
+        }
         @if (overview.error()) {
           <div class="card-body">
             <div class="alert alert-danger mb-0" role="alert">The coaches could not be loaded.</div>
@@ -46,9 +60,28 @@
         } @else {
           <ul class="list-group list-group-flush" aria-label="Coaches">
             @for (coach of coaches(); track coach.id) {
-              <li class="list-group-item py-3" data-testid="coach-row">
-                <div class="fw-semibold text-truncate">{{ coach.displayName }}</div>
-                <div class="small text-body-secondary text-truncate">{{ coach.email }}</div>
+              <li
+                class="list-group-item d-flex align-items-center gap-2 py-3"
+                data-testid="coach-row"
+              >
+                <div class="flex-grow-1" style="min-width: 0">
+                  <div class="fw-semibold text-truncate">{{ coach.displayName }}</div>
+                  <div class="small text-body-secondary text-truncate">{{ coach.email }}</div>
+                </div>
+                @if (isCoachOfClass()) {
+                  <!-- The title sits on a wrapper: a disabled button shows no tooltip in some browsers. -->
+                  <span [attr.title]="isLastCoach() ? lastCoachMessage : null">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="isLastCoach()"
+                      [attr.aria-label]="'Remove ' + coach.displayName + ' from this class'"
+                      (click)="askToRemoveCoach(coach)"
+                    >
+                      Remove
+                    </button>
+                  </span>
+                }
               </li>
             }
           </ul>
@@ -129,3 +162,13 @@
     }
   </app-item-listing>
 </div>
+
+<app-confirm-dialog
+  [open]="coachToRemove() !== null"
+  [message]="removeCoachMessage()"
+  [hint]="removeCoachHint()"
+  [busy]="removingCoach()"
+  [error]="removeCoachError()"
+  (confirmed)="confirmRemoveCoach()"
+  (cancelled)="cancelRemoveCoach()"
+/>

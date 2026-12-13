@@ -22,6 +22,7 @@ public class GlobalExceptionHandler {
     static final String UNREADABLE_BODY_MESSAGE = "The request body is not valid JSON or contains an unknown value";
     static final String ACCESS_DENIED_MESSAGE = "Access denied";
     static final String UNEXPECTED_ERROR_MESSAGE = "An unexpected error occurred";
+    static final String COACH_DIRECTORY_UNAVAILABLE_MESSAGE = "The list of coaches is not available right now. Please try again later.";
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -69,6 +70,12 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleConflict(ConflictException exception) {
         logger.warn("Conflict: {}", exception.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
+    @ExceptionHandler(CoachDirectoryUnavailableException.class)
+    public ProblemDetail handleCoachDirectoryUnavailable(CoachDirectoryUnavailableException exception) {
+        logger.error("Coach directory unavailable: {}", exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, COACH_DIRECTORY_UNAVAILABLE_MESSAGE);
     }
 
     @ExceptionHandler(Exception.class)

@@ -34,7 +34,7 @@ describe('AssignSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [AssignSelectComponent] }).compileComponents();
-    fixture = TestBed.createComponent(AssignSelectComponent);
+    fixture = TestBed.createComponent(AssignSelectComponent<number>);
     el = fixture.nativeElement as HTMLElement;
     assign = vi.fn((_ids: number[]): Observable<unknown> => of(undefined));
     assigned = vi.fn<() => void>();
@@ -108,5 +108,44 @@ describe('AssignSelectComponent', () => {
     await openSelect();
 
     expect(el.textContent).toContain('All courses are already in this class');
+  });
+
+});
+
+describe('AssignSelectComponent with text ids (coaches)', () => {
+  it('saves Keycloak ids and does not let an already assigned option be picked', async () => {
+    await TestBed.configureTestingModule({ imports: [AssignSelectComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(AssignSelectComponent<string>);
+    const el = fixture.nativeElement as HTMLElement;
+    const assign = vi.fn((_ids: string[]): Observable<unknown> => of(undefined));
+    const render = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    const option = (label: string) =>
+      Array.from(el.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (o) => o.textContent?.trim() === label,
+      )!;
+    fixture.componentRef.setInput('placeholder', 'Add coaches');
+    fixture.componentRef.setInput('itemsLabel', 'coaches');
+    fixture.componentRef.setInput('options', [
+      { value: 'kc-carl', label: 'Coach Carl', disabled: true },
+      { value: 'kc-dana', label: 'Dana' },
+    ]);
+    fixture.componentRef.setInput('assign', assign);
+    await render();
+
+    el.querySelector<HTMLElement>('[role="combobox"]')!.click();
+    await render();
+    expect(option('Coach Carl').getAttribute('aria-disabled')).toBe('true');
+    option('Coach Carl').click();
+    option('Dana').click();
+    await render();
+    Array.from(el.querySelectorAll('button'))
+      .find((b) => b.textContent?.trim().startsWith('Assign'))!
+      .click();
+    await render();
+
+    expect(assign).toHaveBeenCalledExactlyOnceWith(['kc-dana']);
   });
 });

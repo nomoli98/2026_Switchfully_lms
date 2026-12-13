@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import Keycloak from 'keycloak-js';
 import { ClassesService } from '@core/services/classes/classes.service';
 import { CoursesService } from '@core/services/courses/courses.service';
+import { UserService } from '@core/services/user/user.service';
 import { DetailsComponent } from './details.component';
 
 // jsdom has no scrollIntoView; the magic-select uses it to keep the active option in view.
@@ -18,6 +20,12 @@ describe('Class DetailsComponent', () => {
   const second = { id: 6, name: 'Angular', moduleCount: 0 };
   let children: { id: number; name: string }[] = [];
 
+  // CLA-4: coaches of the class, and the logged-in user (GET /users/me).
+  const carl = { id: 1, email: 'coach@lms.be', displayName: 'Coach Carl' };
+  const dana = { id: 4, email: 'dana@lms.be', displayName: 'Dana' };
+  let coachesOfClass: { id: number; email: string; displayName: string }[] = [];
+  let me: { id: number; email: string; displayName: string } = carl;
+
   const parentSvc = {
     getCurrentClass: vi.fn((id: number) => of({ id, name: 'Java 2026' })),
     getClassOverview: vi.fn((id: number) =>
@@ -26,7 +34,7 @@ describe('Class DetailsComponent', () => {
         name: 'Java 2026',
         startDate: '2026-01-01',
         endDate: '2026-06-30',
-        coaches: [{ id: 1, email: 'coach@lms.be', displayName: 'Coach Carl' }],
+        coaches: [...coachesOfClass],
         students: [
           { id: 3, email: 'zoe@lms.be', displayName: 'Zoe' },
           { id: 2, email: 'anna@lms.be', displayName: 'Anna' },
@@ -34,7 +42,32 @@ describe('Class DetailsComponent', () => {
       }),
     ),
     updateClassName: vi.fn((id: number, request: { name: string }) => of({ id, ...request })),
+    getAssignableCoaches: vi.fn((_classId: number) =>
+      of([
+        {
+          keycloakId: 'kc-carl',
+          displayName: carl.displayName,
+          email: carl.email,
+          assigned: coachesOfClass.some((c) => c.id === carl.id),
+        },
+        {
+          keycloakId: 'kc-dana',
+          displayName: dana.displayName,
+          email: dana.email,
+          assigned: coachesOfClass.some((c) => c.id === dana.id),
+        },
+      ]),
+    ),
+    assignCoaches: vi.fn((_classId: number, request: { keycloakIds: string[] }) => {
+      if (request.keycloakIds.includes('kc-dana')) coachesOfClass.push(dana);
+      return of(undefined);
+    }),
+    removeCoach: vi.fn((_classId: number, coachId: number) => {
+      coachesOfClass = coachesOfClass.filter((c) => c.id !== coachId);
+      return of(undefined);
+    }),
   };
+  const userSvc = { getCurrentUser: vi.fn(() => of(me)) };
   const childSvc = {
     getCoursesByClass: vi.fn((_parentId: number) => of([...children])),
     getAvailableCoursesForClass: vi.fn((..._args: unknown[]) =>
@@ -69,6 +102,12 @@ describe('Class DetailsComponent', () => {
     Array.from(el.querySelectorAll(`[data-testid="${testId}"] .fw-semibold`)).map((n) =>
       n.textContent?.trim(),
     );
+  const coachCard = () => el.querySelector<HTMLElement>('[aria-labelledby="coaches-heading"]')!;
+  const removeCoachButton = (name: string) =>
+    coachCard().querySelector<HTMLButtonElement>(
+      `button[aria-label="Remove ${name} from this class"]`,
+    );
+  const dialog = () => el.querySelector<HTMLElement>('[role="alertdialog"]');
   const addLink = () =>
     Array.from(el.querySelectorAll('a')).find((a) => a.textContent?.trim() === '+ Add new course');
 
@@ -78,6 +117,7 @@ describe('Class DetailsComponent', () => {
       providers: [
         { provide: ClassesService, useValue: parentSvc },
         { provide: CoursesService, useValue: childSvc },
+        { provide: UserService, useValue: userSvc },
         { provide: Keycloak, useValue: keycloakMock },
         provideRouter([]),
       ],
@@ -91,6 +131,8 @@ describe('Class DetailsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     children = [first];
+    coachesOfClass = [carl];
+    me = carl;
     loginAs('coach');
   });
 
@@ -239,8 +281,152 @@ describe('Class DetailsComponent', () => {
     });
   });
 
+  describe('the coaches card, as a coach of this class', () => {
+    const openCoachSelect = async () => {
+      coachCard().querySelector<HTMLElement>('app-assign-select [role="combobox"]')!.click();
+      await render();
+    };
+    const coachOptions = () =>
+      Array.from(coachCard().querySelectorAll<HTMLElement>('[role="option"]'));
+    const confirm = async () => {
+      dialog()!.querySelector<HTMLButtonElement>('.btn-danger')!.click();
+      await render();
+    };
+
+    it('shows an "Add coaches" select with every coach, the ones already in the class greyed out', async () => {
+      await create();
+
+      expect(userSvc.getCurrentUser).toHaveBeenCalledOnce();
+      expect(parentSvc.getAssignableCoaches).toHaveBeenCalledExactlyOnceWith(3);
+      await openCoachSelect();
+      expect(coachOptions().map((o) => o.textContent?.trim())).toEqual([
+        'Coach Carl (coach@lms.be)',
+        'Dana (dana@lms.be)',
+      ]);
+      expect(coachOptions().map((o) => o.getAttribute('aria-disabled'))).toEqual(['true', null]);
+    });
+
+    it('adds the picked coaches, then reloads the coaches and the select', async () => {
+      await create();
+
+      await openCoachSelect();
+      coachOptions()
+        .find((o) => o.textContent?.includes('Dana'))!
+        .click();
+      await render();
+      Array.from(coachCard().querySelectorAll('button'))
+        .find((b) => b.textContent?.trim().startsWith('Assign'))!
+        .click();
+      await render();
+
+      expect(parentSvc.assignCoaches).toHaveBeenCalledExactlyOnceWith(3, {
+        keycloakIds: ['kc-dana'],
+      });
+      expect(names('coach-row')).toEqual(['Coach Carl', 'Dana']);
+      expect(parentSvc.getAssignableCoaches).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks for confirmation before removing a coach, then removes him and reloads the coaches', async () => {
+      coachesOfClass = [carl, dana];
+      await create();
+
+      removeCoachButton('Dana')!.click();
+      await render();
+      expect(dialog()?.textContent).toContain('Remove “Dana” from this class?');
+      expect(parentSvc.removeCoach).not.toHaveBeenCalled();
+
+      await confirm();
+
+      expect(parentSvc.removeCoach).toHaveBeenCalledExactlyOnceWith(3, dana.id);
+      expect(dialog()).toBeNull();
+      expect(names('coach-row')).toEqual(['Coach Carl']);
+    });
+
+    it('removes nobody when the coach cancels', async () => {
+      coachesOfClass = [carl, dana];
+      await create();
+
+      removeCoachButton('Dana')!.click();
+      await render();
+      button('Cancel')!.click();
+      await render();
+
+      expect(parentSvc.removeCoach).not.toHaveBeenCalled();
+      expect(names('coach-row')).toEqual(['Coach Carl', 'Dana']);
+    });
+
+    it('cannot remove the last coach of the class', async () => {
+      await create();
+
+      const remove = removeCoachButton('Coach Carl')!;
+      expect(remove.disabled).toBe(true);
+      expect(remove.closest('[title]')?.getAttribute('title')).toBe(
+        'A class needs at least one coach.',
+      );
+    });
+
+    it('explains a refusal of the backend, e.g. when another coach removed someone meanwhile', async () => {
+      coachesOfClass = [carl, dana];
+      parentSvc.removeCoach.mockReturnValueOnce(
+        throwError(() => new HttpErrorResponse({ status: 409 })),
+      );
+      await create();
+
+      removeCoachButton('Dana')!.click();
+      await render();
+      await confirm();
+
+      expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
+        'A class needs at least one coach.',
+      );
+    });
+
+    it('warns a coach who removes himself, then keeps him on the page without the coach controls', async () => {
+      coachesOfClass = [carl, dana];
+      await create();
+
+      removeCoachButton('Coach Carl')!.click();
+      await render();
+      expect(dialog()?.textContent).toContain(
+        'You will no longer be able to manage the coaches of this class.',
+      );
+      await confirm();
+
+      expect(parentSvc.removeCoach).toHaveBeenCalledExactlyOnceWith(3, carl.id);
+      expect(names('coach-row')).toEqual(['Dana']);
+      expect(coachCard().querySelector('app-assign-select')).toBeNull();
+      expect(coachCard().querySelector('button')).toBeNull();
+    });
+  });
+
+  describe('the coaches card, as a coach of another class', () => {
+    beforeEach(() => (me = { id: 99, email: 'other@lms.be', displayName: 'Other Coach' }));
+
+    it('shows the coaches read-only', async () => {
+      await create();
+
+      expect(names('coach-row')).toEqual(['Coach Carl']);
+      expect(coachCard().querySelector('app-assign-select')).toBeNull();
+      expect(coachCard().querySelector('button')).toBeNull();
+      expect(parentSvc.getAssignableCoaches).not.toHaveBeenCalled();
+    });
+  });
+
   describe('as a student', () => {
-    beforeEach(() => loginAs('student'));
+    beforeEach(() => {
+      loginAs('student');
+      me = { id: 2, email: 'anna@lms.be', displayName: 'Anna' };
+    });
+
+    it('sees the coaches read-only', async () => {
+      await create();
+
+      expect(names('coach-row')).toEqual(['Coach Carl']);
+      expect(coachCard().querySelector('app-assign-select')).toBeNull();
+      expect(coachCard().querySelector('button')).toBeNull();
+      expect(userSvc.getCurrentUser).not.toHaveBeenCalled();
+      expect(parentSvc.getAssignableCoaches).not.toHaveBeenCalled();
+    });
 
     it('only shows the title and the listing, read-only', async () => {
       await create();
