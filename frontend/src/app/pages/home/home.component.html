@@ -1,73 +1,144 @@
-<div class="card m-4">
-  <div class="card-body">
-    <h5 class="card-title">Lorem ipsum dolor sit.</h5>
-    <h6 class="card-subtitle mb-2 text-body-secondary">Card subtitle</h6>
-    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Animi aut beatae deleniti deserunt
-      eligendi eum, eveniet
-      facere harum, hic laborum magnam minima molestiae mollitia nostrum porro quae quos recusandae reprehenderit
-      repudiandae sunt unde vel voluptates? Beatae consequatur, dolorem doloremque labore laborum minus natus nobis odit
-      rem
-      repellendus sequi soluta vel voluptatem. Aliquam, atque, laboriosam? A alias aliquid assumenda autem doloribus
-      exercitationem laboriosam laborum laudantium quam recusandae, reprehenderit sapiente vel, veritatis? Atque autem
-      commodi ex fugit ipsam itaque nemo nostrum? Aperiam corporis culpa cumque, deserunt dicta dignissimos doloremque
-      doloribus ex expedita fugit incidunt ipsa, labore magnam maiores minima nihil praesentium provident quaerat quas
-      quod
-      repellendus sunt ullam unde, voluptas voluptates! Architecto at culpa deleniti earum enim expedita facere
-      laboriosam
-      nobis quasi ut velit, vitae. Alias aliquam aliquid at aut culpa cum dignissimos, dolorem, explicabo fugit
-      inventore
-      ipsam maiores maxime minus natus nesciunt non nulla, odio perspiciatis quas sapiente similique soluta sunt
-      temporibus
-      ullam ut velit voluptas voluptates. Molestias porro quisquam soluta totam vero? Aspernatur cumque deleniti
-      distinctio
-      dolorem dolores eius est et eveniet facilis id in inventore ipsa ipsam labore laborum laudantium magni, mollitia
-      natus
-      obcaecati officia possimus quam qui quia quod ratione rem repudiandae sapiente sed sint, ullam vero vitae
-      voluptate
-      voluptates. Accusamus consequuntur, cum delectus deserunt dolore et excepturi inventore, ipsam libero maiores
-      necessitatibus non pariatur quam ratione sit temporibus totam velit! Corporis expedita facere iure laudantium
-      provident quam repudiandae vel. Aliquid amet animi at commodi corporis cumque dolorum, et maxime nesciunt odio
-      omnis
-      perferendis provident quam quidem repellat repudiandae sint sit vel, voluptatem.</p>
-    <a href="#" class="card-link">Card link</a>
-    <a href="#" class="card-link">Another link</a>
-  </div>
+<main>
+  <!-- ============ Hero ============ -->
+  <section class="bg-body-tertiary py-5">
+    <div class="container py-lg-5">
+      <div class="row align-items-center gy-5 gx-4 gx-xl-5">
+        <div class="col-lg-6">
+          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2 mb-3">
+            Switchfully Learning
+          </span>
+          <h1 class="display-3 fw-bolder lh-1 text-primary-emphasis mb-4" data-test="headline">
+            Code. Get stuck.<br />
+            <span class="text-primary">Get help easily.</span>
+          </h1>
+          <p class="lead text-body-secondary mb-0">
+            Every course, module and codelab of your Switchfully journey in one place. You always
+            know what comes next, and your coach can see when you need a hand.
+          </p>
 
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            @if (auth.isCoach()) {
+              <a class="btn btn-primary btn-lg" [routerLink]="DASHBOARD_URL">Open your dashboard</a>
+            } @else if (auth.isStudent()) {
+              <a class="btn btn-primary btn-lg" [routerLink]="MY_CLASSES_URL">Continue learning</a>
+            } @else {
+              <button class="btn btn-primary btn-lg" type="button" (click)="register()">
+                Create your account
+              </button>
+              <button class="btn btn-outline-primary btn-lg" type="button" (click)="login()">
+                I already have one
+              </button>
+            }
+          </div>
+        </div>
 
-</div>
-<div class="card m-4">
-  <div class="card-body">
-    <h5 class="card-title">Lorem ipsum dolor sit.</h5>
-    <h6 class="card-subtitle mb-2 text-body-secondary">Card subtitle</h6>
-    <p class="card-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Animi aut beatae deleniti deserunt
-      eligendi eum, eveniet
-      facere harum, hic laborum magnam minima molestiae mollitia nostrum porro quae quos recusandae reprehenderit
-      repudiandae sunt unde vel voluptates? Beatae consequatur, dolorem doloremque labore laborum minus natus nobis odit
-      rem
-      repellendus sequi soluta vel voluptatem. Aliquam, atque, laboriosam? A alias aliquid assumenda autem doloribus
-      exercitationem laboriosam laborum laudantium quam recusandae, reprehenderit sapiente vel, veritatis? Atque autem
-      commodi ex fugit ipsam itaque nemo nostrum? Aperiam corporis culpa cumque, deserunt dicta dignissimos doloremque
-      doloribus ex expedita fugit incidunt ipsa, labore magnam maiores minima nihil praesentium provident quaerat quas
-      quod
-      repellendus sunt ullam unde, voluptas voluptates! Architecto at culpa deleniti earum enim expedita facere
-      laboriosam
-      nobis quasi ut velit, vitae. Alias aliquam aliquid at aut culpa cum dignissimos, dolorem, explicabo fugit
-      inventore
-      ipsam maiores maxime minus natus nesciunt non nulla, odio perspiciatis quas sapiente similique soluta sunt
-      temporibus
-      ullam ut velit voluptas voluptates. Molestias porro quisquam soluta totam vero? Aspernatur cumque deleniti
-      distinctio
-      dolorem dolores eius est et eveniet facilis id in inventore ipsa ipsam labore laborum laudantium magni, mollitia
-      natus
-      obcaecati officia possimus quam qui quia quod ratione rem repudiandae sapiente sed sint, ullam vero vitae
-      voluptate
-      voluptates. Accusamus consequuntur, cum delectus deserunt dolore et excepturi inventore, ipsam libero maiores
-      necessitatibus non pariatur quam ratione sit temporibus totam velit! Corporis expedita facere iure laudantium
-      provident quam repudiandae vel. Aliquid amet animi at commodi corporis cumque dolorum, et maxime nesciunt odio
-      omnis
-      perferendis provident quam quidem repellat repudiandae sint sit vel, voluptatem.</p>
-    <a href="#" class="card-link">Card link</a>
-    <a href="#" class="card-link">Another link</a>
-  </div>
-</div>
+        <div class="col-lg-6" aria-hidden="true">
+          <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-baseline gap-3 mb-2">
+                <span class="fw-semibold text-primary-emphasis">Control Flow</span>
+                <small class="text-body-secondary text-nowrap">1 / 4 done</small>
+              </div>
+              <div class="progress rounded-pill mb-4" role="presentation">
+                <div class="progress-bar w-25"></div>
+              </div>
 
+              <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+                @for (codelab of sampleCodelabs; track codelab.name) {
+                  <li
+                    class="border rounded-3 px-3 py-2 d-flex justify-content-between align-items-center gap-3"
+                  >
+                    <span>{{ codelab.name }}</span>
+                    <span class="badge rounded-pill {{ codelab.status.classes }}">
+                      {{ codelab.status.label }}
+                    </span>
+                  </li>
+                }
+              </ul>
+
+              <div
+                class="d-flex align-items-center gap-2 rounded-3 bg-primary-subtle text-primary-emphasis small p-3"
+              >
+                <span class="badge rounded-pill bg-primary">Coach</span>
+                <span>left feedback on <em>While Loop</em></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container py-lg-4">
+      <p class="text-uppercase small fw-semibold text-body-secondary mb-2">How it fits together</p>
+      <h2 class="fw-bold text-primary-emphasis">From the first day of class to the last codelab</h2>
+      <p class="lead text-body-secondary col-lg-7">
+        Learning is split into small, clear steps.
+      </p>
+
+      <ol class="row row-cols-1 row-cols-md-3 row-cols-lg-5 g-3 list-unstyled mt-3 mb-0 ps-0">
+        @for (step of path; track step.name; let i = $index; let last = $last) {
+          <li class="col">
+            <div class="card h-100 rounded-4" [class.text-bg-primary]="last">
+              <div class="card-body p-4">
+                <span
+                  class="badge rounded-pill mb-3"
+                  [class]="last ? 'bg-white text-primary' : 'bg-primary-subtle text-primary'"
+                >
+                  {{ i + 1 }}
+                </span>
+                <h3 class="h5 fw-bold" [class.text-primary-emphasis]="!last" data-test="path-step">
+                  {{ step.name }}
+                </h3>
+                <p class="small mb-0" [class.text-body-secondary]="!last">{{ step.blurb }}</p>
+              </div>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-body-tertiary py-5">
+    <div class="container py-lg-4">
+      <p class="text-uppercase small fw-semibold text-body-secondary mb-2">
+        Made for both sides of the screen
+      </p>
+      <h2 class="fw-bold text-primary-emphasis">
+        Learning works best when everyone sees the same picture
+      </h2>
+
+      <div class="row g-4 mt-2">
+        @for (audience of audiences; track audience.title) {
+          <div class="col-md-6">
+            <article class="card h-100 border-0 shadow-sm rounded-4">
+              <div class="card-body p-4">
+                <h3 class="h4 fw-bold text-primary-emphasis mb-3">{{ audience.title }}</h3>
+                <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                  @for (point of audience.points; track point) {
+                    <li class="d-flex gap-2">
+                      <svg
+                        class="text-primary flex-shrink-0 mt-1"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.02L7.48 9.42 5.38 7.3a.75.75 0 0 0-1.06 1.06L6.97 11a.75.75 0 0 0 1.08-.02l3.99-4.99a.75.75 0 0 0-.01-1.05z"
+                        />
+                      </svg>
+                      <span>{{ point }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</main>
