@@ -7,7 +7,6 @@ import com.application.lms.course.dtos.UpdateCourseNameRequestDto;
 import com.application.lms.course.service.CourseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,7 +20,7 @@ public class CourseController {
 
     @PostMapping(consumes = "application/json", produces = "application/json")
     @ResponseStatus(HttpStatus.CREATED)
-    public CourseResponseDto createCourse(@RequestBody CourseRequestDto requestDto) {
+    public CourseResponseDto createCourse(@Valid @RequestBody CourseRequestDto requestDto) {
         return courseService.createCourse(requestDto);
     }
 

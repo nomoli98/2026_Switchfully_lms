@@ -1,6 +1,8 @@
 package com.application.lms.exception;
 
 import com.application.lms.exception.notFound.NotFoundException;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -76,6 +78,21 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleCoachDirectoryUnavailable(CoachDirectoryUnavailableException exception) {
         logger.error("Coach directory unavailable: {}", exception.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, COACH_DIRECTORY_UNAVAILABLE_MESSAGE);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException exception) {
+        String detail = exception.getConstraintViolations().stream()
+                                 .map(violation -> lastNode(violation.getPropertyPath()) + " " + violation.getMessage())
+                                 .collect(Collectors.joining(", "));
+        logger.warn("Invalid input: {}", detail);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+    }
+
+    private static String lastNode(Path path) {
+        String last = null;
+        for (Path.Node node : path) { last = node.getName(); }
+        return last;
     }
 
     @ExceptionHandler(Exception.class)

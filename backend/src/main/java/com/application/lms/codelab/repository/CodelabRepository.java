@@ -11,4 +11,6 @@ public interface CodelabRepository extends JpaRepository<Codelab, Long> {
     List<Codelab> findAllBySubModule_IdOrderByPosition(Long subModuleId);
 
     List<Codelab> findAllBySubModuleIsNullOrderByNameAsc();
+
+    List<Codelab> findAllByNameContainingIgnoreCaseOrderByNameAsc(String name);
 }

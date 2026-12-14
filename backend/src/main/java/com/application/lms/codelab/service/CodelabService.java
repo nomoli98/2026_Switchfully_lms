@@ -138,4 +138,10 @@ public class CodelabService {
             remaining.get(index).moveTo(index + 1L);
         }
     }
+
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
+    @Transactional(readOnly = true)
+    public List<CodelabResponseDto> findCodelabsByName(String name) {
+        return codelabMapper.toDto(codelabRepository.findAllByNameContainingIgnoreCaseOrderByNameAsc(name));
+    }
 }
