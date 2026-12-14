@@ -1,6 +1,7 @@
 package com.application.lms.codelab.repository;
 
 import com.application.lms.codelab.domain.Codelab;
+import com.application.lms.codelabProgress.dtos.SubModuleCodelabCount;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +25,18 @@ public interface CodelabRepository extends JpaRepository<Codelab, Long> {
        ORDER BY scc.position, cm.position, sm.position, c.position
        """)
     List<Codelab> findAllBySchoolClassId(@Param("schoolClassId") Long schoolClassId);
+
+    @Query("""
+       SELECT new com.application.lms.codelabProgress.dtos.SubModuleCodelabCount(
+           c.subModule.id, COUNT(c))
+       FROM Codelab c
+       WHERE c.subModule.module IN (
+           SELECT cm.learningModule
+           FROM CourseModule cm, SchoolClassCourse scc
+           WHERE cm.course = scc.courses
+             AND scc.classes.id = :classId
+       )
+       GROUP BY c.subModule.id
+       """)
+    List<SubModuleCodelabCount> countPerSubModuleInClass(@Param("classId") Long classId);
 }

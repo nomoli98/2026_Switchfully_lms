@@ -1,5 +1,6 @@
 package com.application.lms.schoolClassCourse.repository;
 
+import com.application.lms.codelabProgress.dtos.ClassStructureRow;
 import com.application.lms.course.domain.Course;
 import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -38,4 +39,17 @@ public interface SchoolClassCourseRepository extends JpaRepository<SchoolClassCo
     List<Course> findAllNotLinkedToClass(@Param("classId") Long classId);
 
     SchoolClassCourse findByClasses_IdAndCourses_Id(Long classesId, Long coursesId);
+
+    @Query("""
+       SELECT new com.application.lms.codelabProgress.dtos.ClassStructureRow(
+           c.id, c.name, m.id, m.name, sm.id, sm.name)
+       FROM SchoolClassCourse scc
+       JOIN scc.courses c
+       LEFT JOIN CourseModule cm ON cm.course = c
+       LEFT JOIN cm.learningModule m
+       LEFT JOIN SubModule sm ON sm.module = m
+       WHERE scc.classes.id = :classId
+       ORDER BY scc.position, cm.position, sm.position
+       """)
+    List<ClassStructureRow> findStructureOfClass(@Param("classId") Long classId);
 }

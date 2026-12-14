@@ -1,7 +1,11 @@
 package com.application.lms.codelabProgress.repository;
 
 import com.application.lms.codelabProgress.domain.CodelabProgress;
+import com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum;
+import com.application.lms.codelabProgress.dtos.StudentSubModuleDoneCount;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -19,4 +23,32 @@ public interface CodelabProgressRepository extends JpaRepository<CodelabProgress
 
     List<CodelabProgress> getAllByCodelab_IdAndClassEnrollment_LeftAtIsNullOrderByClassEnrollment_SchoolClass_NameAsc(
             Long codelabId);
+
+    @Query("""
+       SELECT new com.application.lms.codelabProgress.dtos.StudentSubModuleDoneCount(
+           e.student.id, c.subModule.id, COUNT(cp))
+       FROM CodelabProgress cp
+       JOIN cp.classEnrollment e
+       JOIN cp.codelab c
+       WHERE e.schoolClass.id = :classId
+         AND cp.status = :status
+       GROUP BY e.student.id, c.subModule.id
+       """)
+    List<StudentSubModuleDoneCount> countPerStudentAndSubModule(@Param("classId") Long classId,
+                                                                @Param("status") CodelabProgressStatusEnum status);
+
+    @Query("""
+       SELECT new com.application.lms.codelabProgress.dtos.StudentSubModuleDoneCount(
+           e.student.id, c.subModule.id, COUNT(cp))
+       FROM CodelabProgress cp
+       JOIN cp.classEnrollment e
+       JOIN cp.codelab c
+       WHERE e.schoolClass.id = :classId
+         AND e.student.id = :studentId
+         AND cp.status = :status
+       GROUP BY e.student.id, c.subModule.id
+       """)
+    List<StudentSubModuleDoneCount> countPerSubModuleForStudent(@Param("classId") Long classId,
+                                                                @Param("studentId") Long studentId,
+                                                                @Param("status") CodelabProgressStatusEnum status);
 }

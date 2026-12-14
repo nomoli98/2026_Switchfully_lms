@@ -11,6 +11,14 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import com.application.lms.codelabProgress.dtos.ClassProgressDto;
+import com.application.lms.codelabProgress.dtos.StudentProgressOverviewDto;
+import com.application.lms.codelabProgress.service.CodelabProgressService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -75,6 +83,31 @@ public class CodelabProgressController {
     public List<CodelabProgressResponseDto> getAllProgressBySchoolClass(
             @PathVariable("id") Long classId) {
         return codelabProgressService.getAllProgressesBySchoolClass(classId);
+    }
+
+    @GetMapping(path = "average/coach", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<ClassProgressDto> getProgressOfMyClasses(@AuthenticationPrincipal Jwt jwt) {
+        return codelabProgressService.getProgressOfCoachClasses(jwt.getSubject());
+    }
+
+    @GetMapping(path = "average/classes/{classId}", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public ClassProgressDto getClassProgress(@PathVariable("classId") Long classId) {
+        return codelabProgressService.getClassProgress(classId);
+    }
+
+    @GetMapping(path = "average/classes/{classId}/students/{studentId}", produces = "application/json")
+    @PreAuthorize("hasAuthority('coach')")
+    public StudentProgressOverviewDto getStudentProgress(@PathVariable("classId") Long classId,
+                                                         @PathVariable("studentId") Long studentId) {
+        return codelabProgressService.getStudentProgress(classId, studentId);
+    }
+
+    @GetMapping(path = "average/me", produces = "application/json")
+    @PreAuthorize("hasAuthority('student')")
+    public StudentProgressOverviewDto getMyProgress(@AuthenticationPrincipal Jwt jwt) {
+        return codelabProgressService.getMyProgress(jwt.getSubject());
     }
 
 }
