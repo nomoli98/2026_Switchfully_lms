@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,15 +82,40 @@ class SchoolClassRepositoryTest {
         assertThat(schoolClassRepository.findAllByCoachesKeycloakId("kc-anna")).isEmpty();
     }
 
+    // ------------------------------ CLA-4: lock used when removing a coach ----------------------------------
+
+    @Test
+    void findLockedById_existingClass_returnsItWithItsCoaches() {
+        User anna = persistUser("kc-anna");
+        User bob = persistUser("kc-bob");
+        Long classId = persistClass("Shared", Set.of(anna, bob)).getId();
+        flushAndClear();
+
+        Optional<SchoolClass> result = schoolClassRepository.findLockedById(classId);
+
+        assertThat(result).hasValueSatisfying(found -> {
+            assertThat(found.getName()).isEqualTo("Shared");
+            assertThat(found.getCoaches()).extracting(User::getKeycloakId)
+                    .containsExactlyInAnyOrder("kc-anna", "kc-bob");
+        });
+    }
+
+    @Test
+    void findLockedById_unknownId_returnsEmpty() {
+        assertThat(schoolClassRepository.findLockedById(999_999L)).isEmpty();
+    }
+
     private User persistUser(String keycloakId) {
         User user = new User(keycloakId, keycloakId + "@example.com", keycloakId);
         entityManager.persist(user);
         return user;
     }
 
-    private void persistClass(String name, Set<User> coaches) {
-        entityManager.persist(new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
-                new HashSet<>(coaches)));
+    private SchoolClass persistClass(String name, Set<User> coaches) {
+        SchoolClass schoolClass = new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 1, 31),
+                new HashSet<>(coaches));
+        entityManager.persist(schoolClass);
+        return schoolClass;
     }
 
     private void flushAndClear() {

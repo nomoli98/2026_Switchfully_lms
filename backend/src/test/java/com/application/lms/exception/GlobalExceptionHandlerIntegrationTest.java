@@ -95,4 +95,13 @@ class GlobalExceptionHandlerIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody().getDetail()).isEqualTo(GlobalExceptionHandler.UNEXPECTED_ERROR_MESSAGE);
     }
+
+    @Test
+    void coachDirectoryUnavailable_returns503WithoutInternalDetails() {
+        ProblemDetail problem = handler.handleCoachDirectoryUnavailable(
+                new CoachDirectoryUnavailableException("The Keycloak admin client secret is not configured"));
+
+        assertThat(problem.getStatus()).isEqualTo(503);
+        assertThat(problem.getDetail()).isEqualTo(GlobalExceptionHandler.COACH_DIRECTORY_UNAVAILABLE_MESSAGE);
+    }
 }

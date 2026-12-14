@@ -11,6 +11,10 @@ import { MagicSelectComponent, SelectOption } from '@shared/magic-select/magic-s
  * The parent gives the options and an `assign` function that saves the chosen ids.
  * After a successful save the selection is cleared and `assigned` is emitted so the
  * parent can reload its listing and its options.
+ *
+ * Generic over the id type: numbers for courses, modules… (the default), Keycloak ids
+ * (strings) for coaches. Angular infers T from the bound `options` and `assign`.
+ * Options with `disabled: true` are shown greyed out and cannot be picked.
  */
 @Component({
   imports: [MagicSelectComponent, ReactiveFormsModule],
@@ -18,8 +22,8 @@ import { MagicSelectComponent, SelectOption } from '@shared/magic-select/magic-s
   templateUrl: './assign-select.component.html',
   styleUrl: './assign-select.component.css',
 })
-export class AssignSelectComponent {
-  readonly options = input.required<SelectOption<number>[]>();
+export class AssignSelectComponent<T extends string | number = number> {
+  readonly options = input.required<SelectOption<T>[]>();
   readonly loading = input(false);
   readonly loadError = input(false);
   /** E.g. "Assign existing courses". */
@@ -28,13 +32,13 @@ export class AssignSelectComponent {
   readonly allAssignedText = input('Everything is already assigned');
   /** Plural noun used in messages, e.g. "courses". */
   readonly itemsLabel = input('items');
-  readonly assign = input.required<(ids: number[]) => Observable<unknown>>();
+  readonly assign = input.required<(ids: T[]) => Observable<unknown>>();
 
   /** Emits after a successful save. */
   readonly assigned = output<void>();
 
-  /** Multiple mode → number[]. An empty array shows the placeholder. */
-  protected readonly selection = new FormControl<number[]>([], { nonNullable: true });
+  /** Multiple mode → T[]. An empty array shows the placeholder. */
+  protected readonly selection = new FormControl<T[]>([], { nonNullable: true });
 
   protected readonly selectedCount = toSignal(
     this.selection.valueChanges.pipe(map((ids) => ids.length)),

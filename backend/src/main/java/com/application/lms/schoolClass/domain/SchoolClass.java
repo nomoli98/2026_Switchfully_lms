@@ -4,6 +4,7 @@ import com.application.lms.user.domain.User;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -40,7 +41,7 @@ public class SchoolClass {
         this.name = name;
         this.startDate = startDate;
         this.endDate = endDate;
-        this.coaches = coaches;
+        this.coaches = new HashSet<>(coaches);
     }
 
     public Long getId() {
@@ -65,6 +66,18 @@ public class SchoolClass {
 
     public void changeName(String name) {
         this.name = name;
+    }
+
+    public boolean isCoachedBy(String keycloakId) {
+        return coaches.stream()
+                .anyMatch(coach -> coach.getKeycloakId().equals(keycloakId)); }
+
+    public void addCoach(User coach) {
+        coaches.add(coach);
+    }
+
+    public void removeCoach(User coach) {
+        coaches.remove(coach);
     }
 
 }
