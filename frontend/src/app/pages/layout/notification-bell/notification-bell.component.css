@@ -1,0 +1,27 @@
+.bell-button {
+  line-height: 1;
+}
+
+.unread-count {
+  font-size: 0.65rem;
+}
+
+.notifications-menu {
+  width: 22rem;
+  max-width: 90vw;
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.notification-item {
+  white-space: normal;
+}
+
+.notification-item + .notification-item {
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.notification-title,
+.notification-preview {
+  min-width: 0;
+}

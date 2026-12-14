@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { CommentNotificationsService } from '@core/services/commentNotifications/comment-notifications.service';
 import { vi } from 'vitest';
 import { signal } from '@angular/core';
 import { AuthService } from '@core/services/auth/auth.service';
@@ -48,6 +50,8 @@ describe('Codelab CommentsComponent', () => {
       ),
     ),
   };
+  const notificationsServiceMock = { markThreadAsRead: vi.fn(), threadAnswered: vi.fn() };
+  const fragment = new BehaviorSubject<string | null>(null);
   const mainRole = signal<Role | null>(Role.Student);
   const authServiceMock = { mainRole };
   const loginAs = (role: Role | null) => mainRole.set(role);
@@ -64,6 +68,8 @@ describe('Codelab CommentsComponent', () => {
       providers: [
         { provide: CodelabCommentsService, useValue: commentsServiceMock },
         { provide: AuthService, useValue: authServiceMock },
+        { provide: CommentNotificationsService, useValue: notificationsServiceMock },
+        { provide: ActivatedRoute, useValue: { fragment } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(CodelabCommentsComponent);
@@ -89,6 +95,123 @@ describe('Codelab CommentsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     loginAs(Role.Student);
+    fragment.next(null);
+  });
+
+  describe('unread comments', () => {
+    it('shows a New badge on coach replies without marking them as read on a normal visit', async () => {
+      commentsServiceMock.getMyComments.mockReturnValueOnce(
+        of([
+          comment({ id: 1, content: 'I am stuck' }),
+          comment({ id: 2, content: 'Try a loop', authorName: 'Bob', writtenByStudent: false }),
+        ]),
+      );
+      await create();
+
+      const comments = el.querySelectorAll('.comment');
+      expect(comments[0].querySelector('.new-badge')).toBeNull();
+      expect(comments[1].querySelector('.new-badge')?.textContent?.trim()).toBe('New');
+      expect(notificationsServiceMock.markThreadAsRead).not.toHaveBeenCalled();
+    });
+
+    it('marks the student thread as read when it is opened from the bell', async () => {
+      fragment.next('thread-3');
+      commentsServiceMock.getMyComments.mockReturnValueOnce(
+        of([comment({ id: 2, writtenByStudent: false, authorName: 'Bob' })]),
+      );
+      await create();
+
+      expect(notificationsServiceMock.markThreadAsRead).toHaveBeenCalledExactlyOnceWith(7, 3);
+    });
+
+    it('gives every thread of a student (also from past classes) its own anchor', async () => {
+      fragment.next('thread-2');
+      commentsServiceMock.getMyComments.mockReturnValueOnce(
+        of([
+          comment({ id: 1, enrollmentId: 2, content: 'Old class question' }),
+          comment({ id: 2, enrollmentId: 2, writtenByStudent: false, authorName: 'Bob' }),
+          comment({ id: 3, enrollmentId: 3, content: 'New class question' }),
+        ]),
+      );
+      await create();
+
+      expect(el.querySelector('#thread-2')?.querySelectorAll('.comment').length).toBe(2);
+      expect(el.querySelector('#thread-3')?.querySelectorAll('.comment').length).toBe(1);
+      expect(el.querySelector('#thread-2')?.classList).toContain('comment-thread-targeted');
+      expect(notificationsServiceMock.markThreadAsRead).toHaveBeenCalledExactlyOnceWith(7, 2);
+    });
+
+    it('only marks the coach thread that was opened from the bell', async () => {
+      loginAs(Role.Coach);
+      fragment.next('thread-5');
+      commentsServiceMock.getCommentsForCoach.mockReturnValueOnce(
+        of([
+          comment({ id: 1, enrollmentId: 3 }),
+          comment({ id: 2, enrollmentId: 5, studentName: 'Linus' }),
+          comment({ id: 3, enrollmentId: 5, studentName: 'Linus' }),
+        ]),
+      );
+      await create();
+
+      expect(notificationsServiceMock.markThreadAsRead).toHaveBeenCalledExactlyOnceWith(7, 5);
+    });
+
+    it('does not report an opened thread without unread comments from the other side', async () => {
+      fragment.next('thread-3');
+      commentsServiceMock.getMyComments.mockReturnValueOnce(
+        of([
+          comment({ id: 1, content: 'I am stuck' }),
+          comment({ id: 2, writtenByStudent: false, read: true }),
+        ]),
+      );
+      await create();
+
+      expect(el.querySelector('.new-badge')).toBeNull();
+      expect(notificationsServiceMock.markThreadAsRead).not.toHaveBeenCalled();
+    });
+
+    it('reads the thread when answering in it', async () => {
+      loginAs(Role.Coach);
+      commentsServiceMock.getCommentsForCoach.mockReturnValueOnce(
+        of([
+          comment({ id: 1, enrollmentId: 3 }),
+          comment({ id: 2, enrollmentId: 4, studentName: 'Linus' }),
+        ]),
+      );
+      await create();
+
+      const ada = el.querySelector<HTMLElement>('[data-enrollment-id="3"]')!;
+      await type(ada.querySelector('textarea')!, 'Try a loop');
+      await submit(ada.querySelector('form')!);
+
+      expect(notificationsServiceMock.threadAnswered).toHaveBeenCalledExactlyOnceWith(7, 3);
+      expect(notificationsServiceMock.markThreadAsRead).not.toHaveBeenCalled();
+      expect(el.querySelector('[data-enrollment-id="3"] .new-badge')).toBeNull();
+      expect(el.querySelector('[data-enrollment-id="4"] .new-badge')).not.toBeNull();
+    });
+
+    it('gives every coach thread an anchor and highlights the one from the URL fragment', async () => {
+      loginAs(Role.Coach);
+      fragment.next('thread-4');
+      commentsServiceMock.getCommentsForCoach.mockReturnValueOnce(
+        of([comment({ id: 1, enrollmentId: 3 }), comment({ id: 2, enrollmentId: 4 })]),
+      );
+      await create();
+
+      expect(el.querySelector('#thread-3')).not.toBeNull();
+      expect(el.querySelector('#thread-4')?.classList).toContain('comment-thread-targeted');
+      expect(el.querySelector('#thread-3')?.classList).not.toContain('comment-thread-targeted');
+    });
+
+    it('reloads the comments when another thread is opened from a notification', async () => {
+      loginAs(Role.Coach);
+      await create();
+
+      fragment.next('thread-4');
+      await render();
+
+      expect(commentsServiceMock.getCommentsForCoach).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('as a student', () => {

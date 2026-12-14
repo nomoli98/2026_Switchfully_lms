@@ -1,12 +1,26 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { CodelabCommentResponse } from '@core/dtos/responses/codelabComments/codelab-comment.response';
 import { CodelabCommentsService } from '@core/services/codelabComments/codelab-comments.service';
 import { AuthService } from '@core/services/auth/auth.service';
 import { Role } from '@core/auth/auth';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import {
+  CommentNotificationsService,
+  threadFragment,
+} from '@core/services/commentNotifications/comment-notifications.service';
 
 export interface CommentThread {
   enrollmentId: number;
@@ -27,6 +41,8 @@ export const MAX_COMMENT_LENGTH = 2000;
 export class CodelabCommentsComponent {
   private readonly _commentsService = inject(CodelabCommentsService);
   private readonly _auth = inject(AuthService);
+  private readonly _notificationsService = inject(CommentNotificationsService);
+  private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly codelabId = input.required<number>();
 
@@ -34,9 +50,12 @@ export class CodelabCommentsComponent {
   protected readonly isCoach = computed(() => this.role() === Role.Coach);
   protected readonly maxLength = MAX_COMMENT_LENGTH;
   protected readonly myThread = MY_THREAD;
+  protected readonly threadFragment = threadFragment;
+
+  protected readonly fragment = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
 
   readonly comments = rxResource({
-    params: () => ({ codelabId: this.codelabId(), role: this.role() }),
+    params: () => ({ codelabId: this.codelabId(), role: this.role(), fragment: this.fragment() }),
     stream: ({ params: { codelabId, role } }) => {
       switch (role) {
         case Role.Coach:
@@ -62,6 +81,47 @@ export class CodelabCommentsComponent {
     }
     return [...threads.values()];
   });
+
+  private readonly _markedAsRead = new Set<string>();
+  private _scrolledTo: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const fragment = this.fragment();
+      if (!fragment || !this.comments.hasValue()) return;
+      this.markOpenedThreadAsRead(fragment, this.comments.value());
+    });
+
+    afterRenderEffect(() => {
+      const fragment = this.fragment();
+      if (!fragment || fragment === this._scrolledTo || this.comments.isLoading()) return;
+
+      const target = this._host.nativeElement.querySelector<HTMLElement>(
+        `#${CSS.escape(fragment)}`,
+      );
+      if (target) {
+        this._scrolledTo = fragment;
+        target.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  protected isUnreadForMe(comment: CodelabCommentResponse): boolean {
+    return !comment.read && comment.writtenByStudent === this.isCoach();
+  }
+
+  private markOpenedThreadAsRead(fragment: string, comments: CodelabCommentResponse[]): void {
+    const unread = comments.filter(
+      (comment) => threadFragment(comment.enrollmentId) === fragment && this.isUnreadForMe(comment),
+    );
+    if (!unread.length) return;
+
+    const enrollmentId = unread[0].enrollmentId;
+    const key = `${enrollmentId}:${Math.max(...unread.map((comment) => comment.id))}`;
+    if (this._markedAsRead.has(key)) return;
+    this._markedAsRead.add(key);
+    this._notificationsService.markThreadAsRead(this.codelabId(), enrollmentId);
+  }
 
   protected readonly drafts = signal<Record<string, string>>({});
   protected readonly sendingKey = signal<string | null>(null);
@@ -98,7 +158,15 @@ export class CodelabCommentsComponent {
     this.error.set(null);
     request.subscribe({
       next: (created) => {
-        this.comments.value.update((comments) => [...(comments ?? []), created]);
+        this.comments.value.update((comments) => [
+          ...(comments ?? []).map((comment) =>
+            comment.enrollmentId === created.enrollmentId && this.isUnreadForMe(comment)
+              ? { ...comment, read: true }
+              : comment,
+          ),
+          created,
+        ]);
+        this._notificationsService.threadAnswered(this.codelabId(), created.enrollmentId);
         this.setDraft(key, '');
         this.sendingKey.set(null);
       },

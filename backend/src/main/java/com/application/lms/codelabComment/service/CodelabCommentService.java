@@ -7,6 +7,7 @@ import com.application.lms.codelab.repository.CodelabRepository;
 import com.application.lms.codelabComment.domain.CodelabComment;
 import com.application.lms.codelabComment.dtos.CodelabCommentRequestDto;
 import com.application.lms.codelabComment.dtos.CodelabCommentResponseDto;
+import com.application.lms.codelabComment.dtos.CommentNotificationResponseDto;
 import com.application.lms.codelabComment.mapper.CodelabCommentMapper;
 import com.application.lms.codelabComment.repository.CodelabCommentRepository;
 import com.application.lms.exception.notFound.CoachNotFoundException;
@@ -21,7 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -87,9 +91,7 @@ public class CodelabCommentService {
                                                               .orElseThrow(() -> new EnrollmentNotFoundException(
                                                                       enrollmentId));
 
-        boolean coachesThisClass = enrollment.getSchoolClass().getCoaches().stream()
-                                             .anyMatch(classCoach -> classCoach.getId().equals(coach.getId()));
-        if (!coachesThisClass) {
+        if (!coaches(enrollment, coachKeycloakId)) {
             throw new AccessDeniedException("Coach " + coachKeycloakId
                                                     + " does not coach the class of enrollment " + enrollmentId);
         }
@@ -97,10 +99,39 @@ public class CodelabCommentService {
         return save(codelab, enrollment, coach, requestDto);
     }
 
+    @Transactional(readOnly = true)
+    public List<CommentNotificationResponseDto> getUnreadNotificationsForStudent(String studentKeycloakId) {
+        return toNotifications(codelabCommentRepository.findUnreadForStudent(studentKeycloakId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<CommentNotificationResponseDto> getUnreadNotificationsForCoach(String coachKeycloakId) {
+        return toNotifications(codelabCommentRepository.findUnreadForCoach(coachKeycloakId));
+    }
+
+    public void markThreadAsRead(String keycloakId, Long codelabId, Long enrollmentId) {
+        ensureCodelabExists(codelabId);
+        ClassEnrollment enrollment = classEnrollmentRepository.findById(enrollmentId)
+                                                              .orElseThrow(() -> new EnrollmentNotFoundException(
+                                                                      enrollmentId));
+
+        if (isStudentOf(enrollment, keycloakId)) {
+            markAsRead(codelabId, enrollment, true);
+        } else if (coaches(enrollment, keycloakId)) {
+            markAsRead(codelabId, enrollment, false);
+        } else {
+            throw new AccessDeniedException("User " + keycloakId
+                                                    + " is neither the student nor a coach of enrollment " + enrollmentId);
+        }
+    }
+
     private CodelabCommentResponseDto save(Codelab codelab,
                                            ClassEnrollment enrollment,
                                            User author,
                                            CodelabCommentRequestDto requestDto) {
+        boolean authorIsStudent = author.getId().equals(enrollment.getStudent().getId());
+        markAsRead(codelab.getId(), enrollment, authorIsStudent);
+
         CodelabComment comment = new CodelabComment(codelab,
                                                     enrollment,
                                                     author,
@@ -113,6 +144,47 @@ public class CodelabCommentService {
         return codelabCommentMapper.toDto(
                 codelabCommentRepository.findAllByCodelab_IdAndClassEnrollment_IdOrderByCreatedAtAscIdAsc(codelabId,
                                                                                                           enrollmentId));
+    }
+
+    private void markAsRead(Long codelabId, ClassEnrollment enrollment, boolean readByStudent) {
+        codelabCommentRepository.findAllByCodelab_IdAndClassEnrollment_IdOrderByCreatedAtAscIdAsc(codelabId,
+                                                                                                  enrollment.getId())
+                                .stream()
+                                .filter(comment -> !comment.isRead())
+                                .filter(comment -> comment.isWrittenByStudent() != readByStudent)
+                                .forEach(CodelabComment::markAsRead);
+    }
+
+    private List<CommentNotificationResponseDto> toNotifications(List<CodelabComment> unreadNewestFirst) {
+        Map<String, List<CodelabComment>> byThread = new LinkedHashMap<>();
+        for (CodelabComment comment : unreadNewestFirst) {
+            String threadKey = comment.getCodelab().getId() + "-" + comment.getClassEnrollment().getId();
+            byThread.computeIfAbsent(threadKey, key -> new ArrayList<>()).add(comment);
+        }
+        return byThread.values().stream()
+                       .map(this::toNotification)
+                       .toList();
+    }
+
+    private CommentNotificationResponseDto toNotification(List<CodelabComment> threadNewestFirst) {
+        CodelabComment latest = threadNewestFirst.getFirst();
+        return new CommentNotificationResponseDto(latest.getCodelab().getId(),
+                                                  latest.getCodelab().getName(),
+                                                  latest.getClassEnrollment().getId(),
+                                                  latest.getClassEnrollment().getStudent().getDisplayName(),
+                                                  threadNewestFirst.size(),
+                                                  latest.getAuthor().getDisplayName(),
+                                                  latest.getContent(),
+                                                  latest.getCreatedAt());
+    }
+
+    private boolean isStudentOf(ClassEnrollment enrollment, String keycloakId) {
+        return enrollment.getStudent().getKeycloakId().equals(keycloakId);
+    }
+
+    private boolean coaches(ClassEnrollment enrollment, String keycloakId) {
+        return enrollment.getSchoolClass().getCoaches().stream()
+                         .anyMatch(classCoach -> keycloakId.equals(classCoach.getKeycloakId()));
     }
 
     private Codelab findCodelab(Long codelabId) {
