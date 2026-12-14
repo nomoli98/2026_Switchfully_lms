@@ -1,6 +1,5 @@
 package com.application.lms.codelabProgress.controller;
 
-import com.application.lms.codelab.dtos.UpdateCodelabNameRequestDto;
 import com.application.lms.codelabProgress.dtos.CodelabProgressResponseDto;
 import com.application.lms.codelabProgress.dtos.CodelabProgressUpdateRequestDto;
 import com.application.lms.codelabProgress.service.CodelabProgressService;

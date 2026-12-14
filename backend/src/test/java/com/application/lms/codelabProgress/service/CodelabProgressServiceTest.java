@@ -177,6 +177,40 @@ class CodelabProgressServiceTest {
         assertThat(codelabProgressService.getAllProgressesByCoach(7L)).isEmpty();
     }
 
+    // ---------- getAllProgressesByCoachKeycloakId ----------
+
+    @Test
+    void getAllProgressesByCoachKeycloakId_mapsEveryProgressOfTheCoachesClasses() {
+        when(codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach"))
+                .thenReturn(List.of(
+                        progress(5L, codelab(100L), CodelabProgressStatusEnum.STUCK),
+                        progress(6L, codelab(101L), CodelabProgressStatusEnum.DONE)));
+
+        List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesByCoachKeycloakId("kc-coach");
+
+        assertThat(result).containsExactly(
+                new CodelabProgressResponseDto(1L, 10L, 100L, "stuck"),
+                new CodelabProgressResponseDto(1L, 10L, 101L, "done"));
+    }
+
+    @Test
+    void getAllProgressesByCoachKeycloakId_passesTheKeycloakIdUnchanged() {
+        codelabProgressService.getAllProgressesByCoachKeycloakId("kc-coach-42");
+
+        verify(codelabProgressRepository)
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach-42");
+    }
+
+    @Test
+    void getAllProgressesByCoachKeycloakId_withoutProgress_returnsEmptyList() {
+        when(codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach"))
+                .thenReturn(List.of());
+
+        assertThat(codelabProgressService.getAllProgressesByCoachKeycloakId("kc-coach")).isEmpty();
+    }
+
     // ---------- getAllProgressesByCodelabs ----------
 
     @Test

@@ -173,7 +173,7 @@ class CodelabProgressControllerIntegrationTest {
                .andExpect(status().isUnauthorized());
     }
 
-    // ---------- GET /progress/mine ----------
+    // ---------- GET /progress/student/mine ----------
 
     @Test
     void getMyCodelabProgress_returnsOnlyTheProgressOfTheLoggedInStudent() throws Exception {
@@ -185,7 +185,7 @@ class CodelabProgressControllerIntegrationTest {
         progress(enroll(persistUser("kc-bob"), java, null), helloWorld, CodelabProgressStatusEnum.STUCK);
         flushAndClear();
 
-        mockMvc.perform(get("/progress/mine").with(studentToken("kc-anna")))
+        mockMvc.perform(get("/progress/student/mine").with(studentToken("kc-anna")))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$", hasSize(2)))
                .andExpect(jsonPath("$[*].studentId", everyItem(is(anna.getId().intValue()))))
@@ -197,20 +197,20 @@ class CodelabProgressControllerIntegrationTest {
         persistUser("kc-anna");
         flushAndClear();
 
-        mockMvc.perform(get("/progress/mine").with(studentToken("kc-anna")))
+        mockMvc.perform(get("/progress/student/mine").with(studentToken("kc-anna")))
                .andExpect(status().isOk())
                .andExpect(content().json("[]"));
     }
 
     @Test
     void getMyCodelabProgress_asCoach_returns403() throws Exception {
-        mockMvc.perform(get("/progress/mine").with(coachToken("kc-coach")))
+        mockMvc.perform(get("/progress/student/mine").with(coachToken("kc-coach")))
                .andExpect(status().isForbidden());
     }
 
     @Test
     void getMyCodelabProgress_withoutToken_returns401() throws Exception {
-        mockMvc.perform(get("/progress/mine"))
+        mockMvc.perform(get("/progress/student/mine"))
                .andExpect(status().isUnauthorized());
     }
 
@@ -269,6 +269,64 @@ class CodelabProgressControllerIntegrationTest {
     void getAllProgressByCoach_asStudent_returns403() throws Exception {
         mockMvc.perform(get("/progress/coach/{id}", 1L).with(studentToken("kc-anna")))
                .andExpect(status().isForbidden());
+    }
+
+    // ---------- GET /progress/coach/mine ----------
+
+    @Test
+    void getMyCoachProgress_returnsProgressOfCurrentStudentsInTheLoggedInCoachesClasses() throws Exception {
+        User coach = persistUser("kc-coach");
+        SchoolClass java = persistClass("Java", coach);
+        SchoolClass dotnet = persistClass(".NET", persistUser("kc-other-coach"));
+        User anna = persistUser("kc-anna");
+        ClassEnrollment annaInJava = enroll(anna, java, null);
+        progress(annaInJava, helloWorld, CodelabProgressStatusEnum.BUSY);
+        progress(annaInJava, fizzBuzz, CodelabProgressStatusEnum.DONE);
+        progress(enroll(persistUser("kc-left"), java, TODAY.minusDays(1)), helloWorld, CodelabProgressStatusEnum.BUSY);
+        progress(enroll(persistUser("kc-bob"), dotnet, null), helloWorld, CodelabProgressStatusEnum.BUSY);
+        flushAndClear();
+
+        mockMvc.perform(get("/progress/coach/mine").with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$", hasSize(2)))
+               .andExpect(jsonPath("$[*].studentId", everyItem(is(anna.getId().intValue()))))
+               .andExpect(jsonPath("$[*].classId", everyItem(is(java.getId().intValue()))))
+               .andExpect(jsonPath("$[*].status", containsInAnyOrder("busy", "done")));
+    }
+
+    @Test
+    void getMyCoachProgress_anotherCoach_doesNotSeeThatClass() throws Exception {
+        User coach = persistUser("kc-coach");
+        persistUser("kc-other-coach");
+        progress(enroll(persistUser("kc-anna"), persistClass("Java", coach), null), helloWorld, CodelabProgressStatusEnum.BUSY);
+        flushAndClear();
+
+        mockMvc.perform(get("/progress/coach/mine").with(coachToken("kc-other-coach")))
+               .andExpect(status().isOk())
+               .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void getMyCoachProgress_coachWithoutClasses_returnsEmptyArray() throws Exception {
+        persistUser("kc-coach");
+        flushAndClear();
+
+        mockMvc.perform(get("/progress/coach/mine").with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void getMyCoachProgress_asStudent_returns403() throws Exception {
+        mockMvc.perform(get("/progress/coach/mine").with(studentToken("kc-anna")))
+               .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getMyCoachProgress_withoutToken_returns401() throws Exception {
+        mockMvc.perform(get("/progress/coach/mine"))
+               .andExpect(status().isUnauthorized());
     }
 
     // ---------- GET /progress/codelab/{id} ----------
@@ -365,7 +423,7 @@ class CodelabProgressControllerIntegrationTest {
             assertThat(p.getClassEnrollment().getSchoolClass().getId()).isEqualTo(java.getId());
         });
 
-        mockMvc.perform(get("/progress/mine").with(studentToken("kc-anna")))
+        mockMvc.perform(get("/progress/student/mine").with(studentToken("kc-anna")))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$", hasSize(2)))
                .andExpect(jsonPath("$[*].status", everyItem(is("not started"))));

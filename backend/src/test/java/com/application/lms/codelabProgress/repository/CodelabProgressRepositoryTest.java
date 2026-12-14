@@ -198,6 +198,79 @@ class CodelabProgressRepositoryTest {
                 .getAllByClassEnrollment_SchoolClass_Coaches_IdAndClassEnrollment_LeftAtIsNull(coach.getId())).isEmpty();
     }
 
+    // ---------- findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull ----------
+
+    @Test
+    void byCoachKeycloakId_returnsProgressOfCurrentStudentsInTheCoachesClasses() {
+        User coach = persistUser("kc-coach");
+        User otherCoach = persistUser("kc-other-coach");
+        SchoolClass java = persistClass("Java", coach);
+        SchoolClass dotnet = persistClass(".NET", otherCoach);
+        ClassEnrollment s1 = enroll(persistUser("kc-s1"), java, null);
+        progress(s1, helloWorld);
+        progress(s1, fizzBuzz);
+        progress(enroll(persistUser("kc-s2"), java, LEFT), helloWorld);
+        progress(enroll(persistUser("kc-s3"), dotnet, null), helloWorld);
+        flushAndClear();
+
+        List<CodelabProgress> result = codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach");
+
+        assertThat(result).extracting(p -> p.getClassEnrollment().getStudent().getKeycloakId())
+                          .containsExactly("kc-s1", "kc-s1");
+        assertThat(result).extracting(p -> p.getCodelab().getName())
+                          .containsExactlyInAnyOrder("Hello world", "FizzBuzz");
+    }
+
+    @Test
+    void byCoachKeycloakId_coachOfSeveralClasses_returnsProgressOfAllOfThem() {
+        User coach = persistUser("kc-coach");
+        progress(enroll(persistUser("kc-s1"), persistClass("Java", coach), null), helloWorld);
+        progress(enroll(persistUser("kc-s2"), persistClass(".NET", coach), null), helloWorld);
+        flushAndClear();
+
+        List<CodelabProgress> result = codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach");
+
+        assertThat(result).extracting(p -> p.getClassEnrollment().getSchoolClass().getName())
+                          .containsExactlyInAnyOrder("Java", ".NET");
+    }
+
+    @Test
+    void byCoachKeycloakId_classWithTwoCoaches_returnsEachProgressOnce() {
+        User coach = persistUser("kc-coach");
+        User coCoach = persistUser("kc-co-coach");
+        progress(enroll(persistUser("kc-s1"), persistClass("Java", coach, coCoach), null), helloWorld);
+        flushAndClear();
+
+        assertThat(codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach"))
+                .hasSize(1);
+        assertThat(codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-co-coach"))
+                .hasSize(1);
+    }
+
+    @Test
+    void byCoachKeycloakId_coachWithoutClasses_returnsEmptyList() {
+        persistUser("kc-coach");
+        progress(enroll(persistUser("kc-s1"), persistClass("Java"), null), helloWorld);
+        flushAndClear();
+
+        assertThat(codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-coach")).isEmpty();
+    }
+
+    @Test
+    void byCoachKeycloakId_unknownKeycloakId_returnsEmptyList() {
+        User coach = persistUser("kc-coach");
+        progress(enroll(persistUser("kc-s1"), persistClass("Java", coach), null), helloWorld);
+        flushAndClear();
+
+        assertThat(codelabProgressRepository
+                .findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull("kc-nobody")).isEmpty();
+    }
+
     // ---------- getAllByCodelab_IdAndClassEnrollment_LeftAtIsNullOrderByClassEnrollment_SchoolClass_NameAsc ----------
 
     @Test
