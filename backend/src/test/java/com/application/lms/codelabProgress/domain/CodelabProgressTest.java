@@ -80,4 +80,25 @@ class CodelabProgressTest {
 
         assertThat(progress.getUpdatedAt()).isEqualTo(LATER);
     }
+
+    @Test
+    void belongsTo_theStudentOfTheEnrollment_isTrue() {
+        CodelabProgress progress = new CodelabProgress(enrollment, codelab, CodelabProgressStatusEnum.BUSY, CREATED);
+
+        assertThat(progress.belongsTo("kc-student")).isTrue();
+    }
+
+    @Test
+    void belongsTo_anotherStudent_isFalse() {
+        CodelabProgress progress = new CodelabProgress(enrollment, codelab, CodelabProgressStatusEnum.BUSY, CREATED);
+
+        assertThat(progress.belongsTo("kc-someone-else")).isFalse();
+    }
+
+    @Test
+    void belongsTo_null_isFalse() {
+        CodelabProgress progress = new CodelabProgress(enrollment, codelab, CodelabProgressStatusEnum.BUSY, CREATED);
+
+        assertThat(progress.belongsTo(null)).isFalse();
+    }
 }

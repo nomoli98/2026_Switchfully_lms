@@ -1,7 +1,9 @@
 package com.application.lms.codelabProgress.service;
 
 import com.application.lms.classEnrollment.domain.ClassEnrollment;
+import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
 import com.application.lms.codelab.domain.Codelab;
+import com.application.lms.codelab.repository.CodelabRepository;
 import com.application.lms.codelabProgress.domain.CodelabProgress;
 import com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum;
 import com.application.lms.codelabProgress.dtos.CodelabProgressResponseDto;
@@ -10,6 +12,8 @@ import com.application.lms.codelabProgress.mapper.CodelabProgressMapper;
 import com.application.lms.codelabProgress.repository.CodelabProgressRepository;
 import com.application.lms.exception.notFound.CodelabProgressNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.schoolClass.repository.SchoolClassRepository;
+import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
 import com.application.lms.user.domain.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Clock;
@@ -44,6 +49,18 @@ class CodelabProgressServiceTest {
     @Mock
     private CodelabProgressRepository codelabProgressRepository;
 
+    @Mock
+    private CodelabRepository codelabRepository;
+
+    @Mock
+    private ClassEnrollmentRepository classEnrollmentRepository;
+
+    @Mock
+    private SchoolClassRepository schoolClassRepository;
+
+    @Mock
+    private SchoolClassCourseRepository schoolClassCourseRepository;
+
     private CodelabProgressService codelabProgressService;
 
     private ClassEnrollment enrollment;
@@ -52,7 +69,13 @@ class CodelabProgressServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
         // the mapper has no state, so the real one is used instead of a mock
-        codelabProgressService = new CodelabProgressService(codelabProgressRepository, new CodelabProgressMapper(), clock);
+        codelabProgressService = new CodelabProgressService(codelabRepository,
+                                                            codelabProgressRepository,
+                                                            classEnrollmentRepository,
+                                                            schoolClassRepository,
+                                                            schoolClassCourseRepository,
+                                                            new CodelabProgressMapper(),
+                                                            clock);
         enrollment = enrollment(1L, 10L);
     }
 
@@ -80,9 +103,9 @@ class CodelabProgressServiceTest {
         when(codelabProgressRepository.findById(5L)).thenReturn(Optional.of(progress));
 
         CodelabProgressResponseDto result = codelabProgressService.updateCodelabProgress(
-                5L, new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.STUCK));
+                5L, "kc-1", new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.STUCK));
 
-        assertThat(result).isEqualTo(new CodelabProgressResponseDto(1L, 10L, 100L, "stuck"));
+        assertThat(result).isEqualTo(new CodelabProgressResponseDto(5L, 1L, 10L, 100L, "STUCK"));
         assertThat(progress.getStatus()).isEqualTo(CodelabProgressStatusEnum.STUCK);
     }
 
@@ -91,7 +114,7 @@ class CodelabProgressServiceTest {
         CodelabProgress progress = progress(5L, codelab(100L), CodelabProgressStatusEnum.BUSY);
         when(codelabProgressRepository.findById(5L)).thenReturn(Optional.of(progress));
 
-        codelabProgressService.updateCodelabProgress(5L, new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE));
+        codelabProgressService.updateCodelabProgress(5L, "kc-1", new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE));
 
         assertThat(progress.getUpdatedAt()).isEqualTo(NOW);
     }
@@ -101,9 +124,22 @@ class CodelabProgressServiceTest {
         CodelabProgress progress = progress(5L, codelab(100L), CodelabProgressStatusEnum.BUSY);
         when(codelabProgressRepository.findById(5L)).thenReturn(Optional.of(progress));
 
-        codelabProgressService.updateCodelabProgress(5L, new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE));
+        codelabProgressService.updateCodelabProgress(5L, "kc-1", new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE));
 
         verify(codelabProgressRepository, never()).save(any());
+    }
+
+    @Test
+    void updateCodelabProgress_progressOfAnotherStudent_throwsAccessDeniedAndChangesNothing() {
+        CodelabProgress progress = progress(5L, codelab(100L), CodelabProgressStatusEnum.BUSY);
+        when(codelabProgressRepository.findById(5L)).thenReturn(Optional.of(progress));
+
+        assertThatThrownBy(() -> codelabProgressService.updateCodelabProgress(
+                5L, "kc-someone-else", new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE)))
+                .isInstanceOf(AccessDeniedException.class);
+
+        assertThat(progress.getStatus()).isEqualTo(CodelabProgressStatusEnum.BUSY);
+        assertThat(progress.getUpdatedAt()).isEqualTo(YESTERDAY);
     }
 
     @Test
@@ -111,7 +147,7 @@ class CodelabProgressServiceTest {
         when(codelabProgressRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> codelabProgressService.updateCodelabProgress(
-                99L, new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE)))
+                99L, "kc-1", new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE)))
                 .isInstanceOf(CodelabProgressNotFoundException.class)
                 .hasMessage("No codelab progress was found for id: 99");
     }
@@ -127,8 +163,8 @@ class CodelabProgressServiceTest {
         List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesByStudent(1L);
 
         assertThat(result).containsExactly(
-                new CodelabProgressResponseDto(1L, 10L, 100L, "done"),
-                new CodelabProgressResponseDto(1L, 10L, 101L, "busy"));
+                new CodelabProgressResponseDto(5L, 1L, 10L, 100L, "DONE"),
+                new CodelabProgressResponseDto(6L, 1L, 10L, 101L, "BUSY"));
     }
 
     @Test
@@ -147,7 +183,7 @@ class CodelabProgressServiceTest {
 
         List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesByStudentKeycloakId("kc-student");
 
-        assertThat(result).containsExactly(new CodelabProgressResponseDto(1L, 10L, 100L, "feedback needed"));
+        assertThat(result).containsExactly(new CodelabProgressResponseDto(5L, 1L, 10L, 100L, "FEEDBACK_NEEDED"));
     }
 
     @Test
@@ -166,7 +202,7 @@ class CodelabProgressServiceTest {
 
         List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesByCoach(7L);
 
-        assertThat(result).containsExactly(new CodelabProgressResponseDto(1L, 10L, 100L, "testing"));
+        assertThat(result).containsExactly(new CodelabProgressResponseDto(5L, 1L, 10L, 100L, "TESTING"));
     }
 
     @Test
@@ -190,8 +226,8 @@ class CodelabProgressServiceTest {
         List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesByCoachKeycloakId("kc-coach");
 
         assertThat(result).containsExactly(
-                new CodelabProgressResponseDto(1L, 10L, 100L, "stuck"),
-                new CodelabProgressResponseDto(1L, 10L, 101L, "done"));
+                new CodelabProgressResponseDto(5L, 1L, 10L, 100L, "STUCK"),
+                new CodelabProgressResponseDto(6L, 1L, 10L, 101L, "DONE"));
     }
 
     @Test
@@ -226,8 +262,8 @@ class CodelabProgressServiceTest {
         List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesByCodelabs(100L);
 
         assertThat(result).containsExactly(
-                new CodelabProgressResponseDto(2L, 11L, 100L, "refactoring"),
-                new CodelabProgressResponseDto(1L, 10L, 100L, "not started"));
+                new CodelabProgressResponseDto(null, 2L, 11L, 100L, "REFACTORING"),
+                new CodelabProgressResponseDto(null, 1L, 10L, 100L, "NOT_STARTED"));
     }
 
     @Test
@@ -251,8 +287,8 @@ class CodelabProgressServiceTest {
         List<CodelabProgressResponseDto> result = codelabProgressService.getAllProgressesBySchoolClass(10L);
 
         assertThat(result).containsExactly(
-                new CodelabProgressResponseDto(1L, 10L, 100L, "done"),
-                new CodelabProgressResponseDto(1L, 10L, 101L, "stuck"));
+                new CodelabProgressResponseDto(5L, 1L, 10L, 100L, "DONE"),
+                new CodelabProgressResponseDto(6L, 1L, 10L, 101L, "STUCK"));
     }
 
     @Test

@@ -31,6 +31,7 @@ public interface CodelabProgressRepository extends JpaRepository<CodelabProgress
        JOIN cp.classEnrollment e
        JOIN cp.codelab c
        WHERE e.schoolClass.id = :classId
+         AND e.leftAt IS NULL
          AND cp.status = :status
        GROUP BY e.student.id, c.subModule.id
        """)
@@ -45,6 +46,7 @@ public interface CodelabProgressRepository extends JpaRepository<CodelabProgress
        JOIN cp.codelab c
        WHERE e.schoolClass.id = :classId
          AND e.student.id = :studentId
+         AND e.leftAt IS NULL
          AND cp.status = :status
        GROUP BY e.student.id, c.subModule.id
        """)

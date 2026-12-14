@@ -44,10 +44,13 @@ export class CodelabProgressesService {
     );
   }
 
-  public updateCodelabProgressStatus(codelabProcessId: number, request: UpdateCodelabProgressRequest){
-    return this._http.get<CodelabProgressResponse[]>(
-      `${environment.BACKEND_URL}/${codelabProcessId.toString()}/edit`,
+  public updateCodelabProgressStatus(
+    codelabProgressId: number,
+    request: UpdateCodelabProgressRequest,
+  ) {
+    return this._http.put<CodelabProgressResponse>(
+      `${environment.BACKEND_URL}/progress/${codelabProgressId.toString()}/edit`,
+      request,
     );
   }
-
 }

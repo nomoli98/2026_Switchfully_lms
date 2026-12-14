@@ -266,6 +266,19 @@ class CodelabServiceTest {
     }
 
     @Test
+    void getAllCodelabBySchoolClass_moduleSharedByTwoCourses_returnsEachCodelabOnce() {
+        Codelab helloWorld = codelabWithId(7L, "Hello world", 1L);
+        Codelab fizzBuzz = codelabWithId(8L, "FizzBuzz", 2L);
+        // the query returns a codelab once per course its module is in
+        when(codelabRepository.findAllBySchoolClassId(10L))
+                .thenReturn(List.of(helloWorld, fizzBuzz, helloWorld, fizzBuzz));
+
+        List<Codelab> result = codelabService.getAllCodelabBySchoolClass(10L);
+
+        assertThat(result).containsExactly(helloWorld, fizzBuzz);
+    }
+
+    @Test
     void getAllCodelabBySchoolClass_classWithoutCodelabs_returnsEmptyList() {
         when(codelabRepository.findAllBySchoolClassId(10L)).thenReturn(List.of());
 

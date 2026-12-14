@@ -94,10 +94,11 @@ class CodelabProgressControllerIntegrationTest {
                                                          .content(statusBody("BUSY")))
                .andExpect(status().isOk())
                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+               .andExpect(jsonPath("$.progressId").value(progress.getId()))
                .andExpect(jsonPath("$.studentId").value(anna.getId()))
                .andExpect(jsonPath("$.classId").value(java.getId()))
                .andExpect(jsonPath("$.codelabId").value(helloWorld.getId()))
-               .andExpect(jsonPath("$.status").value("busy"));
+               .andExpect(jsonPath("$.status").value("BUSY"));
     }
 
     @Test
@@ -115,6 +116,23 @@ class CodelabProgressControllerIntegrationTest {
         CodelabProgress stored = entityManager.find(CodelabProgress.class, progress.getId());
         assertThat(stored.getStatus()).isEqualTo(CodelabProgressStatusEnum.FEEDBACK_NEEDED);
         assertThat(stored.getUpdatedAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void updateCodelabProgress_progressOfAnotherStudent_returns403AndKeepsTheStatus() throws Exception {
+        CodelabProgress progress = progress(enroll(persistUser("kc-anna"), persistClass("Java"), null),
+                                            helloWorld, CodelabProgressStatusEnum.NOT_STARTED);
+        persistUser("kc-bob");
+        flushAndClear();
+
+        mockMvc.perform(put(UPDATE_URL, progress.getId()).with(studentToken("kc-bob"))
+                                                         .contentType(MediaType.APPLICATION_JSON)
+                                                         .content(statusBody("DONE")))
+               .andExpect(status().isForbidden());
+        flushAndClear();
+
+        assertThat(entityManager.find(CodelabProgress.class, progress.getId()).getStatus())
+                .isEqualTo(CodelabProgressStatusEnum.NOT_STARTED);
     }
 
     @Test
@@ -189,7 +207,7 @@ class CodelabProgressControllerIntegrationTest {
                .andExpect(status().isOk())
                .andExpect(jsonPath("$", hasSize(2)))
                .andExpect(jsonPath("$[*].studentId", everyItem(is(anna.getId().intValue()))))
-               .andExpect(jsonPath("$[*].status", containsInAnyOrder("done", "busy")));
+               .andExpect(jsonPath("$[*].status", containsInAnyOrder("DONE", "BUSY")));
     }
 
     @Test
@@ -229,7 +247,7 @@ class CodelabProgressControllerIntegrationTest {
                .andExpect(jsonPath("$", hasSize(1)))
                .andExpect(jsonPath("$[0].studentId").value(anna.getId()))
                .andExpect(jsonPath("$[0].codelabId").value(helloWorld.getId()))
-               .andExpect(jsonPath("$[0].status").value("testing"));
+               .andExpect(jsonPath("$[0].status").value("TESTING"));
     }
 
     @Test
@@ -292,7 +310,7 @@ class CodelabProgressControllerIntegrationTest {
                .andExpect(jsonPath("$", hasSize(2)))
                .andExpect(jsonPath("$[*].studentId", everyItem(is(anna.getId().intValue()))))
                .andExpect(jsonPath("$[*].classId", everyItem(is(java.getId().intValue()))))
-               .andExpect(jsonPath("$[*].status", containsInAnyOrder("busy", "done")));
+               .andExpect(jsonPath("$[*].status", containsInAnyOrder("BUSY", "DONE")));
     }
 
     @Test
@@ -344,9 +362,9 @@ class CodelabProgressControllerIntegrationTest {
                .andExpect(status().isOk())
                .andExpect(jsonPath("$", hasSize(2)))
                .andExpect(jsonPath("$[0].studentId").value(inJava.getId()))
-               .andExpect(jsonPath("$[0].status").value("stuck"))
+               .andExpect(jsonPath("$[0].status").value("STUCK"))
                .andExpect(jsonPath("$[1].studentId").value(inPython.getId()))
-               .andExpect(jsonPath("$[1].status").value("done"));
+               .andExpect(jsonPath("$[1].status").value("DONE"));
     }
 
     @Test
@@ -426,7 +444,7 @@ class CodelabProgressControllerIntegrationTest {
         mockMvc.perform(get("/progress/student/mine").with(studentToken("kc-anna")))
                .andExpect(status().isOk())
                .andExpect(jsonPath("$", hasSize(2)))
-               .andExpect(jsonPath("$[*].status", everyItem(is("not started"))));
+               .andExpect(jsonPath("$[*].status", everyItem(is("NOT_STARTED"))));
     }
 
     // ---------- helpers ----------
