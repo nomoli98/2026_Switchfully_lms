@@ -80,9 +80,7 @@ public class ClassEnrollmentService {
         }
         current.ifPresent(enrollment -> enrollment.leave(today));
 
-        ClassEnrollment classEnrollment = new ClassEnrollment(student, schoolClass, today, null);
-
-        classEnrollmentRepository.save(
+        ClassEnrollment classEnrollment = classEnrollmentRepository.save(
                 new ClassEnrollment(student, schoolClass, today, null));
 
         List<Codelab> codelabs = codelabService.getAllCodelabBySchoolClass(schoolClass.getId());
