@@ -4,6 +4,9 @@ import com.application.lms.classEnrollment.domain.ClassEnrollment;
 import com.application.lms.classEnrollment.dtos.ClassEnrollmentResponseDto;
 import com.application.lms.classEnrollment.mapper.ClassEnrollmentMapper;
 import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
+import com.application.lms.codelab.domain.Codelab;
+import com.application.lms.codelab.service.CodelabService;
+import com.application.lms.codelabProgress.service.CodelabProgressService;
 import com.application.lms.exception.ConflictException;
 import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.StudentNotFoundException;
@@ -25,11 +28,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -49,6 +54,12 @@ class ClassEnrollmentServiceTest {
     @Mock
     private ClassEnrollmentRepository classEnrollmentRepository;
 
+    @Mock
+    private CodelabProgressService codelabProgressService;
+
+    @Mock
+    private CodelabService codelabService;
+
     private ClassEnrollmentService classEnrollmentService;
 
     private User student;
@@ -60,6 +71,8 @@ class ClassEnrollmentServiceTest {
         classEnrollmentService = new ClassEnrollmentService(userRepository,
                                                             schoolClassRepository,
                                                             classEnrollmentRepository,
+                                                            codelabProgressService,
+                                                            codelabService,
                                                             new ClassEnrollmentMapper(new SchoolClassMapper()),
                                                             clock);
         student = new User(1L, KEYCLOAK_ID, "anna@example.com", "Anna");
@@ -161,6 +174,78 @@ class ClassEnrollmentServiceTest {
 
         assertThatThrownBy(() -> classEnrollmentService.enrollStudent(KEYCLOAK_ID, 99L))
                 .isInstanceOf(ClassNotFoundException.class);
+    }
+
+    // ---------- enrollStudent: codelab progress ----------
+
+    @Test
+    void enrollStudent_createsAProgressForEveryCodelabOfTheClass() {
+        SchoolClass java = classWithId(10L, "Java", TODAY.plusDays(30));
+        givenStudentAndClass(java);
+        when(classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(KEYCLOAK_ID)).thenReturn(Optional.empty());
+        when(classEnrollmentRepository.save(any(ClassEnrollment.class))).thenAnswer(call -> call.getArgument(0));
+        Codelab helloWorld = new Codelab("Hello world", null, 1L);
+        Codelab fizzBuzz = new Codelab("FizzBuzz", null, 2L);
+        when(codelabService.getAllCodelabBySchoolClass(10L)).thenReturn(List.of(helloWorld, fizzBuzz));
+
+        classEnrollmentService.enrollStudent(KEYCLOAK_ID, 10L);
+
+        ArgumentCaptor<ClassEnrollment> saved = ArgumentCaptor.forClass(ClassEnrollment.class);
+        verify(classEnrollmentRepository).save(saved.capture());
+        verify(codelabProgressService).createCodelabsProgress(saved.getValue(), helloWorld);
+        verify(codelabProgressService).createCodelabsProgress(saved.getValue(), fizzBuzz);
+    }
+
+    @Test
+    void enrollStudent_savesTheEnrollmentBeforeCreatingTheProgress() {
+        SchoolClass java = classWithId(10L, "Java", TODAY.plusDays(30));
+        givenStudentAndClass(java);
+        when(classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(KEYCLOAK_ID)).thenReturn(Optional.empty());
+        when(classEnrollmentRepository.save(any(ClassEnrollment.class))).thenAnswer(call -> call.getArgument(0));
+        Codelab helloWorld = new Codelab("Hello world", null, 1L);
+        when(codelabService.getAllCodelabBySchoolClass(10L)).thenReturn(List.of(helloWorld));
+
+        classEnrollmentService.enrollStudent(KEYCLOAK_ID, 10L);
+
+        var order = inOrder(classEnrollmentRepository, codelabProgressService);
+        order.verify(classEnrollmentRepository).save(any(ClassEnrollment.class));
+        order.verify(codelabProgressService).createCodelabsProgress(any(ClassEnrollment.class), any(Codelab.class));
+    }
+
+    @Test
+    void enrollStudent_classWithoutCodelabs_createsNoProgress() {
+        SchoolClass java = classWithId(10L, "Java", TODAY.plusDays(30));
+        givenStudentAndClass(java);
+        when(classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(KEYCLOAK_ID)).thenReturn(Optional.empty());
+        when(classEnrollmentRepository.save(any(ClassEnrollment.class))).thenAnswer(call -> call.getArgument(0));
+        when(codelabService.getAllCodelabBySchoolClass(10L)).thenReturn(List.of());
+
+        classEnrollmentService.enrollStudent(KEYCLOAK_ID, 10L);
+
+        verify(codelabProgressService, never()).createCodelabsProgress(any(), any());
+    }
+
+    @Test
+    void enrollStudent_sameClassAgain_createsNoNewProgress() {
+        SchoolClass java = classWithId(10L, "Java", TODAY.plusDays(30));
+        givenStudentAndClass(java);
+        when(classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(KEYCLOAK_ID))
+                .thenReturn(Optional.of(enrollmentWithId(5L, java, null)));
+
+        classEnrollmentService.enrollStudent(KEYCLOAK_ID, 10L);
+
+        verify(codelabService, never()).getAllCodelabBySchoolClass(any());
+        verify(codelabProgressService, never()).createCodelabsProgress(any(), any());
+    }
+
+    @Test
+    void enrollStudent_classAlreadyStarted_createsNoProgress() {
+        givenStudentAndClass(classWithId(10L, "Started", TODAY));
+
+        assertThatThrownBy(() -> classEnrollmentService.enrollStudent(KEYCLOAK_ID, 10L))
+                .isInstanceOf(ConflictException.class);
+
+        verify(codelabProgressService, never()).createCodelabsProgress(any(), any());
     }
 
     private void givenStudentAndClass(SchoolClass schoolClass) {

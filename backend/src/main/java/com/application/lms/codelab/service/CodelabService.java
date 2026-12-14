@@ -45,6 +45,12 @@ public class CodelabService {
 
     }
 
+    public List<Codelab> getAllCodelabBySchoolClass(Long schoolClassId) {
+        return codelabRepository.findAllBySchoolClassId(schoolClassId).stream()
+                                .distinct()
+                                .toList();
+    }
+
     public List<CodelabResponseDto> getAllCodelabs() {
         List<Codelab> codelabs = codelabRepository.findAll(Sort.by("name"));
         return codelabMapper.toDto(codelabs);
