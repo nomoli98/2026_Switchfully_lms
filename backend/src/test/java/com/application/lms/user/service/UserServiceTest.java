@@ -58,6 +58,17 @@ class UserServiceTest {
     }
 
     @Test
+    void getOrCreateUser_whenKeycloakSendsNoEmail_keepsTheStoredEmail() {
+        User existing = new User("kc-anna", "anna@example.com", "Anna");
+        when(userRepository.findByKeycloakId("kc-anna")).thenReturn(Optional.of(existing));
+
+        UserResponseDto result = userService.getOrCreateUser(new UserKeycloakDto("kc-anna", null, "Anna"));
+
+        assertThat(result.email()).isEqualTo("anna@example.com");
+        assertThat(existing.getEmail()).isEqualTo("anna@example.com");
+    }
+
+    @Test
     void getOrCreateUser_whenEmailChangedInKeycloak_updatesStoredEmail() {
         User existing = new User("kc-anna", "old@example.com", "Anna");
         when(userRepository.findByKeycloakId("kc-anna")).thenReturn(Optional.of(existing));

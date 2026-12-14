@@ -2,6 +2,8 @@ package com.application.lms.learningModule.mapper;
 
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.learningModule.dtos.LearningModuleResponseDto;
+import com.application.lms.learningModule.dtos.LearningModuleListingResponseDto;
+import com.application.lms.learningModule.dtos.LearningModuleSummaryResponseDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -33,5 +35,19 @@ class LearningModuleMapperTest {
         LearningModule module = new LearningModule(name);
         ReflectionTestUtils.setField(module, "id", id);
         return module;
+    }
+
+    @Test
+    void toSummaryDto_addsTheGivenSubModuleCountAndPosition() {
+        LearningModuleSummaryResponseDto result = mapper.toSummaryDto(moduleWithId(3L, "OOP"), 4L, 2L);
+
+        assertThat(result).isEqualTo(new LearningModuleSummaryResponseDto(3L, "OOP", 4L, 2L));
+    }
+
+    @Test
+    void toListingDto_addsTheGivenSubModuleCount() {
+        LearningModuleListingResponseDto result = mapper.toListingDto(moduleWithId(3L, "OOP"), 0L);
+
+        assertThat(result).isEqualTo(new LearningModuleListingResponseDto(3L, "OOP", 0L));
     }
 }

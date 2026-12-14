@@ -5,6 +5,7 @@ import com.application.lms.codelab.dtos.CodelabRequestDto;
 import com.application.lms.codelab.dtos.CodelabResponseDto;
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.subModule.domain.SubModule;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -56,5 +57,16 @@ class CodelabMapperTest {
         Codelab codelab = new Codelab(name, subModule, position);
         ReflectionTestUtils.setField(codelab, "id", id);
         return codelab;
+    }
+
+    @Test
+    void toDto_list_mapsEveryCodelabAndKeepsTheOrder() {
+        List<CodelabResponseDto> result = mapper.toDto(List.of(
+                codelabWithId(8L, "Loops", VARIABLES, 2L),
+                codelabWithId(7L, "Hello world", null, null)));
+
+        assertThat(result).containsExactly(
+                new CodelabResponseDto(8L, "Loops", 2L),
+                new CodelabResponseDto(7L, "Hello world", null));
     }
 }

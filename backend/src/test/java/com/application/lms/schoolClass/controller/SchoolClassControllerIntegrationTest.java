@@ -31,6 +31,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -412,6 +413,112 @@ class SchoolClassControllerIntegrationTest {
 
     private long countClasses() {
         return entityManager.createQuery("select count(c) from SchoolClass c", Long.class).getSingleResult();
+    }
+
+    // ---------- GET /classes/all ----------
+
+    @Test
+    void getAllClasses_asCoach_returnsEveryClassByStartDateWithCountsAndStatus() throws Exception {
+        User coach = persistUser("kc-coach");
+        User other = persistUser("kc-other");
+        persistClass("Future", TODAY.plusDays(1), TODAY.plusMonths(6), Set.of(other), Set.of());
+        persistClass("Past", TODAY.minusMonths(6), TODAY.minusDays(1), Set.of(coach, other),
+                     Set.of(persistCourse("Java"), persistCourse("SQL")));
+        persistClass("Active", TODAY.minusDays(1), TODAY.plusMonths(1), Set.of(), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/all").with(coachToken("kc-coach")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$[*].name", contains("Past", "Active", "Future")))
+               .andExpect(jsonPath("$[*].status", contains("PAST", "ACTIVE", "FUTURE")))
+               .andExpect(jsonPath("$[*].coachCount", contains(2, 0, 1)))
+               .andExpect(jsonPath("$[*].courseCount", contains(2, 0, 0)))
+               .andExpect(jsonPath("$[*].studentCount", contains(0, 0, 0)));
+    }
+
+    @Test
+    void getAllClasses_asStudent_returns403() throws Exception {
+        mockMvc.perform(get("/classes/all").with(studentToken("kc-student")))
+               .andExpect(status().isForbidden());
+    }
+
+    // ---------- GET /classes/{id} ----------
+
+    @Test
+    void getClass_asStudent_returnsTheClassWithItsCoaches() throws Exception {
+        User coach = persistUser("kc-coach");
+        SchoolClass java = persistClass("Java 2026", TODAY, TODAY.plusMonths(6), Set.of(coach), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(get("/classes/{id}", java.getId()).with(studentToken("kc-student")))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.id").value(java.getId()))
+               .andExpect(jsonPath("$.name").value("Java 2026"))
+               .andExpect(jsonPath("$.startDate").value(TODAY.toString()))
+               .andExpect(jsonPath("$.coaches[*].displayName", contains("kc-coach")));
+    }
+
+    @Test
+    void getClass_unknownId_returns404() throws Exception {
+        mockMvc.perform(get("/classes/{id}", 999_999L).with(coachToken("kc-coach")))
+               .andExpect(status().isNotFound());
+    }
+
+    // ---------- PUT /classes/{id} ----------
+
+    @Test
+    void updateClass_asCoach_renamesTheClassWithTheTrimmedName() throws Exception {
+        SchoolClass java = persistClass("Old name", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(put("/classes/{id}", java.getId()).with(coachToken("kc-coach"))
+                                                          .contentType(MediaType.APPLICATION_JSON)
+                                                          .content("""
+                                                                  { "name": "  New name  " }
+                                                                  """))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.name").value("New name"));
+
+        flushAndClear();
+        assertThat(entityManager.find(SchoolClass.class, java.getId()).getName()).isEqualTo("New name");
+    }
+
+    @Test
+    void updateClass_withBlankName_returns400() throws Exception {
+        SchoolClass java = persistClass("Java", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(put("/classes/{id}", java.getId()).with(coachToken("kc-coach"))
+                                                          .contentType(MediaType.APPLICATION_JSON)
+                                                          .content("""
+                                                                  { "name": "   " }
+                                                                  """))
+               .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateClass_unknownId_returns404() throws Exception {
+        mockMvc.perform(put("/classes/{id}", 999_999L).with(coachToken("kc-coach"))
+                                                      .contentType(MediaType.APPLICATION_JSON)
+                                                      .content("""
+                                                              { "name": "Name" }
+                                                              """))
+               .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateClass_asStudent_returns403AndKeepsTheName() throws Exception {
+        SchoolClass java = persistClass("Java", TODAY, TODAY.plusMonths(6), Set.of(), Set.of());
+        flushAndClear();
+
+        mockMvc.perform(put("/classes/{id}", java.getId()).with(studentToken("kc-student"))
+                                                          .contentType(MediaType.APPLICATION_JSON)
+                                                          .content("""
+                                                                  { "name": "Hacked" }
+                                                                  """))
+               .andExpect(status().isForbidden());
+
+        assertThat(entityManager.find(SchoolClass.class, java.getId()).getName()).isEqualTo("Java");
     }
 
     private RequestPostProcessor coachToken(String keycloakId) {
