@@ -4,5 +4,8 @@
     [items]="items()"
     [loadError]="!!classes.error()"
     emptyText="No class yet."
+    [filterable]="true"
+    [createLink]="['/classes', 'new']"
+    createLabel="New class"
   />
 </div>

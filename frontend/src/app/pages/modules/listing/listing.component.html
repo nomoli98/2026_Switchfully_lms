@@ -4,5 +4,8 @@
     [items]="items()"
     [loadError]="!!learningModules.error()"
     emptyText="No modules yet."
+    [filterable]="true"
+    [createLink]="['/modules', 'new']"
+    createLabel="New module"
   />
 </div>
