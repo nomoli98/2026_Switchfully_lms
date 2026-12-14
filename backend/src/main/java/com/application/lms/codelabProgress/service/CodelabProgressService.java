@@ -15,6 +15,7 @@ import com.application.lms.exception.notFound.EnrollmentNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -64,11 +65,17 @@ public class CodelabProgressService {
     }
 
     public CodelabProgressResponseDto updateCodelabProgress(Long codelabProgressId,
+                                                            String studentKeycloakId,
                                                             CodelabProgressUpdateRequestDto requestDto) {
-        CodelabProgress existingCodelabProgress = codelabProgressRepository.findById(
-                                                                                   codelabProgressId)
-                                                                           .orElseThrow(() -> new CodelabProgressNotFoundException(
-                                                                                   codelabProgressId));
+        CodelabProgress existingCodelabProgress = codelabProgressRepository
+                .findById(codelabProgressId)
+                .orElseThrow(() -> new CodelabProgressNotFoundException(codelabProgressId));
+
+        if (!existingCodelabProgress.belongsTo(studentKeycloakId)) {
+            throw new AccessDeniedException("Student " + studentKeycloakId
+                                            + " cannot change codelab progress " + codelabProgressId);
+        }
+
         existingCodelabProgress.changeStatus(requestDto.statusEnum(), LocalDateTime.now(clock));
         return codelabProgressMapper.toDto(existingCodelabProgress);
     }

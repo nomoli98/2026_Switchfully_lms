@@ -1,9 +1,9 @@
 export enum CodelabProgressStatusEnum {
-  NOT_STARTED = 'not started',
-  BUSY = 'busy',
-  TESTING = 'testing',
-  REFACTORING = 'refactoring',
-  STUCK = 'stuck',
-  FEEDBACK_NEEDED = 'feedback needed',
-  DONE = 'done',
+  NOT_STARTED = 'NOT_STARTED',
+  BUSY = 'BUSY',
+  TESTING = 'TESTING',
+  REFACTORING = 'REFACTORING',
+  STUCK = 'STUCK',
+  FEEDBACK_NEEDED = 'FEEDBACK_NEEDED',
+  DONE = 'DONE',
 }

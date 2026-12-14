@@ -1,19 +1,13 @@
 package com.application.lms.codelabProgress.controller;
 
+import com.application.lms.codelabProgress.dtos.ClassProgressDto;
 import com.application.lms.codelabProgress.dtos.CodelabProgressResponseDto;
 import com.application.lms.codelabProgress.dtos.CodelabProgressUpdateRequestDto;
+import com.application.lms.codelabProgress.dtos.StudentProgressOverviewDto;
 import com.application.lms.codelabProgress.service.CodelabProgressService;
 import com.application.lms.user.dtos.UserKeycloakDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
-
-import com.application.lms.codelabProgress.dtos.ClassProgressDto;
-import com.application.lms.codelabProgress.dtos.StudentProgressOverviewDto;
-import com.application.lms.codelabProgress.service.CodelabProgressService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -35,10 +29,12 @@ public class CodelabProgressController {
     @PreAuthorize("hasAuthority('student')")
     @ResponseStatus(HttpStatus.OK)
     public CodelabProgressResponseDto updateCodelabProgress(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable("id") Long codelabProgressId,
-            @Valid @RequestBody
-            CodelabProgressUpdateRequestDto updateDto) {
-        return codelabProgressService.updateCodelabProgress(codelabProgressId, updateDto);
+            @Valid @RequestBody CodelabProgressUpdateRequestDto updateDto) {
+        return codelabProgressService.updateCodelabProgress(codelabProgressId,
+                                                            UserKeycloakDto.from(jwt).keycloakId(),
+                                                            updateDto);
     }
 
     @GetMapping(path = "student/mine")

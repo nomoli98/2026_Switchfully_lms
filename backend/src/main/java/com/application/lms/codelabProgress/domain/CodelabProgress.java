@@ -64,4 +64,8 @@ public class CodelabProgress {
         this.status = status;
         this.updatedAt = updatedAt;
     }
+
+    public boolean belongsTo(String studentKeycloakId) {
+        return classEnrollment.getStudent().getKeycloakId().equals(studentKeycloakId);
+    }
 }

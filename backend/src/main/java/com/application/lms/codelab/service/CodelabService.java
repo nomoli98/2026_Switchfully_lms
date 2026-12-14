@@ -46,7 +46,9 @@ public class CodelabService {
     }
 
     public List<Codelab> getAllCodelabBySchoolClass(Long schoolClassId) {
-        return codelabRepository.findAllBySchoolClassId(schoolClassId);
+        return codelabRepository.findAllBySchoolClassId(schoolClassId).stream()
+                                .distinct()
+                                .toList();
     }
 
     public List<CodelabResponseDto> getAllCodelabs() {
