@@ -61,16 +61,20 @@ public class ClassEnrollmentService {
      */
     public ClassEnrollmentResponseDto enrollStudent(String studentKeycloakId, Long classId) {
         User student = userRepository.findByKeycloakId(studentKeycloakId)
-                                     .orElseThrow(() -> new StudentNotFoundException(studentKeycloakId));
+                                     .orElseThrow(() -> new StudentNotFoundException(
+                                             studentKeycloakId));
         SchoolClass schoolClass = schoolClassRepository.findById(classId)
-                                                       .orElseThrow(() -> new ClassNotFoundException(classId));
+                                                       .orElseThrow(() -> new ClassNotFoundException(
+                                                               classId));
         LocalDate today = LocalDate.now(clock);
 
         if (!schoolClass.getStartDate().isAfter(today)) {
             throw new ConflictException("Class " + classId + " has already started");
         }
 
-        Optional<ClassEnrollment> current = classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(studentKeycloakId);
+        Optional<ClassEnrollment> current
+                = classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(
+                studentKeycloakId);
         if (current.isPresent() && current.get().getSchoolClass().getId().equals(classId)) {
             return classEnrollmentMapper.toDto(current.get());
         }
@@ -78,11 +82,14 @@ public class ClassEnrollmentService {
 
         ClassEnrollment classEnrollment = new ClassEnrollment(student, schoolClass, today, null);
 
+        classEnrollmentRepository.save(
+                new ClassEnrollment(student, schoolClass, today, null));
+
         List<Codelab> codelabs = codelabService.getAllCodelabBySchoolClass(schoolClass.getId());
-        for (Codelab codelab: codelabs){
+        for (Codelab codelab : codelabs) {
             codelabProgressService.createCodelabsProgress(classEnrollment, codelab);
         }
 
-        return classEnrollmentMapper.toDto(classEnrollmentRepository.save(classEnrollment));
+        return classEnrollmentMapper.toDto(classEnrollment);
     }
 }

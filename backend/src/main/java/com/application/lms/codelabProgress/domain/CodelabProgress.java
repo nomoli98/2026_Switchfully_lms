@@ -23,6 +23,7 @@ public class CodelabProgress {
     @JoinColumn(name = "CODELAB_ID")
     private Codelab codelab;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "STATUS")
     private CodelabProgressStatusEnum status;
 

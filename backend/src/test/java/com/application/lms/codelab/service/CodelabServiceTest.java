@@ -11,7 +11,6 @@ import com.application.lms.exception.notFound.SubModuleNotFoundException;
 import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.subModule.repository.SubModuleRepository;
-import com.application.lms.exception.notFound.CodelabNotInSubModuleException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -247,63 +246,30 @@ class CodelabServiceTest {
         when(codelabRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> codelabService.updateCodelabName(404L,
-                                                                  new UpdateCodelabNameRequestDto("Anything")))
+                new UpdateCodelabNameRequestDto("Anything")))
                 .isInstanceOf(CodelabNotFoundException.class)
                 .hasMessage("No codelab was found for id: 404");
         verify(codelabRepository, never()).save(any());
     }
 
-    // ---------- unassignCodelab ----------
+    // ---------- getAllCodelabBySchoolClass ----------
 
     @Test
-    void unassignCodelab_detachesItAndRenumbersTheOthers() {
-        Codelab first = codelabWithId(1L, "First", 1L);
-        Codelab second = codelabWithId(2L, "Second", 2L);
-        Codelab third = codelabWithId(3L, "Third", 3L);
-        when(subModuleRepository.existsById(SUB_MODULE_ID)).thenReturn(true);
-        when(codelabRepository.findById(2L)).thenReturn(Optional.of(second));
-        when(codelabRepository.findAllBySubModule_IdOrderByPosition(SUB_MODULE_ID)).thenReturn(List.of(first, third));
+    void getAllCodelabBySchoolClass_returnsTheEntitiesOfTheRepositoryInTheirOrder() {
+        Codelab helloWorld = codelabWithId(7L, "Hello world", 1L);
+        Codelab fizzBuzz = codelabWithId(8L, "FizzBuzz", 2L);
+        when(codelabRepository.findAllBySchoolClassId(10L)).thenReturn(List.of(helloWorld, fizzBuzz));
 
-        codelabService.unassignCodelab(SUB_MODULE_ID, 2L);
+        List<Codelab> result = codelabService.getAllCodelabBySchoolClass(10L);
 
-        assertThat(second.getSubModule()).isNull();
-        assertThat(second.getPosition()).isNull();
-        assertThat(first.getPosition()).isEqualTo(1L);
-        assertThat(third.getPosition()).isEqualTo(2L);
+        assertThat(result).containsExactly(helloWorld, fizzBuzz);
     }
 
     @Test
-    void unassignCodelab_unknownSubModule_throwsSubModuleNotFound() {
-        when(subModuleRepository.existsById(SUB_MODULE_ID)).thenReturn(false);
+    void getAllCodelabBySchoolClass_classWithoutCodelabs_returnsEmptyList() {
+        when(codelabRepository.findAllBySchoolClassId(10L)).thenReturn(List.of());
 
-        assertThatThrownBy(() -> codelabService.unassignCodelab(SUB_MODULE_ID, 2L))
-                .isInstanceOf(SubModuleNotFoundException.class);
-        verify(codelabRepository, never()).findById(any());
-    }
-
-    @Test
-    void unassignCodelab_unassignedCodelab_throwsCodelabNotInSubModule() {
-        Codelab loose = new Codelab("Loose", null, null);
-        ReflectionTestUtils.setField(loose, "id", 5L);
-        when(subModuleRepository.existsById(SUB_MODULE_ID)).thenReturn(true);
-        when(codelabRepository.findById(5L)).thenReturn(Optional.of(loose));
-
-        assertThatThrownBy(() -> codelabService.unassignCodelab(SUB_MODULE_ID, 5L))
-                .isInstanceOf(CodelabNotInSubModuleException.class)
-                .hasMessage("Codelab 5 is not assigned to sub-module 3");
-    }
-
-    @Test
-    void unassignCodelab_codelabOfAnotherSubModule_throwsCodelabNotInSubModuleAndKeepsIt() {
-        SubModule other = subModuleWithId(99L, "Other");
-        Codelab elsewhere = new Codelab("Elsewhere", other, 1L);
-        ReflectionTestUtils.setField(elsewhere, "id", 6L);
-        when(subModuleRepository.existsById(SUB_MODULE_ID)).thenReturn(true);
-        when(codelabRepository.findById(6L)).thenReturn(Optional.of(elsewhere));
-
-        assertThatThrownBy(() -> codelabService.unassignCodelab(SUB_MODULE_ID, 6L))
-                .isInstanceOf(CodelabNotInSubModuleException.class);
-        assertThat(elsewhere.getSubModule()).isSameAs(other);
+        assertThat(codelabService.getAllCodelabBySchoolClass(10L)).isEmpty();
     }
 
     // ---------- helpers ----------
