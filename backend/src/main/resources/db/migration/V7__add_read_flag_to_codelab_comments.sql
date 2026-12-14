@@ -1,0 +1,2 @@
+ALTER TABLE codelab_comment
+    ADD COLUMN read BOOLEAN NOT NULL DEFAULT FALSE;

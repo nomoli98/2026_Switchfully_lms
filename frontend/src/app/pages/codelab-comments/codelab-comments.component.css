@@ -1,0 +1,18 @@
+.comment-student {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.comment-coach {
+  background-color: var(--bs-primary-bg-subtle);
+  margin-left: 1.5rem;
+}
+
+.comment-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-thread + .comment-thread {
+  border-top: 1px solid var(--bs-border-color);
+  padding-top: 1rem;
+}

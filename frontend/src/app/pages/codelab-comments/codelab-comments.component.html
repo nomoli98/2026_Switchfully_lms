@@ -1,0 +1,107 @@
+@if (role()) {
+  <section class="card mt-4" aria-labelledby="codelab-comments-title">
+    <div class="card-body">
+      <h2 id="codelab-comments-title" class="h5 mb-3">
+        {{ isCoach() ? 'Student comments' : 'My comments' }}
+      </h2>
+
+      @if (comments.isLoading()) {
+        <div class="text-secondary small" role="status">
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Loading comments…
+        </div>
+      } @else if (comments.error()) {
+        <div class="alert alert-danger mb-0" role="alert">Could not load the comments.</div>
+      } @else if (isCoach()) {
+        @for (thread of threads(); track thread.enrollmentId) {
+          <article class="comment-thread mb-4" [attr.data-enrollment-id]="thread.enrollmentId">
+            <h3 class="h6 mb-2">{{ thread.studentName }}</h3>
+            <ng-container
+              *ngTemplateOutlet="commentList; context: { $implicit: thread.comments }"
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                commentForm;
+                context: {
+                  key: '' + thread.enrollmentId,
+                  label: 'Reply to ' + thread.studentName,
+                  button: 'Reply',
+                }
+              "
+            />
+          </article>
+        } @empty {
+          <p class="text-secondary mb-0">No student has commented on this codelab yet.</p>
+        }
+      } @else {
+        @if (comments.hasValue() && comments.value().length) {
+          <ng-container *ngTemplateOutlet="commentList; context: { $implicit: comments.value() }"/>
+        } @else {
+          <p class="text-secondary">
+            You have no comments on this codelab yet. Your coaches will see what you write here.
+          </p>
+        }
+        <ng-container
+          *ngTemplateOutlet="
+            commentForm;
+            context: { key: myThread, label: 'Your comment', button: 'Add comment' }
+          "
+        />
+      }
+    </div>
+  </section>
+}
+
+<ng-template #commentList let-comments>
+  <ul class="list-unstyled mb-2">
+    @for (comment of comments; track comment.id) {
+      <li
+        class="comment rounded p-2 mb-2"
+        [class.comment-student]="comment.writtenByStudent"
+        [class.comment-coach]="!comment.writtenByStudent"
+      >
+        <div class="d-flex justify-content-between small text-secondary mb-1">
+          <span class="fw-semibold">
+            {{ comment.authorName }}
+            @if (!comment.writtenByStudent) {
+              <span class="badge text-bg-primary ms-1">Coach</span>
+            }
+          </span>
+          <time [attr.datetime]="comment.createdAt">
+            {{ comment.createdAt | date: 'd MMM y, HH:mm' }}
+          </time>
+        </div>
+        <p class="comment-content mb-0">{{ comment.content }}</p>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #commentForm let-key="key" let-label="label" let-button="button">
+  <form (submit)="$event.preventDefault(); submit(key)">
+    <label class="visually-hidden" [attr.for]="'comment-' + key">{{ label }}</label>
+    <textarea
+      [id]="'comment-' + key"
+      class="form-control mb-2"
+      rows="3"
+      [placeholder]="label"
+      [class.is-invalid]="errorFor(key)"
+      [value]="draftOf(key)"
+      (input)="setDraft(key, $any($event.target).value)"
+      [attr.maxlength]="maxLength"
+      [disabled]="sendingKey() === key"
+    ></textarea>
+    @if (errorFor(key); as message) {
+      <div class="text-danger small mb-2">{{ message }}</div>
+    }
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="small text-secondary">{{ draftOf(key).length }} / {{ maxLength }}</span>
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="sendingKey() !== null">
+        @if (sendingKey() === key) {
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+        }
+        {{ button }}
+      </button>
+    </div>
+  </form>
+</ng-template>
