@@ -51,7 +51,7 @@ public class CodelabCommentService {
     @Transactional(readOnly = true)
     public List<CodelabCommentResponseDto> getMyComments(String studentKeycloakId, Long codelabId) {
         ensureCodelabExists(codelabId);
-        return classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(studentKeycloakId)
+        return classEnrollmentRepository.findByStudent_KeycloakId(studentKeycloakId)
                                         .map(enrollment -> getThread(codelabId, enrollment.getId()))
                                         .orElse(List.of());
     }
