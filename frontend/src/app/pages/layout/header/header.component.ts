@@ -45,14 +45,14 @@ export class HeaderComponent {
   }
 
   login(): void {
-    this.keycloak.login({ redirectUri: window.location.origin + AUTH_REDIRECT_URL });
+    this.keycloak.login({ redirectUri: document.baseURI.replace(/\/$/, '') + AUTH_REDIRECT_URL });
   }
 
   register(): void {
-    this.keycloak.register({ redirectUri: window.location.origin + AUTH_REDIRECT_URL });
+    this.keycloak.register({ redirectUri: document.baseURI.replace(/\/$/, '') + AUTH_REDIRECT_URL });
   }
 
   logout(): void {
-    this.keycloak.logout({ redirectUri: window.location.origin });
+    this.keycloak.logout({ redirectUri: document.baseURI.replace(/\/$/, '') });
   }
 }

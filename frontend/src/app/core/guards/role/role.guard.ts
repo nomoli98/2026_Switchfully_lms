@@ -15,7 +15,7 @@ export const roleGuard = (...allowed: Role[]): CanActivateFn =>
     const router = inject(Router);
 
     if (!authData.authenticated) {
-      await keycloak.login({ redirectUri: window.location.origin + state.url });
+      await keycloak.login({ redirectUri: document.baseURI.replace(/\/$/, '') + state.url });
       return false;
     }
 

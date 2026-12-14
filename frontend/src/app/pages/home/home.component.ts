@@ -101,10 +101,10 @@ export class HomeComponent {
   ];
 
   login(): void {
-    this.keycloak.login({ redirectUri: window.location.origin + AUTH_REDIRECT_URL });
+    this.keycloak.login({ redirectUri: document.baseURI.replace(/\/$/, '') + AUTH_REDIRECT_URL });
   }
 
   register(): void {
-    this.keycloak.register({ redirectUri: window.location.origin + AUTH_REDIRECT_URL });
+    this.keycloak.register({ redirectUri: document.baseURI.replace(/\/$/, '') + AUTH_REDIRECT_URL });
   }
 }

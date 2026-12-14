@@ -17,7 +17,7 @@ export const isAuthenticated = async (
   if (authData.authenticated) {
     return true;
   }
-  await keycloak.login({ redirectUri: window.location.origin + state.url });
+  await keycloak.login({ redirectUri: document.baseURI.replace(/\/$/, '') + state.url });
   return false;
 };
 

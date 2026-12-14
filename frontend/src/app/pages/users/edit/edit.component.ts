@@ -36,14 +36,14 @@ export class EditComponent {
   changePassword(): void {
     this.keycloak.login({
       action: 'UPDATE_PASSWORD',
-      redirectUri: window.location.origin + PROFILE_URL,
+      redirectUri: document.baseURI.replace(/\/$/, '') + PROFILE_URL,
     });
   }
 
   changeEmail(): void {
     this.keycloak.login({
       action: 'UPDATE_EMAIL',
-      redirectUri: window.location.origin + PROFILE_URL,
+      redirectUri: document.baseURI.replace(/\/$/, '') + PROFILE_URL,
     });
   }
 }
