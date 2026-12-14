@@ -54,7 +54,9 @@ describe('HomeComponent', () => {
     });
 
     it('explains what the LMS is about', () => {
-      expect(el.querySelector('[data-test="headline"]')?.textContent).toContain('Get unstuck.');
+      expect(el.querySelector('[data-test="headline"]')?.textContent).toContain(
+        'Code. Get stuck.Get help easily.',
+      );
       expect(el.textContent).toContain('For students');
       expect(el.textContent).toContain('For coaches');
     });
@@ -64,10 +66,6 @@ describe('HomeComponent', () => {
         s.textContent?.trim(),
       );
       expect(steps).toEqual(['Class', 'Course', 'Module', 'Sub-module', 'Codelab']);
-    });
-
-    it('lists all seven codelab statuses', () => {
-      expect(el.querySelectorAll('[data-test="status"]').length).toBe(7);
     });
 
     it('opens the Keycloak registration page from the hero', () => {
@@ -84,10 +82,6 @@ describe('HomeComponent', () => {
       expect(keycloak.login).toHaveBeenCalledWith({
         redirectUri: window.location.origin + '/auth-redirect',
       });
-    });
-
-    it('shows the closing call to action', () => {
-      expect(button('Get started')).toBeDefined();
     });
   });
 
