@@ -24,7 +24,7 @@ public class CodelabProgress {
     private Codelab codelab;
 
     @Column(name = "STATUS")
-    private String Status;
+    private CodelabProgressStatusEnum status;
 
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
@@ -32,11 +32,10 @@ public class CodelabProgress {
     protected CodelabProgress() {
     }
 
-    public CodelabProgress(Long id, ClassEnrollment classEnrollment, Codelab codelab, String status, LocalDateTime updatedAt) {
-        this.id = id;
+    public CodelabProgress(ClassEnrollment classEnrollment, Codelab codelab, CodelabProgressStatusEnum status, LocalDateTime updatedAt) {
         this.classEnrollment = classEnrollment;
         this.codelab = codelab;
-        Status = status;
+        this.status = status;
         this.updatedAt = updatedAt;
     }
 
@@ -52,11 +51,16 @@ public class CodelabProgress {
         return codelab;
     }
 
-    public String getStatus() {
-        return Status;
+    public CodelabProgressStatusEnum getStatus() {
+        return status;
     }
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void changeStatus(CodelabProgressStatusEnum status, LocalDateTime updatedAt){
+        this.status = status;
+        this.updatedAt = updatedAt;
     }
 }
