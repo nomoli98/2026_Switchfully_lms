@@ -4,6 +4,9 @@
     [items]="items()"
     [loadError]="!!codelabs.error()"
     emptyText="No codelabs yet."
+    [filterable]="true"
+    [createLink]="['/codelabs', 'new']"
+    createLabel="New codelab"
   />
 </div>
 

@@ -4,6 +4,9 @@
     [items]="items()"
     [loadError]="!!subModules.error()"
     emptyText="No sub-modules yet."
+    [filterable]="true"
+    [createLink]="['/sub-modules', 'new']"
+    createLabel="New sub-module"
   />
 </div>
 

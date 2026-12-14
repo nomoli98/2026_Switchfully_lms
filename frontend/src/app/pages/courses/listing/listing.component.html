@@ -4,5 +4,8 @@
     [items]="items()"
     [loadError]="!!courses.error()"
     emptyText="No courses yet."
+    [filterable]="true"
+    [createLink]="['/courses', 'new']"
+    createLabel="New course"
   />
 </div>
