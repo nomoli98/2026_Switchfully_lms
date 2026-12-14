@@ -43,6 +43,9 @@
       </ul>
       <div class="d-flex align-items-center">
         @if (auth.authenticated()) {
+          @if (auth.isCoach() || auth.isStudent()) {
+            <app-notification-bell />
+          }
           <span class="navbar-text me-2 text-capitalize">Hello
             @if (auth.isCoach()) {
               coach

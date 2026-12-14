@@ -26,4 +26,29 @@ public interface CodelabCommentRepository extends JpaRepository<CodelabComment, 
             """)
     List<CodelabComment> findAllOnCodelabForCoach(@Param("codelabId") Long codelabId,
                                                   @Param("coachKeycloakId") String coachKeycloakId);
+
+    @EntityGraph(attributePaths = {"author", "codelab", "classEnrollment.student"})
+    @Query("""
+            SELECT comment FROM CodelabComment comment
+            JOIN comment.classEnrollment enrollment
+            JOIN enrollment.student student
+            WHERE student.keycloakId = :studentKeycloakId
+              AND comment.author.id <> student.id
+              AND comment.read = false
+            ORDER BY comment.createdAt DESC, comment.id DESC
+            """)
+    List<CodelabComment> findUnreadForStudent(@Param("studentKeycloakId") String studentKeycloakId);
+
+    @EntityGraph(attributePaths = {"author", "codelab", "classEnrollment.student"})
+    @Query("""
+            SELECT comment FROM CodelabComment comment
+            JOIN comment.classEnrollment enrollment
+            JOIN enrollment.schoolClass schoolClass
+            JOIN schoolClass.coaches coach
+            WHERE coach.keycloakId = :coachKeycloakId
+              AND comment.author.id = enrollment.student.id
+              AND comment.read = false
+            ORDER BY comment.createdAt DESC, comment.id DESC
+            """)
+    List<CodelabComment> findUnreadForCoach(@Param("coachKeycloakId") String coachKeycloakId);
 }

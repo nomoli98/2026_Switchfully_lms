@@ -54,4 +54,13 @@ public class CodelabCommentController {
                                                     @Valid @RequestBody CodelabCommentRequestDto requestDto) {
         return codelabCommentService.addCoachReply(jwt.getSubject(), codelabId, enrollmentId, requestDto);
     }
+
+    @PutMapping(path = "/enrollments/{enrollmentId}/read")
+    @PreAuthorize("hasAnyAuthority('student', 'coach')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markThreadAsRead(@AuthenticationPrincipal Jwt jwt,
+                                 @PathVariable("codelabId") Long codelabId,
+                                 @PathVariable("enrollmentId") Long enrollmentId) {
+        codelabCommentService.markThreadAsRead(jwt.getSubject(), codelabId, enrollmentId);
+    }
 }
