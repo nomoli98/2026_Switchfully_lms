@@ -83,26 +83,26 @@ public class CodelabProgressController {
 
     @GetMapping(path = "average/coach", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
-    public List<ClassProgressDto> getProgressOfMyClasses(@AuthenticationPrincipal Jwt jwt) {
+    public List<ClassProgressDto> getProgressAveragesOfMyClasses(@AuthenticationPrincipal Jwt jwt) {
         return codelabProgressService.getProgressOfCoachClasses(jwt.getSubject());
     }
 
     @GetMapping(path = "average/classes/{classId}", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
-    public ClassProgressDto getClassProgress(@PathVariable("classId") Long classId) {
+    public ClassProgressDto getClassProgressAverages(@PathVariable("classId") Long classId) {
         return codelabProgressService.getClassProgress(classId);
     }
 
     @GetMapping(path = "average/classes/{classId}/students/{studentId}", produces = "application/json")
     @PreAuthorize("hasAuthority('coach')")
-    public StudentProgressOverviewDto getStudentProgress(@PathVariable("classId") Long classId,
+    public StudentProgressOverviewDto getStudentProgressAverages(@PathVariable("classId") Long classId,
                                                          @PathVariable("studentId") Long studentId) {
         return codelabProgressService.getStudentProgress(classId, studentId);
     }
 
     @GetMapping(path = "average/me", produces = "application/json")
     @PreAuthorize("hasAuthority('student')")
-    public StudentProgressOverviewDto getMyProgress(@AuthenticationPrincipal Jwt jwt) {
+    public StudentProgressOverviewDto getMyProgressAverages(@AuthenticationPrincipal Jwt jwt) {
         return codelabProgressService.getMyProgress(jwt.getSubject());
     }
 

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CodelabProgressResponse } from '@core/dtos/responses/codelabProgresses/codelab-progress.response';
 import { environment } from '@env/environment';
 import { UpdateCodelabProgressRequest } from '@core/dtos/requests/codelabProgress/update-codelab-progress.request';
+import { ProgressAveragesByStudentResponses } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
 
 @Service()
 export class CodelabProgressesService {
@@ -53,4 +54,20 @@ export class CodelabProgressesService {
       request,
     );
   }
+
+  public getProgressesAveragesForOneCoachClasses() {
+    return this._http.get<ProgressAveragesByStudentResponses[]>(
+      `${environment.BACKEND_URL}/progress/average/coach`,
+    );
+  }
+
+  public getProgressesAveragesForOneClasse() {
+    return this._http.get<ProgressAveragesByStudentResponses[]>(
+      `${environment.BACKEND_URL}/progress/average/coach`,
+    );
+  }
+
+
+
+
 }
