@@ -1,5 +1,5 @@
-export interface ProgressAveragesByStudentResponses{
-  studentId : number,
-  displayName : string,
-  percentage : number
+export interface ProgressAveragesByStudentResponse {
+  studentId: number;
+  displayName: string;
+  percentage: number;
 }

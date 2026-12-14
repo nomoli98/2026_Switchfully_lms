@@ -23,6 +23,7 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.application.lms.codelabProgress.utils.AveragesCodelabsProgress.toPercentage;
@@ -183,18 +184,49 @@ public class CodelabProgressService {
                 .stream()
                 .collect(Collectors.toMap(StudentSubModuleDoneCount::subModuleId,
                                           StudentSubModuleDoneCount::count));
+        List<ClassStructureRow> structure = schoolClassCourseRepository.findStructureOfClass(classId);
 
-        Map<Long, List<ClassStructureRow>> rowsPerCourse = schoolClassCourseRepository
-                .findStructureOfClass(classId)
-                .stream()
-                .collect(Collectors.groupingBy(ClassStructureRow::courseId,
-                                               LinkedHashMap::new,
-                                               Collectors.toList()));
+        List<CourseProgressDto> courses = new ArrayList<>();
+        List<ModuleProgressDto> modules = new ArrayList<>();
+        Map<Long, SubModuleProgressDto> subModules = new LinkedHashMap<>();
 
-        List<CourseProgressDto> courses = rowsPerCourse.values()
-                                                       .stream()
-                                                       .map(rows -> toCourseProgress(rows, totals, done))
-                                                       .toList();
+        for (List<ClassStructureRow> courseRows : groupInOrder(structure, ClassStructureRow::courseId)) {
+            long courseDone = 0;
+            long courseTotal = 0;
+            List<ClassStructureRow> moduleRowsOfCourse = courseRows.stream()
+                                                                   .filter(row -> row.moduleId() != null)
+                                                                   .toList();
+
+            for (List<ClassStructureRow> moduleRows : groupInOrder(moduleRowsOfCourse, ClassStructureRow::moduleId)) {
+                long moduleDone = 0;
+                long moduleTotal = 0;
+
+                for (ClassStructureRow row : moduleRows) {
+                    if (row.subModuleId() == null) {
+                        continue;
+                    }
+                    long subDone = done.getOrDefault(row.subModuleId(), 0L);
+                    long subTotal = totals.getOrDefault(row.subModuleId(), 0L);
+                    // a module can be in two courses: list each of its submodules only once
+                    subModules.putIfAbsent(row.subModuleId(),
+                                           new SubModuleProgressDto(row.subModuleId(), row.subModuleName(),
+                                                                    row.moduleId(), subDone, subTotal,
+                                                                    toPercentage(subDone, subTotal)));
+                    moduleDone += subDone;
+                    moduleTotal += subTotal;
+                }
+
+                ClassStructureRow module = moduleRows.get(0);
+                modules.add(new ModuleProgressDto(module.moduleId(), module.moduleName(), module.courseId(),
+                                                  moduleDone, moduleTotal, toPercentage(moduleDone, moduleTotal)));
+                courseDone += moduleDone;
+                courseTotal += moduleTotal;
+            }
+
+            ClassStructureRow course = courseRows.get(0);
+            courses.add(new CourseProgressDto(course.courseId(), course.courseName(),
+                                              courseDone, courseTotal, toPercentage(courseDone, courseTotal)));
+        }
 
         long classTotal = sum(totals.values());
         long classDone = done.entrySet()
@@ -204,49 +236,8 @@ public class CodelabProgressService {
                              .sum();
 
         return new StudentProgressOverviewDto(studentId, classId, classDone, classTotal,
-                                              toPercentage(classDone, classTotal), courses);
-    }
-
-    private CourseProgressDto toCourseProgress(List<ClassStructureRow> rows,
-                                               Map<Long, Long> totals,
-                                               Map<Long, Long> done) {
-        ClassStructureRow course = rows.get(0);
-        List<ModuleProgressDto> modules = rows.stream()
-                                              .filter(row -> row.moduleId() != null)
-                                              .collect(Collectors.groupingBy(ClassStructureRow::moduleId,
-                                                                             LinkedHashMap::new,
-                                                                             Collectors.toList()))
-                                              .values()
-                                              .stream()
-                                              .map(moduleRows -> toModuleProgress(moduleRows, totals, done))
-                                              .toList();
-
-        long courseDone = modules.stream().mapToLong(ModuleProgressDto::done).sum();
-        long courseTotal = modules.stream().mapToLong(ModuleProgressDto::total).sum();
-        return new CourseProgressDto(course.courseId(), course.courseName(), courseDone, courseTotal,
-                                     toPercentage(courseDone, courseTotal), modules);
-    }
-
-    private ModuleProgressDto toModuleProgress(List<ClassStructureRow> rows,
-                                               Map<Long, Long> totals,
-                                               Map<Long, Long> done) {
-        ClassStructureRow module = rows.get(0);
-        List<SubModuleProgressDto> subModules = rows.stream()
-                                                    .filter(row -> row.subModuleId() != null)
-                                                    .map(row -> {
-                                                        long subTotal = totals.getOrDefault(row.subModuleId(), 0L);
-                                                        long subDone = done.getOrDefault(row.subModuleId(), 0L);
-                                                        return new SubModuleProgressDto(row.subModuleId(),
-                                                                                        row.subModuleName(),
-                                                                                        subDone, subTotal,
-                                                                                        toPercentage(subDone, subTotal));
-                                                    })
-                                                    .toList();
-
-        long moduleDone = subModules.stream().mapToLong(SubModuleProgressDto::done).sum();
-        long moduleTotal = subModules.stream().mapToLong(SubModuleProgressDto::total).sum();
-        return new ModuleProgressDto(module.moduleId(), module.moduleName(), moduleDone, moduleTotal,
-                                     toPercentage(moduleDone, moduleTotal), subModules);
+                                              toPercentage(classDone, classTotal),
+                                              courses, modules, List.copyOf(subModules.values()));
     }
 
     // ---------- Helpers ----------
@@ -260,5 +251,12 @@ public class CodelabProgressService {
 
     private long sum(Collection<Long> values) {
         return values.stream().mapToLong(Long::longValue).sum();
+    }
+
+    private static <K> Collection<List<ClassStructureRow>> groupInOrder(List<ClassStructureRow> rows,
+                                                                        Function<ClassStructureRow, K> key) {
+        return rows.stream()
+                   .collect(Collectors.groupingBy(key, LinkedHashMap::new, Collectors.toList()))
+                   .values();
     }
 }

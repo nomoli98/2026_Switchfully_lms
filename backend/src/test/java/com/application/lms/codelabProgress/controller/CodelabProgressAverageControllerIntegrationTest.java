@@ -30,7 +30,9 @@ import java.util.Set;
 
 import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum.BUSY;
 import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum.DONE;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -66,6 +68,10 @@ class CodelabProgressAverageControllerIntegrationTest {
 
     private SchoolClass java;
     private SchoolClass dotnet;
+    private Course backend;
+    private Course frontend;
+    private LearningModule basics;
+    private LearningModule angular;
     private User anna;
     private User bob;
     private User dora;
@@ -75,18 +81,18 @@ class CodelabProgressAverageControllerIntegrationTest {
         User coach = persistUser("kc-coach");
         User otherCoach = persistUser("kc-other");
 
-        LearningModule basics = persist(new LearningModule("Basics"));
+        basics = persist(new LearningModule("Basics"));
         SubModule variables = persist(new SubModule("Variables", basics, 1L));
         SubModule loops = persist(new SubModule("Loops", basics, 2L));
         Codelab helloWorld = persist(new Codelab("Hello world", variables, 1L));
         Codelab fizzBuzz = persist(new Codelab("FizzBuzz", variables, 2L));
         Codelab whileLoop = persist(new Codelab("While", loops, 1L));
-        LearningModule angular = persist(new LearningModule("Angular"));
+        angular = persist(new LearningModule("Angular"));
         SubModule components = persist(new SubModule("Components", angular, 1L));
         Codelab counter = persist(new Codelab("Counter", components, 1L));
 
-        Course backend = persist(new Course("Backend"));
-        Course frontend = persist(new Course("Frontend"));
+        backend = persist(new Course("Backend"));
+        frontend = persist(new Course("Frontend"));
         persist(new CourseModule(backend, basics, 1L));
         persist(new CourseModule(frontend, angular, 1L));
 
@@ -206,19 +212,27 @@ class CodelabProgressAverageControllerIntegrationTest {
                .andExpect(jsonPath("$.total").value(4))
                .andExpect(jsonPath("$.percentage").value(75))
                .andExpect(jsonPath("$.courses", hasSize(2)))
+               .andExpect(jsonPath("$.courses[0].id").value(backend.getId()))
                .andExpect(jsonPath("$.courses[0].name").value("Backend"))
                .andExpect(jsonPath("$.courses[0].done").value(2))
                .andExpect(jsonPath("$.courses[0].total").value(3))
                .andExpect(jsonPath("$.courses[0].percentage").value(67))
-               .andExpect(jsonPath("$.courses[0].modules[0].name").value("Basics"))
-               .andExpect(jsonPath("$.courses[0].modules[0].percentage").value(67))
-               .andExpect(jsonPath("$.courses[0].modules[0].subModules[0].name").value("Variables"))
-               .andExpect(jsonPath("$.courses[0].modules[0].subModules[0].percentage").value(100))
-               .andExpect(jsonPath("$.courses[0].modules[0].subModules[1].name").value("Loops"))
-               .andExpect(jsonPath("$.courses[0].modules[0].subModules[1].percentage").value(0))
                .andExpect(jsonPath("$.courses[1].name").value("Frontend"))
                .andExpect(jsonPath("$.courses[1].percentage").value(100))
-               .andExpect(jsonPath("$.courses[1].modules[0].subModules[0].name").value("Components"));
+               .andExpect(jsonPath("$.modules", hasSize(2)))
+               .andExpect(jsonPath("$.modules[0].name").value("Basics"))
+               .andExpect(jsonPath("$.modules[0].courseId").value(backend.getId()))
+               .andExpect(jsonPath("$.modules[0].percentage").value(67))
+               .andExpect(jsonPath("$.modules[1].name").value("Angular"))
+               .andExpect(jsonPath("$.modules[1].courseId").value(frontend.getId()))
+               .andExpect(jsonPath("$.subModules", hasSize(3)))
+               .andExpect(jsonPath("$.subModules[0].name").value("Variables"))
+               .andExpect(jsonPath("$.subModules[0].moduleId").value(basics.getId()))
+               .andExpect(jsonPath("$.subModules[0].percentage").value(100))
+               .andExpect(jsonPath("$.subModules[1].name").value("Loops"))
+               .andExpect(jsonPath("$.subModules[1].percentage").value(0))
+               .andExpect(jsonPath("$.subModules[2].name").value("Components"))
+               .andExpect(jsonPath("$.subModules[2].moduleId").value(angular.getId()));
     }
 
     @Test
@@ -232,8 +246,9 @@ class CodelabProgressAverageControllerIntegrationTest {
                .andExpect(jsonPath("$.done").value(0))
                .andExpect(jsonPath("$.total").value(4))
                .andExpect(jsonPath("$.percentage").value(0))
-               .andExpect(jsonPath("$.courses[0].percentage").value(0))
-               .andExpect(jsonPath("$.courses[1].percentage").value(0));
+               .andExpect(jsonPath("$.courses[*].percentage", everyItem(is(0))))
+               .andExpect(jsonPath("$.modules[*].percentage", everyItem(is(0))))
+               .andExpect(jsonPath("$.subModules[*].percentage", everyItem(is(0))));
     }
 
     @Test
@@ -252,8 +267,9 @@ class CodelabProgressAverageControllerIntegrationTest {
                .andExpect(jsonPath("$.classId").value(java.getId()))
                .andExpect(jsonPath("$.done").value(1))
                .andExpect(jsonPath("$.percentage").value(25))
-               .andExpect(jsonPath("$.courses[0].modules[0].subModules[0].done").value(1))
-               .andExpect(jsonPath("$.courses[0].modules[0].subModules[0].total").value(2));
+               .andExpect(jsonPath("$.subModules[0].name").value("Variables"))
+               .andExpect(jsonPath("$.subModules[0].done").value(1))
+               .andExpect(jsonPath("$.subModules[0].total").value(2));
     }
 
     @Test

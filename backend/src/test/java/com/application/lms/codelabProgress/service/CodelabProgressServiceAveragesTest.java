@@ -266,19 +266,37 @@ class CodelabProgressServiceAveragesTest {
 
         StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
 
-        SubModuleProgressDto variables = new SubModuleProgressDto(VARIABLES, "Variables", 2, 2, 100);
-        SubModuleProgressDto loops = new SubModuleProgressDto(LOOPS, "Loops", 0, 1, 0);
-        ModuleProgressDto basics = new ModuleProgressDto(20L, "Basics", 2, 3, 67, List.of(variables, loops));
-        ModuleProgressDto oop = new ModuleProgressDto(21L, "OOP", 0, 1, 0,
-                                                      List.of(new SubModuleProgressDto(CLASSES, "Classes", 0, 1, 0)));
-        ModuleProgressDto angular = new ModuleProgressDto(22L, "Angular", 1, 1, 100,
-                                                          List.of(new SubModuleProgressDto(COMPONENTS, "Components", 1, 1, 100)));
-        ModuleProgressDto emptyModule = new ModuleProgressDto(23L, "Empty module", 0, 0, 0, List.of());
+        assertThat(result).isEqualTo(new StudentProgressOverviewDto(1L, CLASS_ID, 3, 5, 60,
+                List.of(
+                        new CourseProgressDto(30L, "Backend", 2, 4, 50),
+                        new CourseProgressDto(31L, "Frontend", 3, 4, 75),
+                        new CourseProgressDto(32L, "Empty course", 0, 0, 0)),
+                List.of(
+                        new ModuleProgressDto(20L, "Basics", 30L, 2, 3, 67),
+                        new ModuleProgressDto(21L, "OOP", 30L, 0, 1, 0),
+                        new ModuleProgressDto(20L, "Basics", 31L, 2, 3, 67),
+                        new ModuleProgressDto(22L, "Angular", 31L, 1, 1, 100),
+                        new ModuleProgressDto(23L, "Empty module", 31L, 0, 0, 0)),
+                List.of(
+                        new SubModuleProgressDto(VARIABLES, "Variables", 20L, 2, 2, 100),
+                        new SubModuleProgressDto(LOOPS, "Loops", 20L, 0, 1, 0),
+                        new SubModuleProgressDto(CLASSES, "Classes", 21L, 0, 1, 0),
+                        new SubModuleProgressDto(COMPONENTS, "Components", 22L, 1, 1, 100))));
+    }
 
-        assertThat(result).isEqualTo(new StudentProgressOverviewDto(1L, CLASS_ID, 3, 5, 60, List.of(
-                new CourseProgressDto(30L, "Backend", 2, 4, 50, List.of(basics, oop)),
-                new CourseProgressDto(31L, "Frontend", 3, 4, 75, List.of(basics, angular, emptyModule)),
-                new CourseProgressDto(32L, "Empty course", 0, 0, 0, List.of()))));
+    @Test
+    void getStudentProgress_moduleInTwoCourses_isListedOnceForEachCourse_butItsSubModulesOnlyOnce() {
+        givenTotals();
+        givenStructure();
+        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of());
+
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
+
+        assertThat(result.modules()).filteredOn(module -> module.id().equals(20L))
+                                    .extracting(ModuleProgressDto::courseId)
+                                    .containsExactly(30L, 31L);
+        assertThat(result.subModules()).extracting(SubModuleProgressDto::id)
+                                       .containsExactly(VARIABLES, LOOPS, CLASSES, COMPONENTS);
     }
 
     @Test
@@ -307,10 +325,10 @@ class CodelabProgressServiceAveragesTest {
 
         assertThat(result.courses()).extracting(CourseProgressDto::name)
                                     .containsExactly("Backend", "Frontend", "Empty course");
-        assertThat(result.courses().get(1).modules()).extracting(ModuleProgressDto::name)
-                                                    .containsExactly("Basics", "Angular", "Empty module");
-        assertThat(result.courses().get(0).modules().get(0).subModules()).extracting(SubModuleProgressDto::name)
-                                                                         .containsExactly("Variables", "Loops");
+        assertThat(result.modules()).extracting(ModuleProgressDto::name)
+                                    .containsExactly("Basics", "OOP", "Basics", "Angular", "Empty module");
+        assertThat(result.subModules()).extracting(SubModuleProgressDto::name)
+                                       .containsExactly("Variables", "Loops", "Classes", "Components");
     }
 
     @Test
@@ -323,6 +341,8 @@ class CodelabProgressServiceAveragesTest {
 
         assertThat(result.percentage()).isZero();
         assertThat(result.courses()).extracting(CourseProgressDto::percentage).containsOnly(0);
+        assertThat(result.modules()).extracting(ModuleProgressDto::percentage).containsOnly(0);
+        assertThat(result.subModules()).extracting(SubModuleProgressDto::percentage).containsOnly(0);
     }
 
     @Test
@@ -346,7 +366,7 @@ class CodelabProgressServiceAveragesTest {
         when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of());
 
         assertThat(codelabProgressService.getStudentProgress(CLASS_ID, 1L))
-                .isEqualTo(new StudentProgressOverviewDto(1L, CLASS_ID, 0, 0, 0, List.of()));
+                .isEqualTo(new StudentProgressOverviewDto(1L, CLASS_ID, 0, 0, 0, List.of(), List.of(), List.of()));
     }
 
     // ---------- getMyProgress ----------

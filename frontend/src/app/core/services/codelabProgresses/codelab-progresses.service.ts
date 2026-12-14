@@ -3,7 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { CodelabProgressResponse } from '@core/dtos/responses/codelabProgresses/codelab-progress.response';
 import { environment } from '@env/environment';
 import { UpdateCodelabProgressRequest } from '@core/dtos/requests/codelabProgress/update-codelab-progress.request';
-import { ProgressAveragesByStudentResponses } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
+import { ProgressAveragesByClassResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
+import { StudentProgressOverviewResponse } from '@core/dtos/responses/codelabProgresses/student-progress-overview.response';
 
 @Service()
 export class CodelabProgressesService {
@@ -55,19 +56,27 @@ export class CodelabProgressesService {
     );
   }
 
-  public getProgressesAveragesForOneCoachClasses() {
-    return this._http.get<ProgressAveragesByStudentResponses[]>(
+  public getProgressAveragesOfMyClasses() {
+    return this._http.get<ProgressAveragesByClassResponse[]>(
       `${environment.BACKEND_URL}/progress/average/coach`,
     );
   }
 
-  public getProgressesAveragesForOneClasse() {
-    return this._http.get<ProgressAveragesByStudentResponses[]>(
-      `${environment.BACKEND_URL}/progress/average/coach`,
+  public getProgressAveragesOfClass(classId: number) {
+    return this._http.get<ProgressAveragesByClassResponse>(
+      `${environment.BACKEND_URL}/progress/average/classes/${classId.toString()}`,
     );
   }
 
+  public getProgressOverviewOfStudent(classId: number, studentId: number) {
+    return this._http.get<StudentProgressOverviewResponse>(
+      `${environment.BACKEND_URL}/progress/average/classes/${classId.toString()}/students/${studentId.toString()}`,
+    );
+  }
 
-
-
+  public getMyProgressOverview() {
+    return this._http.get<StudentProgressOverviewResponse>(
+      `${environment.BACKEND_URL}/progress/average/me`,
+    );
+  }
 }
