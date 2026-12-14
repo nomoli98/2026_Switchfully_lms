@@ -15,6 +15,8 @@ public interface CodelabProgressRepository extends JpaRepository<CodelabProgress
     List<CodelabProgress> getAllByClassEnrollment_SchoolClass_Coaches_IdAndClassEnrollment_LeftAtIsNull(
             Long coachId);
 
+    List<CodelabProgress> findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull(String keycloakId);
+
     List<CodelabProgress> getAllByCodelab_IdAndClassEnrollment_LeftAtIsNullOrderByClassEnrollment_SchoolClass_NameAsc(
             Long codelabId);
 }

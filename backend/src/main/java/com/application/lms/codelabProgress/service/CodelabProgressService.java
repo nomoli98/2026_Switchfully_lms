@@ -68,6 +68,13 @@ public class CodelabProgressService {
         return progresses.stream().map(codelabProgressMapper::toDto).toList();
     }
 
+    public List<CodelabProgressResponseDto> getAllProgressesByCoachKeycloakId(String coachId) {
+        List<CodelabProgress> progresses
+                = codelabProgressRepository.findDistinctByClassEnrollment_SchoolClass_Coaches_KeycloakIdAndClassEnrollment_LeftAtIsNull(
+                coachId);
+        return progresses.stream().map(codelabProgressMapper::toDto).toList();
+    }
+
     public List<CodelabProgressResponseDto> getAllProgressesByCodelabs(Long codelabId) {
         List<CodelabProgress> progresses
                 = codelabProgressRepository.getAllByCodelab_IdAndClassEnrollment_LeftAtIsNullOrderByClassEnrollment_SchoolClass_NameAsc(

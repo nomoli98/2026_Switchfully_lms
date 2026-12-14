@@ -34,7 +34,7 @@ public class CodelabProgressController {
         return codelabProgressService.updateCodelabProgress(codelabProgressId, updateDto);
     }
 
-    @GetMapping(path = "/mine")
+    @GetMapping(path = "student/mine")
     @PreAuthorize("hasAuthority('student')")
     public List<CodelabProgressResponseDto> getMyCodelabProgress(
             @AuthenticationPrincipal Jwt jwt) {
@@ -54,6 +54,14 @@ public class CodelabProgressController {
     public List<CodelabProgressResponseDto> getAllProgressByCoach(
             @PathVariable("id") Long coachId) {
         return codelabProgressService.getAllProgressesByCoach(coachId);
+    }
+
+    @GetMapping(path = "/coach/mine")
+    @PreAuthorize("hasAuthority('coach')")
+    public List<CodelabProgressResponseDto> getAllProgressByCoach(
+            @AuthenticationPrincipal Jwt jwt) {
+        return codelabProgressService.getAllProgressesByCoachKeycloakId(UserKeycloakDto.from(jwt)
+                                                                                       .keycloakId());
     }
 
     @GetMapping(path = "/codelab/{id}")
