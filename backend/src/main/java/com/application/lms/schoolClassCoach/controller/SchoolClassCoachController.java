@@ -28,14 +28,12 @@ public class SchoolClassCoachController {
     }
 
     @GetMapping(path = "/{classId}/assignable-coaches", produces = "application/json")
-    @PreAuthorize("hasAuthority('coach')")
     public List<AssignableCoachResponseDto> getAssignableCoaches(@PathVariable("classId") Long classId,
                                                                  @AuthenticationPrincipal Jwt jwt) {
         return schoolClassCoachService.getAssignableCoaches(classId, jwt.getSubject());
     }
 
     @PostMapping(path = "/{classId}/coaches", consumes = "application/json")
-    @PreAuthorize("hasAuthority('coach')")
     public void addCoaches(@PathVariable("classId") Long classId,
                            @Valid @RequestBody AssignCoachesRequestDto requestDto,
                            @AuthenticationPrincipal Jwt jwt) {
@@ -43,7 +41,6 @@ public class SchoolClassCoachController {
     }
 
     @DeleteMapping(path = "/{classId}/coach/{coachId}")
-    @PreAuthorize("hasAuthority('coach')")
     public void removeCoach(@PathVariable("classId") Long classId,
                             @PathVariable("coachId") Long coachId,
                             @AuthenticationPrincipal Jwt jwt) {

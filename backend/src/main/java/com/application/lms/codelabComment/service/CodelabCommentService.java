@@ -17,8 +17,10 @@ import com.application.lms.exception.notFound.StudentNotFoundException;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -29,6 +31,7 @@ import java.util.Map;
 
 @Service
 @Transactional
+@Validated
 public class CodelabCommentService {
 
     private final CodelabCommentRepository codelabCommentRepository;
@@ -53,6 +56,7 @@ public class CodelabCommentService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('student')")
     public List<CodelabCommentResponseDto> getMyComments(String studentKeycloakId, Long codelabId) {
         ensureCodelabExists(codelabId);
         return classEnrollmentRepository.findByStudent_KeycloakId(studentKeycloakId)
@@ -60,6 +64,7 @@ public class CodelabCommentService {
                                         .orElse(List.of());
     }
 
+    @PreAuthorize("hasAuthority('student')")
     public CodelabCommentResponseDto addStudentComment(String studentKeycloakId,
                                                        Long codelabId,
                                                        CodelabCommentRequestDto requestDto) {
@@ -74,12 +79,14 @@ public class CodelabCommentService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('coach')")
     public List<CodelabCommentResponseDto> getCommentsForCoach(String coachKeycloakId, Long codelabId) {
         ensureCodelabExists(codelabId);
         return codelabCommentMapper.toDto(
                 codelabCommentRepository.findAllOnCodelabForCoach(codelabId, coachKeycloakId));
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public CodelabCommentResponseDto addCoachReply(String coachKeycloakId,
                                                    Long codelabId,
                                                    Long enrollmentId,
@@ -100,15 +107,18 @@ public class CodelabCommentService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('student', 'coach')")
     public List<CommentNotificationResponseDto> getUnreadNotificationsForStudent(String studentKeycloakId) {
         return toNotifications(codelabCommentRepository.findUnreadForStudent(studentKeycloakId));
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('student', 'coach')")
     public List<CommentNotificationResponseDto> getUnreadNotificationsForCoach(String coachKeycloakId) {
         return toNotifications(codelabCommentRepository.findUnreadForCoach(coachKeycloakId));
     }
 
+    @PreAuthorize("hasAnyAuthority('student', 'coach')")
     public void markThreadAsRead(String keycloakId, Long codelabId, Long enrollmentId) {
         ensureCodelabExists(codelabId);
         ClassEnrollment enrollment = classEnrollmentRepository.findById(enrollmentId)

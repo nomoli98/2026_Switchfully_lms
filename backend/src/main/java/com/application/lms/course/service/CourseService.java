@@ -11,13 +11,16 @@ import com.application.lms.courseModule.repository.CourseModuleRepository;
 import com.application.lms.exception.notFound.CourseNotFoundException;
 import com.application.lms.schoolClassCourse.service.SchoolClassCourseService;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
 @Transactional
 @Service
+@Validated
 public class CourseService {
     private final CourseRepository courseRepository;
     private final CourseModuleRepository courseModuleRepository;
@@ -33,6 +36,7 @@ public class CourseService {
         this.schoolClassCourseService = schoolClassCourseService;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public CourseResponseDto createCourse(CourseRequestDto requestDto) {
         Course savedCourse = courseRepository.save(courseMapper.toDomain(requestDto));
         if (requestDto.classId() != null) {
@@ -42,11 +46,13 @@ public class CourseService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public CourseResponseDto getCourseById(Long courseId) {
         Course course = findById(courseId);
         return courseMapper.toDto(course);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public CourseResponseDto updateCourse(Long courseId, UpdateCourseNameRequestDto updateDto) {
         Course course = findById(courseId);
         course.changeName(updateDto.name().trim());
@@ -58,6 +64,7 @@ public class CourseService {
                                .orElseThrow(() -> new CourseNotFoundException(courseId));
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<CourseSummaryResponseDto> getAllCourses() {
         return courseRepository.findAll(Sort.by("name"))
                                .stream()

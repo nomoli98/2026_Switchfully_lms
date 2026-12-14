@@ -14,8 +14,10 @@ import com.application.lms.exception.notFound.SubModuleNotFoundException;
 import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.subModule.repository.SubModuleRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -23,6 +25,7 @@ import java.util.List;
 
 @Transactional
 @Service
+@Validated
 public class CodelabService {
 
     private final SubModuleRepository subModuleRepository;
@@ -37,26 +40,29 @@ public class CodelabService {
         this.codelabMapper = codelabMapper;
     }
 
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<CodelabResponseDto> getAllCodelabBySubModule(Long subModuleId) {
         List<Codelab> codelabs = codelabRepository.findAllBySubModule_IdOrderByPosition(subModuleId);
         return codelabs.stream()
-                .map(codelabMapper::toDto)
-                .toList();
+                       .map(codelabMapper::toDto)
+                       .toList();
 
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<CodelabResponseDto> getAllCodelabs() {
         List<Codelab> codelabs = codelabRepository.findAll(Sort.by("name"));
         return codelabMapper.toDto(codelabs);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public CodelabResponseDto createCodelab(CodelabRequestDto requestDto) {
         SubModule subModule;
         Long position;
         if (requestDto.subModuleId() > 0) {
             subModule = subModuleRepository.findById(requestDto.subModuleId())
-                    .orElseThrow(() -> new SubModuleNotFoundException(
-                            requestDto.subModuleId()));
+                                           .orElseThrow(() -> new SubModuleNotFoundException(
+                                                   requestDto.subModuleId()));
             position = codelabRepository.countBySubModuleId(requestDto.subModuleId()) + 1;
         } else {
             subModule = null;
@@ -66,11 +72,13 @@ public class CodelabService {
         return codelabMapper.toDto(codelabRepository.save(newCodelab));
     }
 
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public CodelabResponseDto getCodelabById(Long codelabId) {
         Codelab codelab = findById(codelabId);
         return codelabMapper.toDto(codelab);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public CodelabResponseDto updateCodelabName(Long codelabId, UpdateCodelabNameRequestDto updateDto) {
         Codelab codelab = findById(codelabId);
         codelab.changeName(updateDto.name().trim());
@@ -79,9 +87,10 @@ public class CodelabService {
 
     private Codelab findById(Long codelabId) {
         return codelabRepository.findById(codelabId)
-                .orElseThrow(() -> new CodelabNotFoundException(codelabId));
+                                .orElseThrow(() -> new CodelabNotFoundException(codelabId));
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<CodelabResponseDto> getAvailableCodelabs() {
         return codelabRepository.findAllBySubModuleIsNullOrderByNameAsc()
                                 .stream()
@@ -89,6 +98,7 @@ public class CodelabService {
                                 .toList();
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<CodelabResponseDto> assignCodelabs(Long subModuleId, AssignCodelabsRequestDto requestDto) {
         SubModule subModule = subModuleRepository.findById(subModuleId)
                                                  .orElseThrow(() -> new SubModuleNotFoundException(subModuleId));
@@ -111,6 +121,7 @@ public class CodelabService {
         return getAllCodelabBySubModule(subModuleId);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public void unassignCodelab(Long subModuleId, Long codelabId) {
         if (!subModuleRepository.existsById(subModuleId)) {
             throw new SubModuleNotFoundException(subModuleId);

@@ -12,8 +12,10 @@ import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.learningModule.dtos.LearningModuleSummaryResponseDto;
 import com.application.lms.learningModule.repository.LearningModuleRepository;
 import com.application.lms.learningModule.service.LearningModuleService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -21,6 +23,7 @@ import java.util.List;
 
 @Transactional
 @Service
+@Validated
 public class CourseModuleService {
 
     private final CourseModuleRepository courseModuleRepository;
@@ -38,6 +41,7 @@ public class CourseModuleService {
         this.learningModuleService = learningModuleService;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<LearningModuleSummaryResponseDto> assignModules(Long courseId, List<Long> moduleIds) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException(courseId));
@@ -61,6 +65,7 @@ public class CourseModuleService {
         return learningModuleService.getAllLearningModulesByCourse(courseId);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public void removeModule(Long courseId, Long moduleId) {
         if (!courseRepository.existsById(courseId)) {
             throw new CourseNotFoundException(courseId);
