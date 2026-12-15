@@ -49,6 +49,12 @@ public class CodelabService {
 
     }
 
+    public List<Codelab> getAllCodelabBySchoolClass(Long schoolClassId) {
+        return codelabRepository.findAllBySchoolClassId(schoolClassId).stream()
+                .distinct()
+                .toList();
+    }
+
     @PreAuthorize("hasAuthority('coach')")
     public List<CodelabResponseDto> getAllCodelabs() {
         List<Codelab> codelabs = codelabRepository.findAll(Sort.by("name"));
