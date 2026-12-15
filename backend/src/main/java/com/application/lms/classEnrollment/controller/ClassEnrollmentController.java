@@ -27,7 +27,6 @@ public class ClassEnrollmentController {
     }
 
     @GetMapping(path = "/me", produces = "application/json")
-    @PreAuthorize("hasAuthority('student')")
     public ResponseEntity<ClassEnrollmentResponseDto> getCurrentEnrollment(@AuthenticationPrincipal Jwt jwt) {
         return classEnrollmentService.getCurrentEnrollment(jwt.getSubject())
                                      .map(ResponseEntity::ok)
@@ -35,7 +34,6 @@ public class ClassEnrollmentController {
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")
-    @PreAuthorize("hasAuthority('student')")
     @ResponseStatus(HttpStatus.CREATED)
     public ClassEnrollmentResponseDto createClassEnrollment(@AuthenticationPrincipal Jwt jwt,
                                                             @Valid @RequestBody ClassEnrollmentRequestDto request) {

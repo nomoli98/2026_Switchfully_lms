@@ -70,17 +70,17 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post(MY_COMMENTS_URL, helloWorld.getId()).with(studentToken("kc-student"))
-                                                                 .contentType(MediaType.APPLICATION_JSON)
-                                                                 .content(body("  I am stuck on step 3  ")))
-               .andExpect(status().isCreated())
-               .andExpect(jsonPath("$.id").isNumber())
-               .andExpect(jsonPath("$.codelabId").value(helloWorld.getId()))
-               .andExpect(jsonPath("$.enrollmentId").value(enrollment.getId()))
-               .andExpect(jsonPath("$.authorName").value("kc-student"))
-               .andExpect(jsonPath("$.writtenByStudent").value(true))
-               .andExpect(jsonPath("$.content").value("I am stuck on step 3"))
-               .andExpect(jsonPath("$.createdAt").value("2026-12-11T10:00:30"))
-               .andExpect(jsonPath("$.read").value(false));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("  I am stuck on step 3  ")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.codelabId").value(helloWorld.getId()))
+                .andExpect(jsonPath("$.enrollmentId").value(enrollment.getId()))
+                .andExpect(jsonPath("$.authorName").value("kc-student"))
+                .andExpect(jsonPath("$.writtenByStudent").value(true))
+                .andExpect(jsonPath("$.content").value("I am stuck on step 3"))
+                .andExpect(jsonPath("$.createdAt").value("2026-12-11T10:00:30"))
+                .andExpect(jsonPath("$.read").value(false));
 
         List<CodelabComment> saved = codelabCommentRepository.findAll();
         assertThat(saved).hasSize(1);
@@ -94,9 +94,9 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post(MY_COMMENTS_URL, helloWorld.getId()).with(studentToken("kc-student"))
-                                                                 .contentType(MediaType.APPLICATION_JSON)
-                                                                 .content(body("Hello")))
-               .andExpect(status().isNotFound());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Hello")))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -106,33 +106,33 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post(MY_COMMENTS_URL, 999_999L).with(studentToken("kc-student"))
-                                                       .contentType(MediaType.APPLICATION_JSON)
-                                                       .content(body("Hello")))
-               .andExpect(status().isNotFound());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Hello")))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     void addMyComment_blankContent_returns400() throws Exception {
         mockMvc.perform(post(MY_COMMENTS_URL, 1L).with(studentToken("kc-student"))
-                                                 .contentType(MediaType.APPLICATION_JSON)
-                                                 .content(body("   ")))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("   ")))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void addMyComment_tooLongContent_returns400() throws Exception {
         mockMvc.perform(post(MY_COMMENTS_URL, 1L).with(studentToken("kc-student"))
-                                                 .contentType(MediaType.APPLICATION_JSON)
-                                                 .content(body("a".repeat(2001))))
-               .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("a".repeat(2001))))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void addMyComment_asCoach_returns403() throws Exception {
         mockMvc.perform(post(MY_COMMENTS_URL, 1L).with(coachToken("kc-coach"))
-                                                 .contentType(MediaType.APPLICATION_JSON)
-                                                 .content(body("Hello")))
-               .andExpect(status().isForbidden());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Hello")))
+                .andExpect(status().isForbidden());
     }
 
     // ---------- GET /codelabs/{codelabId}/comments/me ----------
@@ -154,10 +154,28 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(MY_COMMENTS_URL, helloWorld.getId()).with(studentToken("kc-student")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$", hasSize(2)))
-               .andExpect(jsonPath("$[*].content", contains("Help", "Try a loop")))
-               .andExpect(jsonPath("$[*].writtenByStudent", contains(true, false)));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[*].content", contains("Help", "Try a loop")))
+                .andExpect(jsonPath("$[*].writtenByStudent", contains(true, false)));
+    }
+
+    @Test
+    void getMyComments_studentWithSeveralEnrollments_returnsCommentsOfAllOwnEnrollments() throws Exception {
+        User student = persistUser("kc-student");
+        ClassEnrollment oldEnrollment = enroll(student, persistClass("Java", Set.of()));
+        oldEnrollment.leave(TODAY);
+        ClassEnrollment currentEnrollment = enroll(student, persistClass("Angular", Set.of()));
+        Codelab helloWorld = persistCodelab("Hello world");
+        persistComment(helloWorld, currentEnrollment, student, "From my current class", NOW);
+        persistComment(helloWorld, oldEnrollment, student, "From my old class", NOW.minusMinutes(10));
+        flushAndClear();
+
+        mockMvc.perform(get(MY_COMMENTS_URL, helloWorld.getId()).with(studentToken("kc-student")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].content", contains("From my old class", "From my current class")))
+                .andExpect(jsonPath("$[*].enrollmentId", contains(oldEnrollment.getId().intValue(),
+                        currentEnrollment.getId().intValue())));
     }
 
     @Test
@@ -167,14 +185,14 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(MY_COMMENTS_URL, helloWorld.getId()).with(studentToken("kc-student")))
-               .andExpect(status().isOk())
-               .andExpect(content().json("[]"));
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
     }
 
     @Test
     void getMyComments_unknownCodelab_returns404() throws Exception {
         mockMvc.perform(get(MY_COMMENTS_URL, 999_999L).with(studentToken("kc-student")))
-               .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound());
     }
 
     // ---------- GET /codelabs/{codelabId}/comments ----------
@@ -193,17 +211,17 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(get(COACH_COMMENTS_URL, helloWorld.getId()).with(coachToken("kc-coach")))
-               .andExpect(status().isOk())
-               .andExpect(jsonPath("$", hasSize(1)))
-               .andExpect(jsonPath("$[0].content").value("Help"))
-               .andExpect(jsonPath("$[0].enrollmentId").value(enrollment.getId()))
-               .andExpect(jsonPath("$[0].studentName").value("kc-student"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].content").value("Help"))
+                .andExpect(jsonPath("$[0].enrollmentId").value(enrollment.getId()))
+                .andExpect(jsonPath("$[0].studentName").value("kc-student"));
     }
 
     @Test
     void getCommentsForCoach_asStudent_returns403() throws Exception {
         mockMvc.perform(get(COACH_COMMENTS_URL, 1L).with(studentToken("kc-student")))
-               .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden());
     }
 
     // ---------- POST /codelabs/{codelabId}/comments/enrollments/{enrollmentId} ----------
@@ -217,15 +235,15 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post(COACH_REPLY_URL, helloWorld.getId(), enrollment.getId())
-                                .with(coachToken("kc-coach"))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(body("Try a loop")))
-               .andExpect(status().isCreated())
-               .andExpect(jsonPath("$.enrollmentId").value(enrollment.getId()))
-               .andExpect(jsonPath("$.studentName").value("kc-student"))
-               .andExpect(jsonPath("$.authorName").value("kc-coach"))
-               .andExpect(jsonPath("$.writtenByStudent").value(false))
-               .andExpect(jsonPath("$.content").value("Try a loop"));
+                        .with(coachToken("kc-coach"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Try a loop")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.enrollmentId").value(enrollment.getId()))
+                .andExpect(jsonPath("$.studentName").value("kc-student"))
+                .andExpect(jsonPath("$.authorName").value("kc-coach"))
+                .andExpect(jsonPath("$.writtenByStudent").value(false))
+                .andExpect(jsonPath("$.content").value("Try a loop"));
     }
 
     @Test
@@ -238,10 +256,10 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post(COACH_REPLY_URL, helloWorld.getId(), enrollment.getId())
-                                .with(coachToken("kc-coach"))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(body("Try a loop")))
-               .andExpect(status().isForbidden());
+                        .with(coachToken("kc-coach"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Try a loop")))
+                .andExpect(status().isForbidden());
 
         assertThat(codelabCommentRepository.findAll()).isEmpty();
     }
@@ -253,18 +271,18 @@ class CodelabCommentControllerIntegrationTest {
         flushAndClear();
 
         mockMvc.perform(post(COACH_REPLY_URL, helloWorld.getId(), 999_999L)
-                                .with(coachToken("kc-coach"))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(body("Try a loop")))
-               .andExpect(status().isNotFound());
+                        .with(coachToken("kc-coach"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Try a loop")))
+                .andExpect(status().isNotFound());
     }
 
     @Test
     void replyToStudent_asStudent_returns403() throws Exception {
         mockMvc.perform(post(COACH_REPLY_URL, 1L, 1L).with(studentToken("kc-student"))
-                                                     .contentType(MediaType.APPLICATION_JSON)
-                                                     .content(body("Hello")))
-               .andExpect(status().isForbidden());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body("Hello")))
+                .andExpect(status().isForbidden());
     }
 
     // ---------- helpers ----------
@@ -275,12 +293,12 @@ class CodelabCommentControllerIntegrationTest {
 
     private RequestPostProcessor studentToken(String keycloakId) {
         return jwt().jwt(token -> token.subject(keycloakId))
-                    .authorities(new SimpleGrantedAuthority("student"));
+                .authorities(new SimpleGrantedAuthority("student"));
     }
 
     private RequestPostProcessor coachToken(String keycloakId) {
         return jwt().jwt(token -> token.subject(keycloakId))
-                    .authorities(new SimpleGrantedAuthority("coach"));
+                .authorities(new SimpleGrantedAuthority("coach"));
     }
 
     private User persistUser(String keycloakId) {
@@ -291,9 +309,9 @@ class CodelabCommentControllerIntegrationTest {
 
     private SchoolClass persistClass(String name, Set<User> coaches) {
         SchoolClass schoolClass = new SchoolClass(name,
-                                                  TODAY.minusDays(10),
-                                                  TODAY.plusMonths(6),
-                                                  new HashSet<>(coaches));
+                TODAY.minusDays(10),
+                TODAY.plusMonths(6),
+                new HashSet<>(coaches));
         entityManager.persist(schoolClass);
         return schoolClass;
     }

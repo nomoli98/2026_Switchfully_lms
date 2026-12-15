@@ -15,7 +15,9 @@ import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -24,6 +26,7 @@ import java.util.Optional;
 
 @Service
 @Transactional
+@Validated
 public class ClassEnrollmentService {
 
     private final UserRepository userRepository;
@@ -50,15 +53,13 @@ public class ClassEnrollmentService {
         this.clock = clock;
     }
 
+    @PreAuthorize("hasAuthority('student')")
     public Optional<ClassEnrollmentResponseDto> getCurrentEnrollment(String studentKeycloakId) {
         return classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull(studentKeycloakId)
                                         .map(classEnrollmentMapper::toDto);
     }
 
-    /**
-     * Puts the student in the given class. If the student is already in another class,
-     * the old enrollment is closed (leftAt = today) so the history is kept.
-     */
+    @PreAuthorize("hasAuthority('student')")
     public ClassEnrollmentResponseDto enrollStudent(String studentKeycloakId, Long classId) {
         User student = userRepository.findByKeycloakId(studentKeycloakId)
                                      .orElseThrow(() -> new StudentNotFoundException(

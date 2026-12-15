@@ -21,7 +21,6 @@ public class CourseModuleController {
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")
-    @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)
     public List<LearningModuleSummaryResponseDto> assignModules(@PathVariable("courseId") Long courseId,
                                                                 @Valid @RequestBody AssignModulesRequestDto requestDto) {
@@ -29,7 +28,6 @@ public class CourseModuleController {
     }
 
     @DeleteMapping(path = "/{moduleId}")
-    @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeModule(@PathVariable("courseId") Long courseId,
                              @PathVariable("moduleId") Long moduleId) {

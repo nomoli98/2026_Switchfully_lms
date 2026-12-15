@@ -12,8 +12,10 @@ import com.application.lms.subModule.dtos.*;
 import com.application.lms.subModule.mapper.SubModuleMapper;
 import com.application.lms.subModule.repository.SubModuleRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -21,6 +23,7 @@ import java.util.List;
 
 @Transactional
 @Service
+@Validated
 public class SubModuleService {
 
     private final SubModuleRepository subModuleRepository;
@@ -38,6 +41,7 @@ public class SubModuleService {
         this.subModuleMapper = subModuleMapper;
     }
 
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<SubModuleSummaryResponseDto> getAllSubModulesByLearningModule(Long moduleId) {
         List<SubModule> subModules = subModuleRepository.findAllByModuleIdOrderByPositionAsc(moduleId);
         return subModules.stream()
@@ -50,6 +54,7 @@ public class SubModuleService {
                 .toList();
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public SubModuleResponseDto createSubModule(SubModuleRequestDto requestDto) {
         LearningModule learningModule;
         Long position;
@@ -66,11 +71,13 @@ public class SubModuleService {
         return subModuleMapper.toDto(subModuleRepository.save(newSubModule));
     }
 
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public SubModuleResponseDto getSubModuleById(Long subModuleId) {
         SubModule subModule = findById(subModuleId);
         return subModuleMapper.toDto(subModule);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public SubModuleResponseDto updateSubModuleName(Long subModuleId, UpdateSubModuleNameRequestDto updateDto) {
         SubModule subModule = findById(subModuleId);
         subModule.changeName(updateDto.name().trim());
@@ -82,10 +89,12 @@ public class SubModuleService {
                 .orElseThrow(() -> new SubModuleNotFoundException(subModuleId));
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<SubModuleResponseDto> getAllSubModules() {
         return subModuleMapper.toDto(subModuleRepository.findAll());
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<SubModuleListingResponseDto> getAllSubModulesAsListing() {
         List<SubModule> subModules = subModuleRepository.findAll(Sort.by("name"));
         return subModules.stream()
@@ -97,6 +106,7 @@ public class SubModuleService {
                          .toList();
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<SubModuleSummaryResponseDto> getAvailableSubModules() {
         return subModuleRepository.findAllByModuleIsNullOrderByNameAsc()
                                   .stream()
@@ -107,6 +117,7 @@ public class SubModuleService {
                                   .toList();
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<SubModuleSummaryResponseDto> assignSubModules(Long moduleId, AssignSubModulesRequestDto requestDto) {
         LearningModule learningModule = learningModuleRepository.findById(moduleId)
                                                                 .orElseThrow(() -> new LearningModuleNotFoundException(moduleId));
@@ -129,6 +140,7 @@ public class SubModuleService {
         return getAllSubModulesByLearningModule(moduleId);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public void unassignSubModule(Long moduleId, Long subModuleId) {
         if (!learningModuleRepository.existsById(moduleId)) {
             throw new LearningModuleNotFoundException(moduleId);
