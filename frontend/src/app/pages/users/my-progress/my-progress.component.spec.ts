@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { CodelabProgressStatusEnum } from '@core/enums/codelab-progress-status.enum';
 import { StudentProfileResponse } from '@core/dtos/responses/studentProfiles/student-profile.response';
@@ -168,6 +168,39 @@ describe('MyProgressComponent', () => {
     expect(progressSvc.updateCodelabProgressStatus).toHaveBeenCalledExactlyOnceWith(51, {
       statusEnum: 'STUCK',
     });
+  });
+
+  it('cannot save twice or change a status while saving', async () => {
+    await createAndOpen();
+    const answer = new Subject<object>();
+    progressSvc.updateCodelabProgressStatus.mockReturnValue(answer);
+
+    await choose(0, 'DONE');
+    save().click();
+    fixture.detectChanges();
+
+    expect(save().disabled).toBe(true);
+    expect(save().textContent).toContain('Saving…');
+    expect(selects().every((select) => select.disabled)).toBe(true);
+
+    answer.next({});
+    answer.complete();
+    await settle();
+
+    expect(selects().some((select) => select.disabled)).toBe(false);
+    expect(progressSvc.updateCodelabProgressStatus).toHaveBeenCalledOnce();
+  });
+
+  it('does not reload the averages when nothing could be saved', async () => {
+    await createAndOpen();
+    progressSvc.updateCodelabProgressStatus.mockReturnValue(throwError(() => new Error('409')));
+
+    await choose(0, 'DONE');
+    save().click();
+    await settle();
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('could not be saved');
+    expect(profilesSvc.getMyProfile).toHaveBeenCalledOnce();
   });
 
   it('is read-only while the class has not started', async () => {

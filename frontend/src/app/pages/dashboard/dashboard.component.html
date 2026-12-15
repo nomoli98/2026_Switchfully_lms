@@ -43,11 +43,12 @@
     </div>
     <div class="col-12 col-lg-7">
       @if (classProgress.hasValue()) {
-        <app-student-progress-overview [classes]="classProgress.value()" />
+        <app-student-progress-overview [classes]="visibleProgress()" />
       } @else if (classProgress.error()) {
         <p class="text-danger">Could not load student progress.</p>
       } @else {
         <p class="text-body-secondary">Loading progress…</p>
-      }    </div>
+      }
+    </div>
   </div>
 </div>

@@ -1,15 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  ClassProgressResponse,
-  StudentProgressResponse,
-} from '@core/dtos/responses/classes/class-progress.response';
-import {
-  ProgressAveragesByStudentResponse
-} from '@core/dtos/responses/codelabProgresses/progress-averages-by-student.responses';
-import {
-  ProgressAveragesByClassResponse
-} from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
+import { ProgressAveragesByStudentResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-student.responses';
+import { ProgressAveragesByClassResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
 
 @Component({
   imports: [RouterLink],

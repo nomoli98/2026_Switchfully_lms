@@ -205,6 +205,38 @@ describe('StudentProfileComponent', () => {
     );
   });
 
+  it('says so when a class has no courses', async () => {
+    profilesSvc.getProfile.mockReturnValueOnce(
+      of({
+        ...PROFILE,
+        currentClass: { ...PROFILE.currentClass!, courses: [], modules: [], subModules: [] },
+      }),
+    );
+    await create();
+
+    expect(el.textContent).toContain('This class has no courses yet.');
+  });
+
+  it('says so when a course, a module or a sub module is empty', async () => {
+    profilesSvc.getProfile.mockReturnValueOnce(
+      of({ ...PROFILE, currentClass: { ...PROFILE.currentClass!, modules: [], subModules: [] } }),
+    );
+    await create();
+    await open(rows('course')[0]);
+    expect(el.textContent).toContain('No modules in this course.');
+    TestBed.resetTestingModule();
+
+    profilesSvc.getCodelabs.mockReturnValueOnce(of([]));
+    await create();
+    await open(rows('course')[1]);
+    await open(rows('module')[1]);
+    expect(el.textContent).toContain('No sub modules in this module.');
+
+    await open(rows('module')[0]);
+    await open(rows('sub-module')[0]);
+    expect(el.textContent).toContain('No codelabs in this sub module.');
+  });
+
   it('shows the previous classes with their final average', async () => {
     await create();
 

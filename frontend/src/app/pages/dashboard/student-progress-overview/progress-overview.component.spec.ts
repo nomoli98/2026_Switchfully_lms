@@ -1,30 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import {
-  ClassProgressResponse,
-  StudentProgressResponse,
-} from '@core/dtos/responses/classes/class-progress.response';
+import { ProgressAveragesByClassResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
+import { ProgressAveragesByStudentResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-student.responses';
 import { ProgressOverviewComponent } from './progress-overview.component';
 
-const student = (studentId: number, displayName: string, doneCount: number, totalCount = 6) =>
-  ({ studentId, displayName, doneCount, totalCount }) as StudentProgressResponse;
+const student = (
+  studentId: number,
+  displayName: string,
+  percentage: number,
+): ProgressAveragesByStudentResponse => ({ studentId, displayName, percentage });
 
-const JAVA: ClassProgressResponse = {
+const JAVA: ProgressAveragesByClassResponse = {
   classId: 1,
   className: 'Java 2026-09',
+  averagePercentage: 45,
   students: [
     student(1, 'Alice', 0),
-    student(2, 'Bob', 3),
-    student(3, 'Chloé', 6),
-    student(4, 'David', 1),
-    student(5, 'Emma', 2),
-    student(6, 'Farid', 4),
+    student(2, 'Bob', 50),
+    student(3, 'Chloé', 100),
+    student(4, 'David', 17),
+    student(5, 'Emma', 33),
+    student(6, 'Farid', 67),
   ],
 };
-const DOTNET: ClassProgressResponse = {
+const DOTNET: ProgressAveragesByClassResponse = {
   classId: 2,
   className: '.NET 2026-10',
-  students: [student(7, 'Gaëlle', 1, 18)],
+  averagePercentage: 6,
+  students: [student(7, 'Gaëlle', 6)],
 };
 
 describe('ProgressOverviewComponent', () => {
@@ -41,7 +44,7 @@ describe('ProgressOverviewComponent', () => {
     element = fixture.nativeElement;
   });
 
-  function render(classes: ClassProgressResponse[]): void {
+  function render(classes: ProgressAveragesByClassResponse[]): void {
     fixture.componentRef.setInput('classes', classes);
     fixture.detectChanges();
   }
@@ -76,14 +79,24 @@ describe('ProgressOverviewComponent', () => {
     render([JAVA]);
 
     expect(barOf('Alice')?.style.width).toBe('0%');
-    expect(cardOf('Alice')?.textContent).toContain('0/6');
+    expect(cardOf('Alice')?.textContent).toContain('0%');
   });
 
-  it('shows a half-full bar for a student with 3 of 6 codelabs done', () => {
+  it('shows a half-full bar for a student at 50%', () => {
     render([JAVA]);
 
     expect(barOf('Bob')?.style.width).toBe('50%');
-    expect(cardOf('Bob')?.textContent).toContain('3/6');
+    expect(cardOf('Bob')?.textContent).toContain('50%');
+    expect(
+      cardOf('Bob')?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'),
+    ).toBe('50');
+  });
+
+  it('turns the bar green only when every codelab is done', () => {
+    render([JAVA]);
+
+    expect(barOf('Chloé')?.classList).toContain('bg-success');
+    expect(barOf('Farid')?.classList).not.toContain('bg-success');
   });
 
   it('shows the students of the class chosen in the drop-down', () => {
@@ -117,9 +130,17 @@ describe('ProgressOverviewComponent', () => {
     expect(element.textContent).toContain('No student to show yet.');
   });
 
-  it('never divides by zero when a class has no codelab', () => {
-    render([{ ...DOTNET, students: [student(8, 'Hugo', 0, 0)] }]);
+  it('shows a message when the class has no student', () => {
+    render([{ ...DOTNET, students: [] }]);
+
+    expect(cards().length).toBe(0);
+    expect(element.textContent).toContain('No student in this class yet.');
+  });
+
+  it('keeps the bar between 0% and 100%', () => {
+    render([{ ...DOTNET, students: [student(8, 'Hugo', -5), student(9, 'Ines', 120)] }]);
 
     expect(barOf('Hugo')?.style.width).toBe('0%');
+    expect(barOf('Ines')?.style.width).toBe('100%');
   });
 });
