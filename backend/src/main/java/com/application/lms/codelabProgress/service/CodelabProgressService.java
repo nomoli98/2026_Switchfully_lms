@@ -15,6 +15,7 @@ import com.application.lms.exception.notFound.EnrollmentNotFoundException;
 import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
+import jakarta.validation.Valid;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -263,5 +264,16 @@ public class CodelabProgressService {
         return rows.stream()
                 .collect(Collectors.groupingBy(key, LinkedHashMap::new, Collectors.toList()))
                 .values();
+    }
+
+    @PreAuthorize("hasAuthority('student')")
+    public CodelabProgressResponseDto updateMyCodelabProgress(Long codelabId, String studentKeycloakId,
+                                                              @Valid CodelabProgressUpdateRequestDto requestDto) {
+        CodelabProgress progress = codelabProgressRepository
+                .findByCodelab_IdAndClassEnrollment_Student_KeycloakIdAndClassEnrollment_LeftAtIsNull(
+                        codelabId, studentKeycloakId)
+                .orElseThrow(() -> CodelabProgressNotFoundException.forCodelabInCurrentClass(codelabId));
+        progress.changeStatus(requestDto.statusEnum(), LocalDateTime.now(clock));
+        return codelabProgressMapper.toDto(progress);
     }
 }
