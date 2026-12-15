@@ -192,11 +192,19 @@ public class CodelabProgressService {
         ClassEnrollment enrollment = classEnrollmentRepository
                 .findByStudent_KeycloakIdAndLeftAtIsNull(studentKeycloakId)
                 .orElseThrow(() -> new EnrollmentNotFoundException(studentKeycloakId));
-        return getStudentProgress(enrollment.getSchoolClass().getId(), enrollment.getStudent().getId());
+        return calculateStudentProgress(enrollment.getSchoolClass().getId(), enrollment.getStudent().getId());
     }
 
     @PreAuthorize("hasAuthority('coach')")
     public StudentProgressOverviewDto getStudentProgress(Long classId, Long studentId) {
+        return calculateStudentProgress(classId, studentId);
+    }
+
+    /**
+     * For other services only: there is no role check here, because both a coach and the student themselves
+     * can see this progress. The caller must check who is allowed to see this student.
+     */
+    public StudentProgressOverviewDto calculateStudentProgress(Long classId, Long studentId) {
         Map<Long, Long> totals = totalsPerSubModule(classId);
         Map<Long, Long> done = codelabProgressRepository
                 .countPerSubModuleForStudent(classId, studentId, DONE)

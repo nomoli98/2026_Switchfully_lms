@@ -176,7 +176,7 @@ public class StudentProfileService {
 
     private CurrentClassProgressDto toCurrentClass(ClassEnrollment enrollment) {
         SchoolClass schoolClass = enrollment.getSchoolClass();
-        StudentProgressOverviewDto progress = codelabProgressService.getStudentProgress(
+        StudentProgressOverviewDto progress = codelabProgressService.calculateStudentProgress(
                 schoolClass.getId(), enrollment.getStudent().getId());
         Map<Long, LocalDateTime> activity = codelabProgressRepository
                 .findLastActivityPerSubModule(enrollment.getId())

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -52,6 +53,7 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 @SpringBootTest
 @Transactional
+@WithMockUser(authorities = "coach")
 class CodelabProgressServiceAveragesTest {
 
     private static final LocalDate JOINED = LocalDate.of(2026, 9, 1);
@@ -453,6 +455,7 @@ class CodelabProgressServiceAveragesTest {
     // ---------- getMyProgress ----------
 
     @Test
+    @WithMockUser(authorities = "student")
     void getMyProgress_usesTheCurrentClassOfTheStudent() {
         User anna = persistUser("kc-anna", "Anna");
         done(enroll(anna, dotnet, LEFT), helloCsharp);
@@ -467,6 +470,7 @@ class CodelabProgressServiceAveragesTest {
     }
 
     @Test
+    @WithMockUser(authorities = "student")
     void getMyProgress_studentWithoutCurrentClass_throwsNotFound() {
         User anna = persistUser("kc-anna", "Anna");
         done(enroll(anna, java, LEFT), helloWorld);
