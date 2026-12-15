@@ -201,8 +201,8 @@ public class CodelabProgressService {
     }
 
     /**
-     * For other services only: there is no role check here, because both a coach and the student themselves
-     * can see this progress. The caller must check who is allowed to see this student.
+     * Has no role check, because students need it for their own profile.
+     * The caller must check that the user may see this student: never call it directly from a controller.
      */
     public StudentProgressOverviewDto calculateStudentProgress(Long classId, Long studentId) {
         Map<Long, Long> totals = totalsPerSubModule(classId);

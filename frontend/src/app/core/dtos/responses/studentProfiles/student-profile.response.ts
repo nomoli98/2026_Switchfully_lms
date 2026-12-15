@@ -15,6 +15,8 @@ export interface ProfileCourseResponse extends CourseProgressResponse {
 
 /** Filter `modules` by courseId and `subModules` by moduleId. */
 export interface CurrentClassProgressResponse {
+  /** Identifies the comment thread of the student on every codelab of this class. */
+  enrollmentId: number;
   classId: number;
   className: string;
   startDate: string;

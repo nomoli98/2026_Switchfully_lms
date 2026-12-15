@@ -186,7 +186,7 @@ public class StudentProfileService {
                                                  .stream()
                                                  .map(course -> toProfileCourse(course, progress, activity))
                                                  .toList();
-        return new CurrentClassProgressDto(schoolClass.getId(), schoolClass.getName(),
+        return new CurrentClassProgressDto(enrollment.getId(), schoolClass.getId(), schoolClass.getName(),
                                            schoolClass.getStartDate(), schoolClass.getEndDate(),
                                            schoolClass.isRunningOn(LocalDate.now(clock)),
                                            progress.done(), progress.total(), progress.percentage(),

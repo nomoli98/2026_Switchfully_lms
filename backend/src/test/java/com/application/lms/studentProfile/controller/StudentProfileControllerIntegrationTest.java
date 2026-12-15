@@ -137,6 +137,7 @@ class StudentProfileControllerIntegrationTest {
                .andExpect(jsonPath("$.id").value(anna.getId()))
                .andExpect(jsonPath("$.email").value("kc-anna@example.com"))
                .andExpect(jsonPath("$.displayName").value("kc-anna"))
+               .andExpect(jsonPath("$.currentClass.enrollmentId").value(enrollment.getId()))
                .andExpect(jsonPath("$.currentClass.classId").value(java.getId()))
                .andExpect(jsonPath("$.currentClass.className").value("Java"))
                .andExpect(jsonPath("$.currentClass.done").value(2))

@@ -24,7 +24,9 @@
             <div class="h-100 p-3 border rounded-3 d-flex flex-column gap-3" data-testid="student-card">
               <div class="d-flex align-items-center gap-2">
                 <span class="badge rounded-pill text-bg-primary" aria-hidden="true">{{ initials(s.displayName) }}</span>
-                <h3 class="fs-6 fw-semibold mb-0 text-truncate">{{ s.displayName }}</h3>
+                <h3 class="fs-6 fw-semibold mb-0 text-truncate">
+                  <a [routerLink]="['/users', s.studentId, 'profile']">{{ s.displayName }}</a>
+                </h3>
               </div>
               <div class="d-flex align-items-center gap-2">
                 <div

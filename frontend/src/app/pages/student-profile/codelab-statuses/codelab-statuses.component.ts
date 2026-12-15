@@ -6,6 +6,7 @@ import { catchError, forkJoin, map, of } from 'rxjs';
 import { CodelabProgressStatusEnum } from '@core/enums/codelab-progress-status.enum';
 import { StudentCodelabResponse } from '@core/dtos/responses/studentProfiles/student-profile.response';
 import { CodelabProgressesService } from '@core/services/codelabProgresses/codelab-progresses.service';
+import { threadFragment } from '@core/services/commentNotifications/comment-notifications.service';
 import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
 
 /**
@@ -23,6 +24,8 @@ export class CodelabStatusesComponent {
 
   readonly studentId = input.required<number>();
   readonly subModuleId = input.required<number>();
+  /** The comment thread of the student on a codelab is the one of this enrollment. */
+  readonly enrollmentId = input.required<number>();
   /** True for the logged in student, who sees links to their codelabs. */
   readonly own = input(false);
   readonly editable = input(false);
@@ -46,6 +49,8 @@ export class CodelabStatusesComponent {
   protected readonly editCount = computed(() => this._edits().size);
   protected readonly saving = signal(false);
   protected readonly message = signal<'saved' | 'failed' | null>(null);
+
+  protected readonly threadFragment = threadFragment;
 
   protected readonly statuses = Object.values(CodelabProgressStatusEnum);
   protected readonly labels: Record<CodelabProgressStatusEnum, string> = {

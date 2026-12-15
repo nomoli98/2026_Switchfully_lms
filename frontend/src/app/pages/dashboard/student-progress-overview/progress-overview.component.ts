@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   ClassProgressResponse,
   StudentProgressResponse,
@@ -11,7 +12,7 @@ import {
 } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-student-progress-overview',
   styleUrl: './progress-overview.component.css',
   templateUrl: './progress-overview.component.html',

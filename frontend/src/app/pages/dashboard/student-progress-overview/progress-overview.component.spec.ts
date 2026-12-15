@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import {
   ClassProgressResponse,
   StudentProgressResponse,
@@ -33,6 +34,7 @@ describe('ProgressOverviewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProgressOverviewComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProgressOverviewComponent);
@@ -62,6 +64,12 @@ describe('ProgressOverviewComponent', () => {
     render([JAVA, DOTNET]);
 
     expect(cards().length).toBe(6);
+  });
+
+  it('links every student to their profile', () => {
+    render([JAVA]);
+
+    expect(cardOf('Bob')?.querySelector('a')?.getAttribute('href')).toBe('/users/2/profile');
   });
 
   it('shows an empty bar for a student with no codelab done', () => {

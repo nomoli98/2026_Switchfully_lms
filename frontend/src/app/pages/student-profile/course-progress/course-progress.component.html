@@ -71,6 +71,7 @@
                         <app-codelab-statuses
                           class="d-block nested py-2 mb-2"
                           [studentId]="studentId()"
+                          [enrollmentId]="progress().enrollmentId"
                           [subModuleId]="subModule.id"
                           [own]="own()"
                           [editable]="own() && progress().running"

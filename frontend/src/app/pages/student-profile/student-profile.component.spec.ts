@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { CodelabProgressStatusEnum } from '@core/enums/codelab-progress-status.enum';
@@ -18,6 +19,7 @@ describe('StudentProfileComponent', () => {
     displayName: 'Anna Bauer',
     coach: false,
     currentClass: {
+      enrollmentId: 12,
       classId: 10,
       className: 'Java',
       startDate: '2026-09-01',
@@ -86,6 +88,7 @@ describe('StudentProfileComponent', () => {
     await TestBed.configureTestingModule({
       imports: [StudentProfileComponent],
       providers: [
+        provideRouter([]),
         { provide: StudentProfilesService, useValue: profilesSvc },
         { provide: Location, useValue: locationMock },
       ],
@@ -170,6 +173,9 @@ describe('StudentProfileComponent', () => {
     expect(rows('codelab')[0].textContent).toContain('FizzBuzz');
     expect(rows('codelab')[0].textContent).toContain('Stuck');
     expect(el.querySelector('select')).toBeNull();
+    expect(
+      rows('codelab')[0].querySelector('[data-testid="comments-link"]')?.getAttribute('href'),
+    ).toBe('/codelabs/1/details#thread-12');
 
     await open(rows('course')[0]);
     expect(rows('module').length).toBe(0);

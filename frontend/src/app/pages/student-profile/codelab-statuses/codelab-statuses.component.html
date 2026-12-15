@@ -11,6 +11,13 @@
         } @else {
           <span class="flex-grow-1">{{ codelab.name }}</span>
         }
+        <a
+          [routerLink]="['/codelabs', codelab.id, 'details']"
+          [fragment]="threadFragment(enrollmentId())"
+          [attr.aria-label]="'Comments on ' + codelab.name"
+          data-testid="comments-link"
+          >Comments</a
+        >
         @if (codelab.lastActivityAt; as date) {
           <span class="text-body-secondary">{{ date | date: 'd MMM y' }}</span>
         }

@@ -18,6 +18,7 @@ describe('MyProgressComponent', () => {
     displayName: 'Anna Bauer',
     coach: false,
     currentClass: {
+      enrollmentId: 12,
       classId: 10,
       className: 'Java',
       startDate: '2026-09-07',
@@ -112,6 +113,9 @@ describe('MyProgressComponent', () => {
     expect(selects().map((select) => select.value)).toEqual(['BUSY', 'NOT_STARTED']);
     expect(el.querySelector('a[href="/codelabs/100/details"]')?.textContent).toContain(
       'Hello world',
+    );
+    expect(el.querySelector('[data-testid="comments-link"]')?.getAttribute('href')).toBe(
+      '/codelabs/100/details#thread-12',
     );
     expect(save().disabled).toBe(true);
   });
