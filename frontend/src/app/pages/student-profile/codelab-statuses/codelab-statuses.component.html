@@ -1,0 +1,66 @@
+@if (codelabs.error()) {
+  <div class="alert alert-danger small mb-0" role="alert">The codelabs could not be loaded.</div>
+} @else if (codelabs.hasValue()) {
+  <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+    @for (codelab of codelabs.value(); track codelab.id) {
+      <li class="d-flex flex-wrap align-items-center gap-2 small" data-testid="codelab-row">
+        @if (own()) {
+          <a class="flex-grow-1" [routerLink]="['/codelabs', codelab.id, 'details']">{{
+            codelab.name
+          }}</a>
+        } @else {
+          <span class="flex-grow-1">{{ codelab.name }}</span>
+        }
+        @if (codelab.lastActivityAt; as date) {
+          <span class="text-body-secondary">{{ date | date: 'd MMM y' }}</span>
+        }
+        @if (editable()) {
+          <select
+            class="form-select form-select-sm w-auto"
+            [attr.aria-label]="'Status of ' + codelab.name"
+            [disabled]="saving()"
+            (change)="choose(codelab, $event)"
+          >
+            @for (status of statuses; track status) {
+              <option [value]="status" [selected]="status === statusOf(codelab)">
+                {{ labels[status] }}
+              </option>
+            }
+          </select>
+        } @else {
+          <span class="badge rounded-pill" [class]="badgeClass(codelab.status)">
+            {{ labels[codelab.status] }}
+          </span>
+        }
+      </li>
+    } @empty {
+      <li class="small text-body-secondary">No codelabs in this sub module.</li>
+    }
+  </ul>
+
+  @if (editable() && codelabs.value().length) {
+    <div class="d-flex flex-wrap align-items-center justify-content-end gap-3 mt-3">
+      @if (message() === 'failed') {
+        <span class="small text-danger" role="alert">
+          Some statuses could not be saved. Please try again.
+        </span>
+      } @else if (editCount()) {
+        <span class="small text-body-secondary">
+          {{ editCount() }} unsaved {{ editCount() === 1 ? 'change' : 'changes' }}
+        </span>
+      } @else if (message() === 'saved') {
+        <span class="small text-success" role="status">Saved</span>
+      }
+      <button
+        type="button"
+        class="btn btn-sm btn-primary px-4"
+        [disabled]="saving() || !editCount()"
+        (click)="save()"
+      >
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  }
+} @else {
+  <p class="small text-body-secondary mb-0" aria-busy="true">Loading codelabs…</p>
+}

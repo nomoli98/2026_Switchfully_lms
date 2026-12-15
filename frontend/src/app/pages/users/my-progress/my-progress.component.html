@@ -1,0 +1,7 @@
+@if (profile.error()) {
+  <div class="alert alert-danger mb-0" role="alert">Your progress could not be loaded.</div>
+} @else if (profile.hasValue()) {
+  <app-progress-sections [profile]="profile.value()" [own]="true" (changed)="profile.reload()" />
+} @else {
+  <p class="text-body-secondary mb-0" aria-busy="true">Loading your progress…</p>
+}
