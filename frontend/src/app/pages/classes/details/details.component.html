@@ -108,6 +108,9 @@
             }
           </ul>
         } @else if (students()!.length) {
+          @if (classProgress.error()) {
+            <div class="px-3 py-2 small text-danger" role="alert">Progress could not be loaded.</div>
+          }
           <ul class="list-group list-group-flush" aria-label="Students">
             @for (student of students(); track student.id) {
               <li class="list-group-item p-0" data-testid="student-row">
@@ -120,6 +123,25 @@
                       <div class="fw-semibold text-body text-truncate">{{ student.displayName }}</div>
                       <div class="small text-body-secondary text-truncate">{{ student.email }}</div>
                     </div>
+
+                    @let percent = progressByStudent().get(student.id);
+                    @if (percent !== undefined) {
+                      <div class="d-flex align-items-center gap-2 flex-shrink-0" style="width: 35%">
+                        <div
+                          class="progress flex-grow-1"
+                          role="progressbar"
+                          [attr.aria-label]="'Progress of ' + student.displayName"
+                          [attr.aria-valuenow]="percent"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                        >
+                          <div class="progress-bar" [class.bg-success]="percent === 100"
+                               [style.width.%]="percent"></div>
+                        </div>
+                        <span class="small fw-semibold text-body text-nowrap">{{ percent.toFixed(0) }}%</span>
+                      </div>
+                    }
+
                     <span class="text-body-tertiary" aria-hidden="true">›</span>
                   </a>
                 } @else {

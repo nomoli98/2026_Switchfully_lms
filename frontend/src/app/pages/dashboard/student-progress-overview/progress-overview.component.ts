@@ -3,6 +3,12 @@ import {
   ClassProgressResponse,
   StudentProgressResponse,
 } from '@core/dtos/responses/classes/class-progress.response';
+import {
+  ProgressAveragesByStudentResponse
+} from '@core/dtos/responses/codelabProgresses/progress-averages-by-student.responses';
+import {
+  ProgressAveragesByClassResponse
+} from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
 
 @Component({
   imports: [],
@@ -11,8 +17,11 @@ import {
   templateUrl: './progress-overview.component.html',
 })
 export class ProgressOverviewComponent {
-  readonly classes = input<ClassProgressResponse[]>([]);
+  readonly classes = input<ProgressAveragesByClassResponse[]>([]);
 
+  percent(student: ProgressAveragesByStudentResponse): number {
+    return Math.min(100, Math.max(0, student.percentage));
+  }
   private readonly selectedClassId = signal<number | null>(null);
 
   readonly selectedClass = computed(() => {
@@ -31,10 +40,5 @@ export class ProgressOverviewComponent {
       .slice(0, 2)
       .map((part) => part[0].toUpperCase())
       .join('');
-  }
-
-  percent(student: StudentProgressResponse): number {
-    if (!student.totalCount) return 0; // avoid dividing by 0
-    return Math.min(100, (student.doneCount / student.totalCount) * 100);
   }
 }

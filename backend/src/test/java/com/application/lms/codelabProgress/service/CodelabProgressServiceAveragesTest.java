@@ -1,313 +1,391 @@
 package com.application.lms.codelabProgress.service;
 
 import com.application.lms.classEnrollment.domain.ClassEnrollment;
-import com.application.lms.classEnrollment.repository.ClassEnrollmentRepository;
-import com.application.lms.codelab.repository.CodelabRepository;
+import com.application.lms.codelab.domain.Codelab;
+import com.application.lms.codelabProgress.domain.CodelabProgress;
+import com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum;
 import com.application.lms.codelabProgress.dtos.ClassProgressDto;
-import com.application.lms.codelabProgress.dtos.ClassStructureRow;
-import com.application.lms.codelabProgress.dtos.CourseProgressDto;
-import com.application.lms.codelabProgress.dtos.ModuleProgressDto;
-import com.application.lms.codelabProgress.dtos.StudentProgressDto;
 import com.application.lms.codelabProgress.dtos.StudentProgressOverviewDto;
-import com.application.lms.codelabProgress.dtos.StudentSubModuleDoneCount;
-import com.application.lms.codelabProgress.dtos.SubModuleCodelabCount;
-import com.application.lms.codelabProgress.dtos.SubModuleProgressDto;
-import com.application.lms.codelabProgress.mapper.CodelabProgressMapper;
-import com.application.lms.codelabProgress.repository.CodelabProgressRepository;
+import com.application.lms.course.domain.Course;
+import com.application.lms.courseModule.domain.CourseModule;
 import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.EnrollmentNotFoundException;
+import com.application.lms.learningModule.domain.LearningModule;
 import com.application.lms.schoolClass.domain.SchoolClass;
-import com.application.lms.schoolClass.repository.SchoolClassRepository;
-import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
+import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
+import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.user.domain.User;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.Arrays;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 
+import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum.BUSY;
 import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum.DONE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Class 10 ("Java"):
+ * The averages of {@link CodelabProgressService}, on real data in the test database.
+ * <p>
+ * Class "Java" (coach kc-coach), 5 codelabs:
  * <pre>
- *  Backend (30)       -> Basics (20)       -> Variables (1): 2 codelabs, Loops (2): 1 codelab
- *                     -> OOP (21)          -> Classes (3): 1 codelab
- *  Frontend (31)      -> Basics (20, the same module as in Backend)
- *                     -> Angular (22)      -> Components (4): 1 codelab
- *                     -> Empty module (23, no submodules)
- *  Empty course (32)  (no modules)
+ *  1. Backend      -> 1. Basics  -> 1. Variables  (Hello world, FizzBuzz)
+ *                                  2. Loops      (While)
+ *                    2. OOP     -> 1. Classes    (Animal)
+ *  2. Frontend     -> 1. Basics  (the same module as in Backend)
+ *                    2. Angular -> 1. Components (Counter)
+ *                    3. Empty module (no submodules)
+ *  3. Empty course (no modules)
  * </pre>
- * So the class has 5 codelabs.
+ * Class ".NET" (coach kc-coach), 1 codelab: C# -> C# basics -> Syntax (Hello C#).
+ * Not in any class: the "Unused" submodule with "Old codelab".
  */
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
+@Transactional
 class CodelabProgressServiceAveragesTest {
 
-    private static final Long CLASS_ID = 10L;
-    private static final Long VARIABLES = 1L;
-    private static final Long LOOPS = 2L;
-    private static final Long CLASSES = 3L;
-    private static final Long COMPONENTS = 4L;
+    private static final LocalDate JOINED = LocalDate.of(2026, 9, 1);
+    private static final LocalDate LEFT = LocalDate.of(2026, 10, 15);
+    private static final LocalDateTime UPDATED = LocalDateTime.of(2026, 12, 9, 10, 0);
 
-    @Mock
-    private CodelabRepository codelabRepository;
+    // the fields checked in the lists of the responses
+    private static final String[] STUDENT = {"studentId", "displayName", "percentage"};
+    private static final String[] COURSE = {"id", "name", "done", "total", "percentage"};
+    private static final String[] MODULE = {"id", "name", "courseId", "done", "total", "percentage"};
+    private static final String[] SUB_MODULE = {"id", "name", "moduleId", "done", "total", "percentage"};
 
-    @Mock
-    private CodelabProgressRepository codelabProgressRepository;
-
-    @Mock
-    private ClassEnrollmentRepository classEnrollmentRepository;
-
-    @Mock
-    private SchoolClassRepository schoolClassRepository;
-
-    @Mock
-    private SchoolClassCourseRepository schoolClassCourseRepository;
-
+    @Autowired
     private CodelabProgressService codelabProgressService;
 
+    @Autowired
+    private EntityManager entityManager;
+
+    private User coach;
     private SchoolClass java;
-    private User anna;
-    private User bob;
-    private User carl;
+    private SchoolClass dotnet;
+
+    private Course backend;
+    private Course frontend;
+    private Course emptyCourse;
+
+    private LearningModule basics;
+    private LearningModule oop;
+    private LearningModule angular;
+    private LearningModule emptyModule;
+
+    private SubModule variables;
+    private SubModule loops;
+    private SubModule classes;
+    private SubModule components;
+
+    private Codelab helloWorld;
+    private Codelab fizzBuzz;
+    private Codelab whileLoop;
+    private Codelab animal;
+    private Codelab counter;
+    private Codelab helloCsharp;
+    private Codelab oldCodelab;
 
     @BeforeEach
     void setUp() {
-        Clock clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
-        codelabProgressService = new CodelabProgressService(codelabRepository,
-                                                            codelabProgressRepository,
-                                                            classEnrollmentRepository,
-                                                            schoolClassRepository,
-                                                            schoolClassCourseRepository,
-                                                            new CodelabProgressMapper(),
-                                                            clock);
-        java = schoolClass(CLASS_ID, "Java");
-        anna = student(1L, "Anna");
-        bob = student(2L, "Bob");
-        carl = student(3L, "Carl");
+        coach = persistUser("kc-coach", "Coach");
+
+        basics = persist(new LearningModule("Basics"));
+        oop = persist(new LearningModule("OOP"));
+        angular = persist(new LearningModule("Angular"));
+        emptyModule = persist(new LearningModule("Empty module"));
+
+        variables = persist(new SubModule("Variables", basics, 1L));
+        loops = persist(new SubModule("Loops", basics, 2L));
+        classes = persist(new SubModule("Classes", oop, 1L));
+        components = persist(new SubModule("Components", angular, 1L));
+
+        helloWorld = persist(new Codelab("Hello world", variables, 1L));
+        fizzBuzz = persist(new Codelab("FizzBuzz", variables, 2L));
+        whileLoop = persist(new Codelab("While", loops, 1L));
+        animal = persist(new Codelab("Animal", classes, 1L));
+        counter = persist(new Codelab("Counter", components, 1L));
+
+        backend = persist(new Course("Backend"));
+        frontend = persist(new Course("Frontend"));
+        emptyCourse = persist(new Course("Empty course"));
+        persist(new CourseModule(backend, basics, 1L));
+        persist(new CourseModule(backend, oop, 2L));
+        persist(new CourseModule(frontend, basics, 1L));
+        persist(new CourseModule(frontend, angular, 2L));
+        persist(new CourseModule(frontend, emptyModule, 3L));
+
+        java = persistClass("Java", coach);
+        persist(new SchoolClassCourse(java, backend, 1L));
+        persist(new SchoolClassCourse(java, frontend, 2L));
+        persist(new SchoolClassCourse(java, emptyCourse, 3L));
+
+        LearningModule csharpBasics = persist(new LearningModule("C# basics"));
+        SubModule syntax = persist(new SubModule("Syntax", csharpBasics, 1L));
+        helloCsharp = persist(new Codelab("Hello C#", syntax, 1L));
+        Course csharp = persist(new Course("C#"));
+        persist(new CourseModule(csharp, csharpBasics, 1L));
+        dotnet = persistClass(".NET", coach);
+        persist(new SchoolClassCourse(dotnet, csharp, 1L));
+
+        LearningModule unusedModule = persist(new LearningModule("Unused module"));
+        SubModule unused = persist(new SubModule("Unused", unusedModule, 1L));
+        oldCodelab = persist(new Codelab("Old codelab", unused, 1L));
     }
 
     // ---------- getClassProgress ----------
 
     @Test
     void getClassProgress_givesEveryStudentTheShareOfDoneCodelabsOfTheClass() {
-        givenClass(java);
-        givenTotals();
-        givenStudents(CLASS_ID, anna, bob, carl);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 2L),
-                new StudentSubModuleDoneCount(1L, COMPONENTS, 1L),
-                new StudentSubModuleDoneCount(2L, LOOPS, 1L)));
+        User anna = persistUser("kc-anna", "Anna");
+        User bob = persistUser("kc-bob", "Bob");
+        User carl = persistUser("kc-carl", "Carl");
+        done(enroll(anna, java, null), helloWorld, fizzBuzz, counter);
+        done(enroll(bob, java, null), whileLoop);
+        enroll(carl, java, null);
+        flushAndClear();
 
-        ClassProgressDto result = codelabProgressService.getClassProgress(CLASS_ID);
+        ClassProgressDto result = codelabProgressService.getClassProgress(java.getId());
 
         // Anna 3/5 = 60, Bob 1/5 = 20, Carl 0/5 = 0, average (60 + 20 + 0) / 3 = 26.67
-        assertThat(result).isEqualTo(new ClassProgressDto(CLASS_ID, "Java", 27, List.of(
-                new StudentProgressDto(1L, "Anna", 60),
-                new StudentProgressDto(2L, "Bob", 20),
-                new StudentProgressDto(3L, "Carl", 0))));
+        assertThat(result.classId()).isEqualTo(java.getId());
+        assertThat(result.className()).isEqualTo("Java");
+        assertThat(result.averagePercentage()).isEqualTo(27);
+        assertThat(result.students()).extracting(STUDENT).containsExactly(
+                tuple(anna.getId(), "Anna", 60),
+                tuple(bob.getId(), "Bob", 20),
+                tuple(carl.getId(), "Carl", 0));
+    }
+
+    @Test
+    void getClassProgress_onlyCountsDoneCodelabs() {
+        User anna = persistUser("kc-anna", "Anna");
+        ClassEnrollment annaInJava = enroll(anna, java, null);
+        done(annaInJava, helloWorld);
+        progress(annaInJava, fizzBuzz, BUSY);
+        progress(annaInJava, animal, CodelabProgressStatusEnum.FEEDBACK_NEEDED);
+        flushAndClear();
+
+        assertThat(codelabProgressService.getClassProgress(java.getId()).students())
+                .extracting(STUDENT)
+                .containsExactly(tuple(anna.getId(), "Anna", 20));
     }
 
     @Test
     void getClassProgress_sortsTheStudentsByName() {
-        givenClass(java);
-        givenTotals();
-        givenStudents(CLASS_ID, carl, anna, bob);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of());
+        enroll(persistUser("kc-carl", "Carl"), java, null);
+        enroll(persistUser("kc-anna", "Anna"), java, null);
+        enroll(persistUser("kc-bob", "Bob"), java, null);
+        flushAndClear();
 
-        assertThat(codelabProgressService.getClassProgress(CLASS_ID).students())
-                .extracting(StudentProgressDto::displayName)
+        assertThat(codelabProgressService.getClassProgress(java.getId()).students())
+                .extracting("displayName")
                 .containsExactly("Anna", "Bob", "Carl");
     }
 
     @Test
     void getClassProgress_everythingDone_is100() {
-        givenClass(java);
-        givenTotals();
-        givenStudents(CLASS_ID, anna);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 2L),
-                new StudentSubModuleDoneCount(1L, LOOPS, 1L),
-                new StudentSubModuleDoneCount(1L, CLASSES, 1L),
-                new StudentSubModuleDoneCount(1L, COMPONENTS, 1L)));
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, java, null), helloWorld, fizzBuzz, whileLoop, animal, counter);
+        flushAndClear();
 
-        ClassProgressDto result = codelabProgressService.getClassProgress(CLASS_ID);
+        ClassProgressDto result = codelabProgressService.getClassProgress(java.getId());
 
-        assertThat(result.students()).containsExactly(new StudentProgressDto(1L, "Anna", 100));
+        assertThat(result.students()).extracting(STUDENT).containsExactly(tuple(anna.getId(), "Anna", 100));
         assertThat(result.averagePercentage()).isEqualTo(100);
     }
 
     @Test
     void getClassProgress_roundsToTheNearestWholePercentage() {
-        givenClass(java);
-        when(codelabRepository.countPerSubModuleInClass(CLASS_ID)).thenReturn(List.of(
-                new SubModuleCodelabCount(VARIABLES, 3L)));
-        givenStudents(CLASS_ID, anna, bob);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 1L),
-                new StudentSubModuleDoneCount(2L, VARIABLES, 2L)));
+        LearningModule module = persist(new LearningModule("Three"));
+        SubModule subModule = persist(new SubModule("Three codelabs", module, 1L));
+        Codelab first = persist(new Codelab("First", subModule, 1L));
+        Codelab second = persist(new Codelab("Second", subModule, 2L));
+        persist(new Codelab("Third", subModule, 3L));
+        Course course = persist(new Course("Small course"));
+        persist(new CourseModule(course, module, 1L));
+        SchoolClass small = persistClass("Small", coach);
+        persist(new SchoolClassCourse(small, course, 1L));
+        User anna = persistUser("kc-anna", "Anna");
+        User bob = persistUser("kc-bob", "Bob");
+        done(enroll(anna, small, null), first);
+        done(enroll(bob, small, null), first, second);
+        flushAndClear();
 
-        assertThat(codelabProgressService.getClassProgress(CLASS_ID).students()).containsExactly(
-                new StudentProgressDto(1L, "Anna", 33),
-                new StudentProgressDto(2L, "Bob", 67));
+        ClassProgressDto result = codelabProgressService.getClassProgress(small.getId());
+
+        // 1/3 = 33.3, 2/3 = 66.7, average (33 + 67) / 2 = 50
+        assertThat(result.students()).extracting(STUDENT).containsExactly(
+                tuple(anna.getId(), "Anna", 33),
+                tuple(bob.getId(), "Bob", 67));
+        assertThat(result.averagePercentage()).isEqualTo(50);
     }
 
     @Test
-    void getClassProgress_ignoresDoneCodelabsOfSubModulesNoLongerInTheClass() {
-        givenClass(java);
-        givenTotals();
-        givenStudents(CLASS_ID, anna);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 1L),
-                new StudentSubModuleDoneCount(1L, 99L, 4L)));
+    void getClassProgress_ignoresDoneCodelabsThatAreNotInTheClass() {
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, java, null), helloWorld, oldCodelab);
+        flushAndClear();
 
-        assertThat(codelabProgressService.getClassProgress(CLASS_ID).students())
-                .containsExactly(new StudentProgressDto(1L, "Anna", 20));
+        assertThat(codelabProgressService.getClassProgress(java.getId()).students())
+                .extracting(STUDENT)
+                .containsExactly(tuple(anna.getId(), "Anna", 20));
     }
 
     @Test
-    void getClassProgress_ignoresProgressOfStudentsNotInTheClassAnymore() {
-        givenClass(java);
-        givenTotals();
-        givenStudents(CLASS_ID, anna);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(3L, VARIABLES, 2L)));
+    void getClassProgress_doesNotListStudentsWhoLeftTheClass() {
+        User anna = persistUser("kc-anna", "Anna");
+        User carl = persistUser("kc-carl", "Carl");
+        enroll(anna, java, null);
+        done(enroll(carl, java, LEFT), helloWorld, fizzBuzz);
+        flushAndClear();
 
-        assertThat(codelabProgressService.getClassProgress(CLASS_ID).students())
-                .containsExactly(new StudentProgressDto(1L, "Anna", 0));
+        ClassProgressDto result = codelabProgressService.getClassProgress(java.getId());
+
+        assertThat(result.students()).extracting(STUDENT).containsExactly(tuple(anna.getId(), "Anna", 0));
+        assertThat(result.averagePercentage()).isZero();
+    }
+
+    @Test
+    void getClassProgress_studentWhoRejoinedTheClass_onlyCountsTheCurrentEnrollment() {
+        User eve = persistUser("kc-eve", "Eve");
+        done(enroll(eve, java, LEFT), helloWorld, fizzBuzz, whileLoop);
+        done(enroll(eve, java, null), helloWorld);
+        flushAndClear();
+
+        assertThat(codelabProgressService.getClassProgress(java.getId()).students())
+                .extracting(STUDENT)
+                .containsExactly(tuple(eve.getId(), "Eve", 20));
     }
 
     @Test
     void getClassProgress_classWithoutCodelabs_givesEveryone0() {
-        givenClass(java);
-        when(codelabRepository.countPerSubModuleInClass(CLASS_ID)).thenReturn(List.of());
-        givenStudents(CLASS_ID, anna, bob);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of());
+        SchoolClass empty = persistClass("Empty", coach);
+        enroll(persistUser("kc-anna", "Anna"), empty, null);
+        enroll(persistUser("kc-bob", "Bob"), empty, null);
+        flushAndClear();
 
-        ClassProgressDto result = codelabProgressService.getClassProgress(CLASS_ID);
+        ClassProgressDto result = codelabProgressService.getClassProgress(empty.getId());
 
-        assertThat(result.students()).extracting(StudentProgressDto::percentage).containsExactly(0, 0);
+        assertThat(result.students()).extracting("percentage").containsExactly(0, 0);
         assertThat(result.averagePercentage()).isZero();
     }
 
     @Test
     void getClassProgress_classWithoutStudents_hasNoStudentsAndAverage0() {
-        givenClass(java);
-        givenTotals();
-        givenStudents(CLASS_ID);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of());
+        flushAndClear();
 
-        assertThat(codelabProgressService.getClassProgress(CLASS_ID))
-                .isEqualTo(new ClassProgressDto(CLASS_ID, "Java", 0, List.of()));
+        ClassProgressDto result = codelabProgressService.getClassProgress(java.getId());
+
+        assertThat(result.students()).isEmpty();
+        assertThat(result.averagePercentage()).isZero();
     }
 
     @Test
     void getClassProgress_unknownClass_throwsNotFound() {
-        when(schoolClassRepository.findById(99L)).thenReturn(Optional.empty());
+        flushAndClear();
 
-        assertThatThrownBy(() -> codelabProgressService.getClassProgress(99L))
+        assertThatThrownBy(() -> codelabProgressService.getClassProgress(999_999L))
                 .isInstanceOf(ClassNotFoundException.class)
-                .hasMessage("No class was found for id: 99");
+                .hasMessage("No class was found for id: 999999");
     }
 
     // ---------- getProgressOfCoachClasses ----------
 
     @Test
     void getProgressOfCoachClasses_returnsTheProgressOfEveryClassOfTheCoach() {
-        SchoolClass dotnet = schoolClass(11L, ".NET");
-        when(schoolClassRepository.findAllByCoachesKeycloakId("kc-coach")).thenReturn(List.of(java, dotnet));
-        givenTotals();
-        givenStudents(CLASS_ID, anna);
-        when(codelabProgressRepository.countPerStudentAndSubModule(CLASS_ID, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 2L)));
-        when(codelabRepository.countPerSubModuleInClass(11L)).thenReturn(List.of(new SubModuleCodelabCount(50L, 2L)));
-        givenStudents(11L, bob);
-        when(codelabProgressRepository.countPerStudentAndSubModule(11L, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(2L, 50L, 1L)));
+        User anna = persistUser("kc-anna", "Anna");
+        User bob = persistUser("kc-bob", "Bob");
+        done(enroll(anna, java, null), helloWorld, fizzBuzz);
+        done(enroll(bob, dotnet, null), helloCsharp);
+        SchoolClass otherCoachesClass = persistClass("Other", persistUser("kc-other", "Other coach"));
+        enroll(persistUser("kc-zoe", "Zoe"), otherCoachesClass, null);
+        flushAndClear();
 
         List<ClassProgressDto> result = codelabProgressService.getProgressOfCoachClasses("kc-coach");
 
-        assertThat(result).containsExactly(
-                new ClassProgressDto(CLASS_ID, "Java", 40, List.of(new StudentProgressDto(1L, "Anna", 40))),
-                new ClassProgressDto(11L, ".NET", 50, List.of(new StudentProgressDto(2L, "Bob", 50))));
+        assertThat(result).extracting("className", "averagePercentage").containsExactlyInAnyOrder(
+                tuple("Java", 40),
+                tuple(".NET", 100));
+        assertThat(result).filteredOn("className", "Java").singleElement()
+                          .satisfies(javaProgress -> assertThat(javaProgress.students())
+                                  .extracting(STUDENT)
+                                  .containsExactly(tuple(anna.getId(), "Anna", 40)));
     }
 
     @Test
     void getProgressOfCoachClasses_coachWithoutClasses_returnsEmptyList() {
-        when(schoolClassRepository.findAllByCoachesKeycloakId("kc-coach")).thenReturn(List.of());
+        persistUser("kc-new-coach", "New coach");
+        flushAndClear();
 
-        assertThat(codelabProgressService.getProgressOfCoachClasses("kc-coach")).isEmpty();
+        assertThat(codelabProgressService.getProgressOfCoachClasses("kc-new-coach")).isEmpty();
     }
 
     // ---------- getStudentProgress ----------
 
     @Test
     void getStudentProgress_givesThePercentageOfEveryCourseModuleAndSubModule() {
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 2L),
-                new StudentSubModuleDoneCount(1L, COMPONENTS, 1L)));
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, java, null), helloWorld, fizzBuzz, counter);
+        flushAndClear();
 
-        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(java.getId(), anna.getId());
 
-        assertThat(result).isEqualTo(new StudentProgressOverviewDto(1L, CLASS_ID, 3, 5, 60,
-                List.of(
-                        new CourseProgressDto(30L, "Backend", 2, 4, 50),
-                        new CourseProgressDto(31L, "Frontend", 3, 4, 75),
-                        new CourseProgressDto(32L, "Empty course", 0, 0, 0)),
-                List.of(
-                        new ModuleProgressDto(20L, "Basics", 30L, 2, 3, 67),
-                        new ModuleProgressDto(21L, "OOP", 30L, 0, 1, 0),
-                        new ModuleProgressDto(20L, "Basics", 31L, 2, 3, 67),
-                        new ModuleProgressDto(22L, "Angular", 31L, 1, 1, 100),
-                        new ModuleProgressDto(23L, "Empty module", 31L, 0, 0, 0)),
-                List.of(
-                        new SubModuleProgressDto(VARIABLES, "Variables", 20L, 2, 2, 100),
-                        new SubModuleProgressDto(LOOPS, "Loops", 20L, 0, 1, 0),
-                        new SubModuleProgressDto(CLASSES, "Classes", 21L, 0, 1, 0),
-                        new SubModuleProgressDto(COMPONENTS, "Components", 22L, 1, 1, 100))));
+        assertThat(result.studentId()).isEqualTo(anna.getId());
+        assertThat(result.classId()).isEqualTo(java.getId());
+        assertThat(result.done()).isEqualTo(3);
+        assertThat(result.total()).isEqualTo(5);
+        assertThat(result.percentage()).isEqualTo(60);
+        assertThat(result.courses()).extracting(COURSE).containsExactly(
+                tuple(backend.getId(), "Backend", 2L, 4L, 50),
+                tuple(frontend.getId(), "Frontend", 3L, 4L, 75),
+                tuple(emptyCourse.getId(), "Empty course", 0L, 0L, 0));
+        assertThat(result.modules()).extracting(MODULE).containsExactly(
+                tuple(basics.getId(), "Basics", backend.getId(), 2L, 3L, 67),
+                tuple(oop.getId(), "OOP", backend.getId(), 0L, 1L, 0),
+                tuple(basics.getId(), "Basics", frontend.getId(), 2L, 3L, 67),
+                tuple(angular.getId(), "Angular", frontend.getId(), 1L, 1L, 100),
+                tuple(emptyModule.getId(), "Empty module", frontend.getId(), 0L, 0L, 0));
+        assertThat(result.subModules()).extracting(SUB_MODULE).containsExactly(
+                tuple(variables.getId(), "Variables", basics.getId(), 2L, 2L, 100),
+                tuple(loops.getId(), "Loops", basics.getId(), 0L, 1L, 0),
+                tuple(classes.getId(), "Classes", oop.getId(), 0L, 1L, 0),
+                tuple(components.getId(), "Components", angular.getId(), 1L, 1L, 100));
     }
 
     @Test
     void getStudentProgress_moduleInTwoCourses_isListedOnceForEachCourse_butItsSubModulesOnlyOnce() {
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of());
+        User anna = persistUser("kc-anna", "Anna");
+        enroll(anna, java, null);
+        flushAndClear();
 
-        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(java.getId(), anna.getId());
 
-        assertThat(result.modules()).filteredOn(module -> module.id().equals(20L))
-                                    .extracting(ModuleProgressDto::courseId)
-                                    .containsExactly(30L, 31L);
-        assertThat(result.subModules()).extracting(SubModuleProgressDto::id)
-                                       .containsExactly(VARIABLES, LOOPS, CLASSES, COMPONENTS);
+        assertThat(result.modules()).filteredOn("id", basics.getId())
+                                    .extracting("courseId")
+                                    .containsExactly(backend.getId(), frontend.getId());
+        assertThat(result.subModules()).extracting("id")
+                                       .containsExactly(variables.getId(), loops.getId(),
+                                                        classes.getId(), components.getId());
     }
 
     @Test
     void getStudentProgress_moduleInTwoCourses_countsOnlyOnceForTheClass() {
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 2L),
-                new StudentSubModuleDoneCount(1L, LOOPS, 1L)));
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, java, null), helloWorld, fizzBuzz, whileLoop);
+        flushAndClear();
 
-        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(java.getId(), anna.getId());
 
         // Basics is in both courses, but the class still has 5 codelabs of which 3 are done
         assertThat(result.done()).isEqualTo(3);
@@ -316,44 +394,40 @@ class CodelabProgressServiceAveragesTest {
     }
 
     @Test
-    void getStudentProgress_keepsTheOrderOfTheStructure() {
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of());
-
-        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
-
-        assertThat(result.courses()).extracting(CourseProgressDto::name)
-                                    .containsExactly("Backend", "Frontend", "Empty course");
-        assertThat(result.modules()).extracting(ModuleProgressDto::name)
-                                    .containsExactly("Basics", "OOP", "Basics", "Angular", "Empty module");
-        assertThat(result.subModules()).extracting(SubModuleProgressDto::name)
-                                       .containsExactly("Variables", "Loops", "Classes", "Components");
-    }
-
-    @Test
     void getStudentProgress_nothingDone_isEverywhere0() {
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of());
+        User anna = persistUser("kc-anna", "Anna");
+        progress(enroll(anna, java, null), helloWorld, BUSY);
+        flushAndClear();
 
-        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(java.getId(), anna.getId());
 
         assertThat(result.percentage()).isZero();
-        assertThat(result.courses()).extracting(CourseProgressDto::percentage).containsOnly(0);
-        assertThat(result.modules()).extracting(ModuleProgressDto::percentage).containsOnly(0);
-        assertThat(result.subModules()).extracting(SubModuleProgressDto::percentage).containsOnly(0);
+        assertThat(result.courses()).extracting("percentage").containsOnly(0);
+        assertThat(result.modules()).extracting("percentage").containsOnly(0);
+        assertThat(result.subModules()).extracting("percentage").containsOnly(0);
     }
 
     @Test
-    void getStudentProgress_ignoresDoneCodelabsOfSubModulesNoLongerInTheClass() {
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, COMPONENTS, 1L),
-                new StudentSubModuleDoneCount(1L, 99L, 4L)));
+    void getStudentProgress_ignoresDoneCodelabsThatAreNotInTheClass() {
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, java, null), counter, oldCodelab);
+        flushAndClear();
 
-        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(CLASS_ID, 1L);
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(java.getId(), anna.getId());
+
+        assertThat(result.done()).isEqualTo(1);
+        assertThat(result.percentage()).isEqualTo(20);
+        assertThat(result.subModules()).extracting("name").doesNotContain("Unused");
+    }
+
+    @Test
+    void getStudentProgress_progressInAnotherClass_isNotCounted() {
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, dotnet, LEFT), helloCsharp);
+        done(enroll(anna, java, null), helloWorld);
+        flushAndClear();
+
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(java.getId(), anna.getId());
 
         assertThat(result.done()).isEqualTo(1);
         assertThat(result.percentage()).isEqualTo(20);
@@ -361,83 +435,80 @@ class CodelabProgressServiceAveragesTest {
 
     @Test
     void getStudentProgress_classWithoutCourses_returnsAnEmptyOverview() {
-        when(codelabRepository.countPerSubModuleInClass(CLASS_ID)).thenReturn(List.of());
-        when(schoolClassCourseRepository.findStructureOfClass(CLASS_ID)).thenReturn(List.of());
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of());
+        SchoolClass empty = persistClass("Empty", coach);
+        User anna = persistUser("kc-anna", "Anna");
+        enroll(anna, empty, null);
+        flushAndClear();
 
-        assertThat(codelabProgressService.getStudentProgress(CLASS_ID, 1L))
-                .isEqualTo(new StudentProgressOverviewDto(1L, CLASS_ID, 0, 0, 0, List.of(), List.of(), List.of()));
+        StudentProgressOverviewDto result = codelabProgressService.getStudentProgress(empty.getId(), anna.getId());
+
+        assertThat(result.done()).isZero();
+        assertThat(result.total()).isZero();
+        assertThat(result.percentage()).isZero();
+        assertThat(result.courses()).isEmpty();
+        assertThat(result.modules()).isEmpty();
+        assertThat(result.subModules()).isEmpty();
     }
 
     // ---------- getMyProgress ----------
 
     @Test
     void getMyProgress_usesTheCurrentClassOfTheStudent() {
-        when(classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull("kc-1"))
-                .thenReturn(Optional.of(new ClassEnrollment(anna, java, LocalDate.of(2026, 9, 1), null)));
-        givenTotals();
-        givenStructure();
-        when(codelabProgressRepository.countPerSubModuleForStudent(CLASS_ID, 1L, DONE)).thenReturn(List.of(
-                new StudentSubModuleDoneCount(1L, VARIABLES, 1L)));
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, dotnet, LEFT), helloCsharp);
+        done(enroll(anna, java, null), helloWorld);
+        flushAndClear();
 
-        StudentProgressOverviewDto result = codelabProgressService.getMyProgress("kc-1");
+        StudentProgressOverviewDto result = codelabProgressService.getMyProgress("kc-anna");
 
-        assertThat(result.studentId()).isEqualTo(1L);
-        assertThat(result.classId()).isEqualTo(CLASS_ID);
+        assertThat(result.studentId()).isEqualTo(anna.getId());
+        assertThat(result.classId()).isEqualTo(java.getId());
         assertThat(result.percentage()).isEqualTo(20);
     }
 
     @Test
     void getMyProgress_studentWithoutCurrentClass_throwsNotFound() {
-        when(classEnrollmentRepository.findByStudent_KeycloakIdAndLeftAtIsNull("kc-1")).thenReturn(Optional.empty());
+        User anna = persistUser("kc-anna", "Anna");
+        done(enroll(anna, java, LEFT), helloWorld);
+        flushAndClear();
 
-        assertThatThrownBy(() -> codelabProgressService.getMyProgress("kc-1"))
+        assertThatThrownBy(() -> codelabProgressService.getMyProgress("kc-anna"))
                 .isInstanceOf(EnrollmentNotFoundException.class)
-                .hasMessage("No current class enrollment was found for student: kc-1");
-        verify(schoolClassCourseRepository, never()).findStructureOfClass(CLASS_ID);
+                .hasMessage("No current class enrollment was found for student: kc-anna");
     }
 
     // ---------- helpers ----------
 
-    private void givenClass(SchoolClass schoolClass) {
-        when(schoolClassRepository.findById(schoolClass.getId())).thenReturn(Optional.of(schoolClass));
+    private <T> T persist(T entity) {
+        entityManager.persist(entity);
+        return entity;
     }
 
-    private void givenTotals() {
-        when(codelabRepository.countPerSubModuleInClass(CLASS_ID)).thenReturn(List.of(
-                new SubModuleCodelabCount(VARIABLES, 2L),
-                new SubModuleCodelabCount(LOOPS, 1L),
-                new SubModuleCodelabCount(CLASSES, 1L),
-                new SubModuleCodelabCount(COMPONENTS, 1L)));
+    private User persistUser(String keycloakId, String displayName) {
+        return persist(new User(keycloakId, keycloakId + "@example.com", displayName));
     }
 
-    private void givenStructure() {
-        when(schoolClassCourseRepository.findStructureOfClass(CLASS_ID)).thenReturn(List.of(
-                new ClassStructureRow(30L, "Backend", 20L, "Basics", VARIABLES, "Variables"),
-                new ClassStructureRow(30L, "Backend", 20L, "Basics", LOOPS, "Loops"),
-                new ClassStructureRow(30L, "Backend", 21L, "OOP", CLASSES, "Classes"),
-                new ClassStructureRow(31L, "Frontend", 20L, "Basics", VARIABLES, "Variables"),
-                new ClassStructureRow(31L, "Frontend", 20L, "Basics", LOOPS, "Loops"),
-                new ClassStructureRow(31L, "Frontend", 22L, "Angular", COMPONENTS, "Components"),
-                new ClassStructureRow(31L, "Frontend", 23L, "Empty module", null, null),
-                new ClassStructureRow(32L, "Empty course", null, null, null, null)));
+    private SchoolClass persistClass(String name, User... coaches) {
+        return persist(new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 6, 1),
+                                       new HashSet<>(Set.of(coaches))));
     }
 
-    private void givenStudents(Long classId, User... students) {
-        List<ClassEnrollment> enrollments = Arrays.stream(students)
-                                                  .map(student -> new ClassEnrollment(student, java,
-                                                                                      LocalDate.of(2026, 9, 1), null))
-                                                  .toList();
-        when(classEnrollmentRepository.findAllBySchoolClass_IdAndLeftAtIsNull(classId)).thenReturn(enrollments);
+    private ClassEnrollment enroll(User student, SchoolClass schoolClass, LocalDate leftAt) {
+        return persist(new ClassEnrollment(student, schoolClass, JOINED, leftAt));
     }
 
-    private SchoolClass schoolClass(Long id, String name) {
-        SchoolClass schoolClass = new SchoolClass(name, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 6, 1), new HashSet<>());
-        ReflectionTestUtils.setField(schoolClass, "id", id);
-        return schoolClass;
+    private void progress(ClassEnrollment enrollment, Codelab codelab, CodelabProgressStatusEnum status) {
+        persist(new CodelabProgress(enrollment, codelab, status, UPDATED));
     }
 
-    private User student(Long id, String name) {
-        return new User(id, "kc-" + id, name.toLowerCase() + "@example.com", name);
+    private void done(ClassEnrollment enrollment, Codelab... codelabs) {
+        for (Codelab codelab : codelabs) {
+            progress(enrollment, codelab, DONE);
+        }
+    }
+
+    private void flushAndClear() {
+        entityManager.flush();
+        entityManager.clear();
     }
 }

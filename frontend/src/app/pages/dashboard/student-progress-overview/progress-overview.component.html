@@ -31,19 +31,19 @@
                   class="progress flex-grow-1"
                   role="progressbar"
                   [attr.aria-label]="'Progress of ' + s.displayName"
-                  [attr.aria-valuenow]="s.doneCount"
+                  [attr.aria-valuenow]="percent(s)"
                   aria-valuemin="0"
-                  [attr.aria-valuemax]="s.totalCount"
+                  aria-valuemax="100"
                 >
                   <div class="progress-bar" [class.bg-success]="percent(s) === 100" [style.width.%]="percent(s)"></div>
                 </div>
-                <span class="small fw-semibold text-nowrap">{{ s.doneCount }}/{{ s.totalCount }}</span>
+                <span class="small fw-semibold text-nowrap">{{ percent(s).toFixed(0) }}%</span>
               </div>
             </div>
           </div>
         } @empty {
-          <div class="col-12">
-            <p class="mb-0 p-3 rounded-3 bg-body-tertiary text-body-secondary">No student in this class yet.</p>
+          <div class="col-6">
+            <p class="mb-0 p-3 w-100 rounded-3 bg-body-tertiary text-body-secondary">No student in this class yet.</p>
           </div>
         }
       </div>

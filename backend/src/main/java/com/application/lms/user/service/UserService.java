@@ -40,5 +40,11 @@ public class UserService {
         return userMapper.toDto(user);
     }
 
+    public UserResponseDto findById(Long id){
+        User user =  userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                                                               "User not found"));
+        return userMapper.toDto(user);
+    }
+
 
 }
