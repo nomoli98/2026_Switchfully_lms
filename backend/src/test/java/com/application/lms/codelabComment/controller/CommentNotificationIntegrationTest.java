@@ -5,6 +5,7 @@ import com.application.lms.codelab.domain.Codelab;
 import com.application.lms.codelabComment.domain.CodelabComment;
 import com.application.lms.codelabComment.repository.CodelabCommentRepository;
 import com.application.lms.schoolClass.domain.SchoolClass;
+import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.user.domain.User;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -70,6 +71,10 @@ class CommentNotificationIntegrationTest {
         ClassEnrollment bobEnrollment = enroll(bob, java);
         Codelab helloWorld = persistCodelab("Hello world");
         Codelab loops = persistCodelab("Loops");
+        // CHANGED: only this codelab is in a sub module
+        SubModule basics = new SubModule("Basics", null, null);
+        entityManager.persist(basics);
+        helloWorld.assignTo(basics, 1L);
 
         persistComment(helloWorld, adaEnrollment, ada, "First question", NOW.minusHours(3));
         persistComment(helloWorld, adaEnrollment, ada, "Second question", NOW.minusHours(1));
@@ -87,6 +92,11 @@ class CommentNotificationIntegrationTest {
                .andExpect(jsonPath("$[0].latestAuthorName").value("kc-ada"))
                .andExpect(jsonPath("$[0].latestContent").value("Second question"))
                .andExpect(jsonPath("$[0].latestCreatedAt").value("2026-12-11T09:00:00"))
+               // CHANGED: the new fields
+               .andExpect(jsonPath("$[0].classId").value(java.getId()))
+               .andExpect(jsonPath("$[0].studentId").value(ada.getId()))
+               .andExpect(jsonPath("$[0].subModuleId").value(basics.getId()))
+               .andExpect(jsonPath("$[1].subModuleId").isEmpty())
                .andExpect(jsonPath("$[1].codelabName").value("Loops"))
                .andExpect(jsonPath("$[1].unreadCount").value(1));
     }

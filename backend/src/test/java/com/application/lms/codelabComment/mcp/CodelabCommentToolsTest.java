@@ -102,6 +102,7 @@ class CodelabCommentToolsTest {
     }
 
     private static CommentNotificationResponseDto notification() {
-        return new CommentNotificationResponseDto(7L, "Streams", 3L, "Anna", 1, "Anna", "Help", NOW);
+        return new CommentNotificationResponseDto(7L, "Streams", 3L, "Anna", 1, "Anna", "Help", NOW,
+                10L, 4L, 20L);
     }
 }

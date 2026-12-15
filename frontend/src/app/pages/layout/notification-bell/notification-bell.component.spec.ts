@@ -22,6 +22,10 @@ describe('NotificationBellComponent', () => {
     latestAuthorName: 'Ada',
     latestContent: 'I am stuck',
     latestCreatedAt: '2026-12-11T10:00:00',
+    // CHANGED: new fields
+    classId: 1,
+    studentId: 2,
+    subModuleId: 5,
     ...overrides,
   });
 

@@ -51,6 +51,38 @@ describe('LearningModulesService', () => {
     });
   });
 
+  // CHANGED: new tests
+  describe('createLearningModuleInCourse', () => {
+    it('creates the module, links it to the course and returns the module', () => {
+      let result: unknown;
+      service
+        .createLearningModuleInCourse({ name: 'Basics' }, 7)
+        .subscribe((module) => (result = module));
+
+      const create = http.expectOne(`${environment.BACKEND_URL}/modules`);
+      expect(create.request.body).toEqual({ name: 'Basics' });
+      create.flush(basics);
+
+      const assign = http.expectOne(`${environment.BACKEND_URL}/course/7/modules`);
+      expect(assign.request.body).toEqual({ moduleIds: [basics.id] });
+      assign.flush([]);
+
+      expect(result).toEqual(basics);
+    });
+
+    it('only creates the module when the course id is 0', () => {
+      let result: unknown;
+      service
+        .createLearningModuleInCourse({ name: 'Basics' }, 0)
+        .subscribe((module) => (result = module));
+
+      http.expectOne(`${environment.BACKEND_URL}/modules`).flush(basics);
+      http.expectNone((req) => req.url.includes('/course/'));
+
+      expect(result).toEqual(basics);
+    });
+  });
+
   describe('getLearningModulesByCourse', () => {
     const summaries = [
       { id: 1, name: 'Basics', subModuleCount: 3, position: 1 },

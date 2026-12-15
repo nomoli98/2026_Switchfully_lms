@@ -68,6 +68,11 @@ public class SchoolClass {
         this.name = name;
     }
 
+    /** True from the start date up to and including the end date. */
+    public boolean isRunningOn(LocalDate date) {
+        return !date.isBefore(startDate) && !date.isAfter(endDate);
+    }
+
     public boolean isCoachedBy(String keycloakId) {
         return coaches.stream()
                 .anyMatch(coach -> coach.getKeycloakId().equals(keycloakId)); }

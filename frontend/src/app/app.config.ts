@@ -30,8 +30,8 @@ export const appConfig: ApplicationConfig = {
       initOptions: {
         onLoad: 'check-sso',
         pkceMethod: 'S256',
-        // silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
         checkLoginIframe: false,
+        // silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
       },
     }),
     { provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, useValue: [backendUrlCondition] },

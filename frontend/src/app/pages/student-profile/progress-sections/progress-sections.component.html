@@ -1,0 +1,54 @@
+@if (profile().currentClass; as currentClass) {
+  <section class="lms-card" data-testid="class-average">
+    <div class="lms-card-header">
+      <h2 class="lms-section-title">Progress in {{ currentClass.className }}</h2>
+      <span class="small text-body-secondary">
+        {{ currentClass.done }} of {{ currentClass.total }} codelabs done
+      </span>
+    </div>
+    <app-progress-bar
+      [percentage]="currentClass.percentage"
+      [label]="'Progress in ' + currentClass.className"
+    />
+  </section>
+
+  <section class="lms-card">
+    <h2 class="lms-section-title">Courses</h2>
+    @if (own() && !currentClass.running) {
+      <p class="small text-body-secondary mb-0" data-testid="not-started">
+        You can change your statuses once the class starts, on
+        {{ currentClass.startDate | date: 'd MMM y' }}.
+      </p>
+    }
+    <app-course-progress
+      [studentId]="profile().id"
+      [progress]="currentClass"
+      [own]="own()"
+      (changed)="changed.emit()"
+    />
+  </section>
+} @else if (!own() && !profile().coach) {
+  <section class="lms-card">
+    <p class="text-body-secondary mb-0">This student is not in a class right now.</p>
+  </section>
+}
+
+@if (profile().pastClasses.length) {
+  <section class="lms-card">
+    <h2 class="lms-section-title">Previous classes</h2>
+    <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+      @for (pastClass of profile().pastClasses; track pastClass.classId) {
+        <li class="d-flex align-items-center gap-3" data-testid="past-class">
+          <div class="flex-grow-1">
+            <div class="fw-semibold">{{ pastClass.className }}</div>
+            <div class="small text-body-secondary">
+              {{ pastClass.startDate | date: 'd MMM y' }} –
+              {{ pastClass.endDate | date: 'd MMM y' }}
+            </div>
+          </div>
+          <span class="lms-pill">Final average {{ pastClass.finalAverage }}%</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

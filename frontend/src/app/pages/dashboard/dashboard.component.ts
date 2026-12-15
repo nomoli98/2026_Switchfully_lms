@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
-import { ClassProgressResponse } from '@core/dtos/responses/classes/class-progress.response';
 import { ClassOverviewComponent } from '@pages/dashboard/classes-overview/overview.component';
 import { ProgressOverviewComponent } from '@pages/dashboard/student-progress-overview/progress-overview.component';
 import { ClassesService } from '@core/services/classes/classes.service';
 import { StatusEnum } from '@core/enums/status.enum';
 import { CreateMenuComponent } from '@shared/create-menu/create-menu.component';
+import { CodelabProgressesService } from '@core/services/codelabProgresses/codelab-progresses.service';
 
 @Component({
   imports: [ClassOverviewComponent, ProgressOverviewComponent, CreateMenuComponent],
@@ -16,6 +16,11 @@ import { CreateMenuComponent } from '@shared/create-menu/create-menu.component';
 })
 export class DashboardComponent {
   private readonly _classesService = inject(ClassesService);
+  private readonly _progressService = inject(CodelabProgressesService);
+
+  readonly classProgress = rxResource({
+    stream: () => this._progressService.getProgressAveragesOfMyClasses(),
+  });
 
   protected readonly StatusEnum = StatusEnum;
 
@@ -23,7 +28,6 @@ export class DashboardComponent {
     this._classesService.getClassesByCoaches().pipe(catchError(() => of([]))),
     { initialValue: [] },
   );
-  readonly progress = signal<ClassProgressResponse[]>([]);
 
   readonly view = signal<StatusEnum>(StatusEnum.ACTIVE);
 
@@ -36,8 +40,10 @@ export class DashboardComponent {
 
   readonly visibleClasses = computed(() => this.classes().filter((c) => c.status === this.view()));
 
+  /** The progress of the classes in the chosen view. Empty until it is loaded. */
   readonly visibleProgress = computed(() => {
+    if (!this.classProgress.hasValue()) return [];
     const ids = new Set(this.visibleClasses().map((c) => c.id));
-    return this.progress().filter((p) => ids.has(p.classId));
+    return this.classProgress.value().filter((p) => ids.has(p.classId));
   });
 }

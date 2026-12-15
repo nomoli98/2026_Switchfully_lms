@@ -4,6 +4,7 @@ import com.application.lms.classEnrollment.domain.ClassEnrollment;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,4 +19,11 @@ public interface ClassEnrollmentRepository extends JpaRepository<ClassEnrollment
 
     @EntityGraph(attributePaths = "schoolClass")
     List<ClassEnrollment> findAllByStudent_KeycloakId(String keycloakId);
+
+    /** Newest enrollment first. */
+    @EntityGraph(attributePaths = "schoolClass")
+    List<ClassEnrollment> findAllByStudent_IdOrderByIdDesc(Long studentId);
+
+    @EntityGraph(attributePaths = "schoolClass")
+    List<ClassEnrollment> findAllBySchoolClass_EndDateBeforeAndFinalAverageIsNull(LocalDate date);
 }

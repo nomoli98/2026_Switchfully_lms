@@ -1,0 +1,130 @@
+<ul class="list-unstyled mb-0">
+  @for (course of courses(); track course.id) {
+    <li class="border-top" data-testid="course-row">
+      <div class="row-head">
+        <button
+          type="button"
+          class="row-button"
+          [attr.aria-expanded]="isOpen(course.key)"
+          (click)="toggle(course.key)"
+        >
+          <span class="chevron" aria-hidden="true">›</span>
+          <span class="row-name">
+          <span class="d-block fw-semibold">{{ course.name }}</span>
+          <span class="d-flex flex-wrap align-items-center gap-2 mt-1 small text-body-secondary">
+            <span class="badge rounded-pill" [class]="states[course.state].badge">
+              {{ states[course.state].label }}
+            </span>
+            <span
+            >{{ course.moduleCount }} {{ course.moduleCount === 1 ? 'module' : 'modules' }}</span
+            >
+            @if (course.lastActivityAt; as date) {
+              <span>Last activity {{ date | date: 'd MMM y' }}</span>
+            }
+          </span>
+        </span>
+          <!-- CHANGED: new comments in this course (no link: it is inside a button) -->
+          <app-new-comments-pill [linked]="false" [notifications]="newCommentsInCourse(course.modules)" />
+          <app-progress-bar
+            class="row-bar"
+            [percentage]="course.percentage"
+            [label]="'Progress in ' + course.name"
+          />
+        </button>
+        <a
+          class="row-link small"
+          [routerLink]="['/courses', course.id, 'details']"
+          [attr.aria-label]="'See more about ' + course.name"
+          data-testid="course-link"
+        >See more</a
+        >
+      </div>
+
+      @if (isOpen(course.key)) {
+        <ul class="list-unstyled nested mb-3">
+          @for (module of course.modules; track module.id) {
+            <li data-testid="module-row">
+              <div class="row-head">
+                <button
+                  type="button"
+                  class="row-button"
+                  [attr.aria-expanded]="isOpen(module.key)"
+                  (click)="toggle(module.key)"
+                >
+                  <span class="chevron" aria-hidden="true">›</span>
+                  <span class="row-name">{{ module.name }}</span>
+                  <!-- CHANGED: new comments in this module (no link: it is inside a button) -->
+                  <app-new-comments-pill [linked]="false" [notifications]="newCommentsIn(module.subModules)" />
+                  <app-progress-bar
+                    class="row-bar"
+                    [percentage]="module.percentage"
+                    [label]="'Progress in ' + module.name"
+                  />
+                </button>
+                <a
+                  class="row-link small"
+                  [routerLink]="['/modules', module.id, 'details']"
+                  [attr.aria-label]="'See more about ' + module.name"
+                  data-testid="module-link"
+                >See more</a
+                >
+              </div>
+
+              @if (isOpen(module.key)) {
+                <ul class="list-unstyled nested mb-2">
+                  @for (subModule of module.subModules; track subModule.id) {
+                    <li data-testid="sub-module-row">
+                      <div class="row-head">
+                      <button
+                        type="button"
+                        class="row-button"
+                        [attr.aria-expanded]="isOpen(subModule.key)"
+                        (click)="toggle(subModule.key)"
+                      >
+                        <span class="chevron" aria-hidden="true">›</span>
+                        <span class="row-name">{{ subModule.name }}</span>
+                        <!-- CHANGED: new comments in this sub module (no link: it is inside a button) -->
+                        <app-new-comments-pill [linked]="false" [notifications]="newCommentsIn([subModule])" />
+                        <app-progress-bar
+                          class="row-bar"
+                          [percentage]="subModule.percentage"
+                          [label]="'Progress in ' + subModule.name"
+                        />
+                      </button>
+                        <a
+                          class="row-link small"
+                          [routerLink]="['/sub-modules', subModule.id, 'details']"
+                          [attr.aria-label]="'See more about ' + subModule.name"
+                          data-testid="sub-module-link"
+                        >See more</a
+                        >
+                      </div>
+
+                      @if (isOpen(subModule.key)) {
+                        <app-codelab-statuses
+                          class="d-block nested py-2 mb-2"
+                          [studentId]="studentId()"
+                          [enrollmentId]="progress().enrollmentId"
+                          [subModuleId]="subModule.id"
+                          [own]="own()"
+                          [editable]="own() && progress().running"
+                          (changed)="changed.emit()"
+                        />
+                      }
+                    </li>
+                  } @empty {
+                    <li class="small text-body-secondary py-2">No sub modules in this module.</li>
+                  }
+                </ul>
+              }
+            </li>
+          } @empty {
+            <li class="small text-body-secondary py-2">No modules in this course.</li>
+          }
+        </ul>
+      }
+    </li>
+  } @empty {
+    <li class="text-body-secondary">This class has no courses yet.</li>
+  }
+</ul>

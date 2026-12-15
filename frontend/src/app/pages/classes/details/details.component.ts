@@ -14,6 +14,7 @@ import { DetailHeaderComponent } from '@shared/detail-header/detail-header.compo
 import { SelectOption } from '@shared/magic-select/magic-select.component';
 import { ItemListingComponent, ListItem } from '@shared/item-listing/item-listing.component';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
+import { CodelabProgressesService } from '@core/services/codelabProgresses/codelab-progresses.service';
 
 const sortByName = (users: UserResponse[]) =>
   [...users].sort((a, b) => a.displayName.localeCompare(b.displayName));
@@ -38,6 +39,7 @@ export class DetailsComponent {
   private readonly _coursesService = inject(CoursesService);
   private readonly _userService = inject(UserService);
   private readonly _keycloak = inject(Keycloak);
+  private readonly _progressService = inject(CodelabProgressesService);
 
   readonly classId = input.required({ transform: numberAttribute });
 
@@ -202,4 +204,20 @@ export class DetailsComponent {
     this.overview.reload();
     this.assignableCoaches.reload();
   }
+
+  readonly classProgress = rxResource({
+    params: () => (this.isCoach ? this.classId() : undefined),
+    stream: ({ params: id }) => this._progressService.getProgressAveragesOfClass(id),
+  });
+
+  /** Student id → percentage (0–100). */
+  protected readonly progressByStudent = computed(() => {
+    const progress = new Map<number, number>();
+    if (!this.classProgress.hasValue()) return progress;
+
+    for (const s of this.classProgress.value().students) {
+      progress.set(s.studentId, Math.min(100, Math.max(0, s.percentage))); // ← your field name
+    }
+    return progress;
+  });
 }

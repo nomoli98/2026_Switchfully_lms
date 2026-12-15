@@ -5,9 +5,6 @@ import com.application.lms.codelab.domain.Codelab;
 import com.application.lms.codelab.repository.CodelabRepository;
 import com.application.lms.codelabProgress.domain.CodelabProgress;
 import com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum;
-import com.application.lms.codelabProgress.dtos.ClassStructureRow;
-import com.application.lms.codelabProgress.dtos.StudentSubModuleDoneCount;
-import com.application.lms.codelabProgress.dtos.SubModuleCodelabCount;
 import com.application.lms.course.domain.Course;
 import com.application.lms.courseModule.domain.CourseModule;
 import com.application.lms.learningModule.domain.LearningModule;
@@ -17,6 +14,7 @@ import com.application.lms.schoolClassCourse.repository.SchoolClassCourseReposit
 import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.user.domain.User;
 import jakarta.persistence.EntityManager;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +29,7 @@ import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEn
 import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum.DONE;
 import static com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum.NOT_STARTED;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 /**
  * The queries behind the progress percentages.
@@ -55,6 +54,12 @@ class CodelabProgressAverageQueriesTest {
     private static final LocalDate JOINED = LocalDate.of(2026, 9, 1);
     private static final LocalDate LEFT = LocalDate.of(2026, 10, 15);
     private static final LocalDateTime UPDATED = LocalDateTime.of(2026, 12, 9, 10, 0);
+
+    // the fields of each query result, checked as tuples
+    private static final String[] SUB_MODULE_COUNT = {"subModuleId", "count"};
+    private static final String[] DONE_COUNT = {"studentId", "subModuleId", "count"};
+    private static final String[] STRUCTURE_ROW =
+            {"courseId", "courseName", "moduleId", "moduleName", "subModuleId", "subModuleName"};
 
     @Autowired
     private CodelabRepository codelabRepository;
@@ -145,11 +150,13 @@ class CodelabProgressAverageQueriesTest {
     void countPerSubModuleInClass_countsTheCodelabsOfEverySubModuleOfTheClass() {
         flushAndClear();
 
-        assertThat(codelabRepository.countPerSubModuleInClass(java.getId())).containsExactlyInAnyOrder(
-                new SubModuleCodelabCount(variables.getId(), 2L),
-                new SubModuleCodelabCount(loops.getId(), 1L),
-                new SubModuleCodelabCount(classes.getId(), 1L),
-                new SubModuleCodelabCount(components.getId(), 1L));
+        assertThat(codelabRepository.countPerSubModuleInClass(java.getId()))
+                .extracting(SUB_MODULE_COUNT)
+                .containsExactlyInAnyOrder(
+                        tuple(variables.getId(), 2L),
+                        tuple(loops.getId(), 1L),
+                        tuple(classes.getId(), 1L),
+                        tuple(components.getId(), 1L));
     }
 
     @Test
@@ -158,8 +165,9 @@ class CodelabProgressAverageQueriesTest {
 
         // Basics is in Backend and in Frontend, Variables still has only 2 codelabs
         assertThat(codelabRepository.countPerSubModuleInClass(java.getId()))
-                .filteredOn(count -> count.subModuleId().equals(variables.getId()))
-                .containsExactly(new SubModuleCodelabCount(variables.getId(), 2L));
+                .filteredOn("subModuleId", variables.getId())
+                .extracting(SUB_MODULE_COUNT)
+                .containsExactly(tuple(variables.getId(), 2L));
     }
 
     @Test
@@ -167,7 +175,8 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabRepository.countPerSubModuleInClass(dotnet.getId()))
-                .containsExactly(new SubModuleCodelabCount(syntax.getId(), 1L));
+                .extracting(SUB_MODULE_COUNT)
+                .containsExactly(tuple(syntax.getId(), 1L));
     }
 
     @Test
@@ -202,10 +211,11 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabProgressRepository.countPerStudentAndSubModule(java.getId(), DONE))
+                .extracting(DONE_COUNT)
                 .containsExactlyInAnyOrder(
-                        new StudentSubModuleDoneCount(anna.getId(), variables.getId(), 2L),
-                        new StudentSubModuleDoneCount(anna.getId(), classes.getId(), 1L),
-                        new StudentSubModuleDoneCount(bob.getId(), variables.getId(), 1L));
+                        tuple(anna.getId(), variables.getId(), 2L),
+                        tuple(anna.getId(), classes.getId(), 1L),
+                        tuple(bob.getId(), variables.getId(), 1L));
     }
 
     @Test
@@ -217,7 +227,8 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabProgressRepository.countPerStudentAndSubModule(java.getId(), BUSY))
-                .containsExactly(new StudentSubModuleDoneCount(anna.getId(), loops.getId(), 1L));
+                .extracting(DONE_COUNT)
+                .containsExactly(tuple(anna.getId(), loops.getId(), 1L));
     }
 
     @Test
@@ -237,7 +248,8 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabProgressRepository.countPerStudentAndSubModule(java.getId(), DONE))
-                .containsExactly(new StudentSubModuleDoneCount(eve.getId(), variables.getId(), 1L));
+                .extracting(DONE_COUNT)
+                .containsExactly(tuple(eve.getId(), variables.getId(), 1L));
     }
 
     @Test
@@ -271,9 +283,10 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabProgressRepository.countPerSubModuleForStudent(java.getId(), anna.getId(), DONE))
+                .extracting(DONE_COUNT)
                 .containsExactlyInAnyOrder(
-                        new StudentSubModuleDoneCount(anna.getId(), variables.getId(), 2L),
-                        new StudentSubModuleDoneCount(anna.getId(), components.getId(), 1L));
+                        tuple(anna.getId(), variables.getId(), 2L),
+                        tuple(anna.getId(), components.getId(), 1L));
     }
 
     @Test
@@ -295,7 +308,8 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabProgressRepository.countPerSubModuleForStudent(java.getId(), eve.getId(), DONE))
-                .containsExactly(new StudentSubModuleDoneCount(eve.getId(), variables.getId(), 2L));
+                .extracting(DONE_COUNT)
+                .containsExactly(tuple(eve.getId(), variables.getId(), 2L));
     }
 
     @Test
@@ -306,7 +320,8 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(codelabProgressRepository.countPerSubModuleForStudent(java.getId(), dora.getId(), DONE))
-                .containsExactly(new StudentSubModuleDoneCount(dora.getId(), variables.getId(), 1L));
+                .extracting(DONE_COUNT)
+                .containsExactly(tuple(dora.getId(), variables.getId(), 1L));
     }
 
     // ---------- SchoolClassCourseRepository.findStructureOfClass ----------
@@ -315,15 +330,17 @@ class CodelabProgressAverageQueriesTest {
     void findStructureOfClass_returnsEveryCourseModuleAndSubModuleInPositionOrder() {
         flushAndClear();
 
-        assertThat(schoolClassCourseRepository.findStructureOfClass(java.getId())).containsExactly(
-                row(backend, basics, variables),
-                row(backend, basics, loops),
-                row(backend, oop, classes),
-                row(frontend, basics, variables),
-                row(frontend, basics, loops),
-                row(frontend, angular, components),
-                row(frontend, emptyModule, null),
-                row(emptyCourse, null, null));
+        assertThat(schoolClassCourseRepository.findStructureOfClass(java.getId()))
+                .extracting(STRUCTURE_ROW)
+                .containsExactly(
+                        row(backend, basics, variables),
+                        row(backend, basics, loops),
+                        row(backend, oop, classes),
+                        row(frontend, basics, variables),
+                        row(frontend, basics, loops),
+                        row(frontend, angular, components),
+                        row(frontend, emptyModule, null),
+                        row(emptyCourse, null, null));
     }
 
     @Test
@@ -338,7 +355,7 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(schoolClassCourseRepository.findStructureOfClass(schoolClass.getId()))
-                .extracting(ClassStructureRow::subModuleName)
+                .extracting("subModuleName")
                 .containsExactly("First", "Second");
     }
 
@@ -347,7 +364,7 @@ class CodelabProgressAverageQueriesTest {
         flushAndClear();
 
         assertThat(schoolClassCourseRepository.findStructureOfClass(dotnet.getId()))
-                .extracting(ClassStructureRow::courseName)
+                .extracting("courseName")
                 .containsOnly("C#");
     }
 
@@ -361,12 +378,12 @@ class CodelabProgressAverageQueriesTest {
 
     // ---------- helpers ----------
 
-    private ClassStructureRow row(Course course, LearningModule module, SubModule subModule) {
-        return new ClassStructureRow(course.getId(), course.getName(),
-                                     module == null ? null : module.getId(),
-                                     module == null ? null : module.getName(),
-                                     subModule == null ? null : subModule.getId(),
-                                     subModule == null ? null : subModule.getName());
+    private Tuple row(Course course, LearningModule module, SubModule subModule) {
+        return tuple(course.getId(), course.getName(),
+                     module == null ? null : module.getId(),
+                     module == null ? null : module.getName(),
+                     subModule == null ? null : subModule.getId(),
+                     subModule == null ? null : subModule.getName());
     }
 
     private <T> T persist(T entity) {
