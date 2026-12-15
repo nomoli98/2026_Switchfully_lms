@@ -1,8 +1,22 @@
+/* CHANGED: new, the fold button and the "See more" link next to each other */
+.row-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.row-link {
+  flex: none;
+  white-space: nowrap;
+}
+
 .row-button {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: 100%;
+  /* CHANGED: was width: 100%, now shares the row with the "See more" link */
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 0.75rem 0;
   border: 0;
   background: none;

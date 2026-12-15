@@ -1,57 +1,76 @@
 <ul class="list-unstyled mb-0">
   @for (course of courses(); track course.id) {
     <li class="border-top" data-testid="course-row">
-      <button
-        type="button"
-        class="row-button"
-        [attr.aria-expanded]="isOpen(course.key)"
-        (click)="toggle(course.key)"
-      >
-        <span class="chevron" aria-hidden="true">›</span>
-        <span class="row-name">
+      <div class="row-head">
+        <button
+          type="button"
+          class="row-button"
+          [attr.aria-expanded]="isOpen(course.key)"
+          (click)="toggle(course.key)"
+        >
+          <span class="chevron" aria-hidden="true">›</span>
+          <span class="row-name">
           <span class="d-block fw-semibold">{{ course.name }}</span>
           <span class="d-flex flex-wrap align-items-center gap-2 mt-1 small text-body-secondary">
             <span class="badge rounded-pill" [class]="states[course.state].badge">
               {{ states[course.state].label }}
             </span>
             <span
-              >{{ course.moduleCount }} {{ course.moduleCount === 1 ? 'module' : 'modules' }}</span
+            >{{ course.moduleCount }} {{ course.moduleCount === 1 ? 'module' : 'modules' }}</span
             >
             @if (course.lastActivityAt; as date) {
               <span>Last activity {{ date | date: 'd MMM y' }}</span>
             }
           </span>
         </span>
-        <app-progress-bar
-          class="row-bar"
-          [percentage]="course.percentage"
-          [label]="'Progress in ' + course.name"
-        />
-      </button>
+          <app-progress-bar
+            class="row-bar"
+            [percentage]="course.percentage"
+            [label]="'Progress in ' + course.name"
+          />
+        </button>
+        <a
+          class="row-link small"
+          [routerLink]="['/courses', course.id, 'details']"
+          [attr.aria-label]="'See more about ' + course.name"
+          data-testid="course-link"
+        >See more</a
+        >
+      </div>
 
       @if (isOpen(course.key)) {
         <ul class="list-unstyled nested mb-3">
           @for (module of course.modules; track module.id) {
             <li data-testid="module-row">
-              <button
-                type="button"
-                class="row-button"
-                [attr.aria-expanded]="isOpen(module.key)"
-                (click)="toggle(module.key)"
-              >
-                <span class="chevron" aria-hidden="true">›</span>
-                <span class="row-name">{{ module.name }}</span>
-                <app-progress-bar
-                  class="row-bar"
-                  [percentage]="module.percentage"
-                  [label]="'Progress in ' + module.name"
-                />
-              </button>
+              <div class="row-head">
+                <button
+                  type="button"
+                  class="row-button"
+                  [attr.aria-expanded]="isOpen(module.key)"
+                  (click)="toggle(module.key)"
+                >
+                  <span class="chevron" aria-hidden="true">›</span>
+                  <span class="row-name">{{ module.name }}</span>
+                  <app-progress-bar
+                    class="row-bar"
+                    [percentage]="module.percentage"
+                    [label]="'Progress in ' + module.name"
+                  />
+                </button>
+                <a
+                  class="row-link small"
+                  [routerLink]="['/modules', module.id, 'details']"
+                  [attr.aria-label]="'See more about ' + module.name"
+                  data-testid="module-link"
+                >See more</a
+                >
+              </div>
 
               @if (isOpen(module.key)) {
                 <ul class="list-unstyled nested mb-2">
                   @for (subModule of module.subModules; track subModule.id) {
                     <li data-testid="sub-module-row">
+                      <div class="row-head">
                       <button
                         type="button"
                         class="row-button"
@@ -66,6 +85,14 @@
                           [label]="'Progress in ' + subModule.name"
                         />
                       </button>
+                        <a
+                          class="row-link small"
+                          [routerLink]="['/sub-modules', subModule.id, 'details']"
+                          [attr.aria-label]="'See more about ' + subModule.name"
+                          data-testid="sub-module-link"
+                        >See more</a
+                        >
+                      </div>
 
                       @if (isOpen(subModule.key)) {
                         <app-codelab-statuses

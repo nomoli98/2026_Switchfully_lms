@@ -181,6 +181,19 @@ describe('StudentProfileComponent', () => {
     expect(rows('module').length).toBe(0);
   });
 
+  // CHANGED: new test
+  it('links every course, module and sub module to its details page', async () => {
+    await create();
+    const href = (type: string) =>
+      el.querySelector(`[data-testid="${type}-link"]`)?.getAttribute('href');
+
+    expect(href('course')).toBe('/courses/1/details');
+    await open(rows('course')[0]);
+    expect(href('module')).toBe('/modules/5/details');
+    await open(rows('module')[0]);
+    expect(href('sub-module')).toBe('/sub-modules/7/details');
+  });
+
   it('opens a module shared by two courses only in the course that was clicked', async () => {
     await create();
 

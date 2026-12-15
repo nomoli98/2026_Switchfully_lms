@@ -6,10 +6,11 @@ import {
 } from '@core/dtos/responses/studentProfiles/student-profile.response';
 import { ProgressBarComponent } from '@shared/progress-bar/progress-bar.component';
 import { CodelabStatusesComponent } from '../codelab-statuses/codelab-statuses.component';
+import { RouterLink } from '@angular/router';
 
 /** The courses of the current class. Each one unfolds: course → modules → sub modules → codelabs. */
 @Component({
-  imports: [DatePipe, ProgressBarComponent, CodelabStatusesComponent],
+  imports: [DatePipe, ProgressBarComponent, CodelabStatusesComponent, RouterLink],
   selector: 'app-course-progress',
   styleUrl: './course-progress.component.css',
   templateUrl: './course-progress.component.html',
