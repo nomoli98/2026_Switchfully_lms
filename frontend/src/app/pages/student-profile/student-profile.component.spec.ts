@@ -1,12 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { CommentNotificationResponse } from '@core/dtos/responses/codelabComments/comment-notification.response';
+import { CommentNotificationsService } from '@core/services/commentNotifications/comment-notifications.service';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { CodelabProgressStatusEnum } from '@core/enums/codelab-progress-status.enum';
 import { StudentProfileResponse } from '@core/dtos/responses/studentProfiles/student-profile.response';
 import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
 import { StudentProfileComponent } from './student-profile.component';
+
+// CHANGED: new, for the tests on the new comments
+const notification = (
+  overrides: Partial<CommentNotificationResponse> = {},
+): CommentNotificationResponse => ({
+  codelabId: 1,
+  codelabName: 'FizzBuzz',
+  enrollmentId: 12,
+  studentName: 'Anna',
+  unreadCount: 1,
+  latestAuthorName: 'Anna',
+  latestContent: 'Help',
+  latestCreatedAt: '2026-12-15T10:00:00',
+  classId: 1,
+  studentId: 4,
+  subModuleId: 7,
+  ...overrides,
+});
 
 describe('StudentProfileComponent', () => {
   let fixture: ComponentFixture<StudentProfileComponent>;
@@ -82,6 +103,7 @@ describe('StudentProfileComponent', () => {
       ]),
     ),
   };
+  const notifications = signal<CommentNotificationResponse[]>([]);
   const locationMock = { back: vi.fn() };
 
   const create = async () => {
@@ -90,6 +112,7 @@ describe('StudentProfileComponent', () => {
       providers: [
         provideRouter([]),
         { provide: StudentProfilesService, useValue: profilesSvc },
+        { provide: CommentNotificationsService, useValue: { notifications } },
         { provide: Location, useValue: locationMock },
       ],
     }).compileComponents();
@@ -100,7 +123,10 @@ describe('StudentProfileComponent', () => {
     await fixture.whenStable();
   };
 
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    notifications.set([]);
+  });
 
   it('loads the profile of the route id, converted to a number', async () => {
     await create();
@@ -192,6 +218,27 @@ describe('StudentProfileComponent', () => {
     expect(href('module')).toBe('/modules/5/details');
     await open(rows('module')[0]);
     expect(href('sub-module')).toBe('/sub-modules/7/details');
+  });
+
+  // CHANGED: new test
+  it('shows the new comments on every level that leads to the codelab', async () => {
+    notifications.set([notification({ unreadCount: 2 }), notification({ enrollmentId: 99 })]);
+    await create();
+    const pill = (row: HTMLElement) =>
+      row.querySelector<HTMLElement>('[data-testid="new-comments"]');
+
+    expect(pill(rows('course')[0])?.textContent).toContain('2 new');
+    await open(rows('course')[1]);
+    const [basics, angular] = rows('module');
+    expect(pill(basics)?.textContent).toContain('2 new');
+    expect(pill(angular)).toBeNull();
+
+    await open(basics);
+    expect(pill(rows('sub-module')[0])?.textContent).toContain('2 new');
+    expect(pill(rows('sub-module')[0])?.tagName).toBe('SPAN');
+
+    await open(rows('sub-module')[0]);
+    expect(pill(rows('codelab')[0])?.getAttribute('href')).toBe('/codelabs/1/details#thread-12');
   });
 
   it('opens a module shared by two courses only in the course that was clicked', async () => {

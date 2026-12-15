@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { CommentNotificationResponse } from '@core/dtos/responses/codelabComments/comment-notification.response';
+import { CommentNotificationsService } from '@core/services/commentNotifications/comment-notifications.service';
 import { ProgressAveragesByClassResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-class.responses';
 import { ProgressAveragesByStudentResponse } from '@core/dtos/responses/codelabProgresses/progress-averages-by-student.responses';
 import { ProgressOverviewComponent } from './progress-overview.component';
@@ -30,14 +33,37 @@ const DOTNET: ProgressAveragesByClassResponse = {
   students: [student(7, 'Gaëlle', 6)],
 };
 
+// CHANGED: new, for the tests on the new comments
+const notification = (
+  overrides: Partial<CommentNotificationResponse> = {},
+): CommentNotificationResponse => ({
+  codelabId: 1,
+  codelabName: 'FizzBuzz',
+  enrollmentId: 12,
+  studentName: 'Anna',
+  unreadCount: 1,
+  latestAuthorName: 'Anna',
+  latestContent: 'Help',
+  latestCreatedAt: '2026-12-15T10:00:00',
+  classId: 1,
+  studentId: 2,
+  subModuleId: 7,
+  ...overrides,
+});
+
 describe('ProgressOverviewComponent', () => {
   let fixture: ComponentFixture<ProgressOverviewComponent>;
   let element: HTMLElement;
+  const notifications = signal<CommentNotificationResponse[]>([]);
 
   beforeEach(async () => {
+    notifications.set([]);
     await TestBed.configureTestingModule({
       imports: [ProgressOverviewComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: CommentNotificationsService, useValue: { notifications } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProgressOverviewComponent);
@@ -73,6 +99,50 @@ describe('ProgressOverviewComponent', () => {
     render([JAVA]);
 
     expect(cardOf('Bob')?.querySelector('a')?.getAttribute('href')).toBe('/users/2/profile');
+  });
+
+  // CHANGED: new test
+  it('shows the new comments of a student in this class, linked to the newest thread', () => {
+    notifications.set([
+      notification({ codelabId: 8, unreadCount: 2 }),
+      notification(),
+      notification({ classId: 99 }),
+    ]);
+    render([JAVA]);
+
+    const pill = cardOf('Bob')?.querySelector('[data-testid="new-comments"]');
+    expect(pill?.textContent).toContain('3 new');
+    expect(pill?.getAttribute('href')).toBe('/codelabs/8/details#thread-12');
+    expect(element.querySelectorAll('[data-testid="new-comments"]').length).toBe(1);
+  });
+
+  // CHANGED: new test
+  it('shows in the drop-down which classes have new comments', () => {
+    notifications.set([
+      notification(),
+      notification({ classId: 2, studentId: 7, unreadCount: 2 }),
+      notification({ classId: 2, studentId: 999 }),
+    ]);
+    render([JAVA, DOTNET]);
+    const select = element.querySelector('select')!;
+    const hint = () =>
+      element.querySelector('[data-testid="new-in-other-classes"]')?.textContent?.trim();
+
+    expect(Array.from(select.options).map((option) => option.textContent?.trim())).toEqual([
+      'Java 2026-09 (1 new)',
+      '.NET 2026-10 (2 new)',
+    ]);
+    expect(hint()).toBe('2 new in other classes');
+
+    select.value = '2';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(hint()).toBe('1 new in other classes');
+
+    notifications.set([]);
+    fixture.detectChanges();
+    expect(hint()).toBeUndefined();
+    expect(select.options[0].textContent?.trim()).toBe('Java 2026-09');
   });
 
   it('shows an empty bar for a student with no codelab done', () => {

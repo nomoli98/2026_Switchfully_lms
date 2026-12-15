@@ -76,6 +76,11 @@
             <span class="text-body-tertiary" aria-hidden="true">›</span>
           </a>
 
+          <!-- CHANGED: pill with the new comments, next to the row link because links cannot be nested -->
+          @if (item.newComments?.length) {
+            <app-new-comments-pill class="pe-3" [notifications]="item.newComments!" />
+          }
+
           @if (remove()) {
             <div class="pe-3 flex-shrink-0">
               <button

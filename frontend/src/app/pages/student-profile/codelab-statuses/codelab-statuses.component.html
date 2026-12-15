@@ -18,6 +18,8 @@
           data-testid="comments-link"
           >Comments</a
         >
+        <!-- CHANGED: pill with the new comments, links to the thread -->
+        <app-new-comments-pill [notifications]="newCommentsOn(codelab.id)" />
         @if (codelab.lastActivityAt; as date) {
           <span class="text-body-secondary">{{ date | date: 'd MMM y' }}</span>
         }

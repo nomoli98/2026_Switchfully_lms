@@ -6,15 +6,22 @@ import { catchError, forkJoin, map, of } from 'rxjs';
 import { CodelabProgressStatusEnum } from '@core/enums/codelab-progress-status.enum';
 import { StudentCodelabResponse } from '@core/dtos/responses/studentProfiles/student-profile.response';
 import { CodelabProgressesService } from '@core/services/codelabProgresses/codelab-progresses.service';
-import { threadFragment } from '@core/services/commentNotifications/comment-notifications.service';
+// CHANGED: also imports CommentNotificationsService
+import {
+  CommentNotificationsService,
+  threadFragment,
+} from '@core/services/commentNotifications/comment-notifications.service';
 import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
+// CHANGED: new import
+import { NewCommentsPillComponent } from '@shared/new-comments-pill/new-comments-pill.component';
 
 /**
  * The codelabs of one submodule, loaded when this component is shown.
  * When `editable`, every codelab has a select and one button saves all the changes.
  */
 @Component({
-  imports: [DatePipe, RouterLink],
+  // CHANGED: added NewCommentsPillComponent
+  imports: [DatePipe, RouterLink, NewCommentsPillComponent],
   selector: 'app-codelab-statuses',
   templateUrl: './codelab-statuses.component.html',
 })
@@ -51,6 +58,15 @@ export class CodelabStatusesComponent {
   protected readonly message = signal<'saved' | 'failed' | null>(null);
 
   protected readonly threadFragment = threadFragment;
+
+  // CHANGED: new, the unread thread of this student on a codelab (none or one)
+  private readonly _notifications = inject(CommentNotificationsService).notifications;
+  protected newCommentsOn(codelabId: number) {
+    return this._notifications().filter(
+      (notification) =>
+        notification.codelabId === codelabId && notification.enrollmentId === this.enrollmentId(),
+    );
+  }
 
   protected readonly statuses = Object.values(CodelabProgressStatusEnum);
   protected readonly labels: Record<CodelabProgressStatusEnum, string> = {

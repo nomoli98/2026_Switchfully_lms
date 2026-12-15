@@ -14,6 +14,7 @@ import com.application.lms.exception.notFound.CoachNotFoundException;
 import com.application.lms.exception.notFound.CodelabNotFoundException;
 import com.application.lms.exception.notFound.EnrollmentNotFoundException;
 import com.application.lms.exception.notFound.StudentNotFoundException;
+import com.application.lms.subModule.domain.SubModule;
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -172,6 +173,8 @@ public class CodelabCommentService {
 
     private CommentNotificationResponseDto toNotification(List<CodelabComment> threadNewestFirst) {
         CodelabComment latest = threadNewestFirst.getFirst();
+        // CHANGED: a codelab can be without a sub module
+        SubModule subModule = latest.getCodelab().getSubModule();
         return new CommentNotificationResponseDto(latest.getCodelab().getId(),
                 latest.getCodelab().getName(),
                 latest.getClassEnrollment().getId(),
@@ -179,7 +182,11 @@ public class CodelabCommentService {
                 threadNewestFirst.size(),
                 latest.getAuthor().getDisplayName(),
                 latest.getContent(),
-                latest.getCreatedAt());
+                latest.getCreatedAt(),
+                // CHANGED: three new fields
+                latest.getClassEnrollment().getSchoolClass().getId(),
+                latest.getClassEnrollment().getStudent().getId(),
+                subModule == null ? null : subModule.getId());
     }
 
     private boolean isStudentOf(ClassEnrollment enrollment, String keycloakId) {

@@ -1,0 +1,17 @@
+@if (newest(); as thread) {
+  @let title = 'Newest: ' + thread.latestAuthorName + ' on ' + thread.codelabName;
+  @if (linked()) {
+    <a
+      class="badge rounded-pill text-bg-danger text-decoration-none"
+      data-testid="new-comments"
+      [routerLink]="['/codelabs', thread.codelabId, 'details']"
+      [fragment]="threadFragment(thread.enrollmentId)"
+      [title]="title"
+      >{{ count() }} new<span class="visually-hidden"> comments. {{ title }}</span></a
+    >
+  } @else {
+    <span class="badge rounded-pill text-bg-danger" data-testid="new-comments" [title]="title"
+      >{{ count() }} new<span class="visually-hidden"> comments</span></span
+    >
+  }
+}

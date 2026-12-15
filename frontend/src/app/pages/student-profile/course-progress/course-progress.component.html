@@ -23,6 +23,8 @@
             }
           </span>
         </span>
+          <!-- CHANGED: new comments in this course (no link: it is inside a button) -->
+          <app-new-comments-pill [linked]="false" [notifications]="newCommentsInCourse(course.modules)" />
           <app-progress-bar
             class="row-bar"
             [percentage]="course.percentage"
@@ -51,6 +53,8 @@
                 >
                   <span class="chevron" aria-hidden="true">›</span>
                   <span class="row-name">{{ module.name }}</span>
+                  <!-- CHANGED: new comments in this module (no link: it is inside a button) -->
+                  <app-new-comments-pill [linked]="false" [notifications]="newCommentsIn(module.subModules)" />
                   <app-progress-bar
                     class="row-bar"
                     [percentage]="module.percentage"
@@ -79,6 +83,8 @@
                       >
                         <span class="chevron" aria-hidden="true">›</span>
                         <span class="row-name">{{ subModule.name }}</span>
+                        <!-- CHANGED: new comments in this sub module (no link: it is inside a button) -->
+                        <app-new-comments-pill [linked]="false" [notifications]="newCommentsIn([subModule])" />
                         <app-progress-bar
                           class="row-bar"
                           [percentage]="subModule.percentage"

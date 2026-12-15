@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {
   CurrentClassProgressResponse,
@@ -7,10 +7,20 @@ import {
 import { ProgressBarComponent } from '@shared/progress-bar/progress-bar.component';
 import { CodelabStatusesComponent } from '../codelab-statuses/codelab-statuses.component';
 import { RouterLink } from '@angular/router';
+// CHANGED: new imports
+import { CommentNotificationsService } from '@core/services/commentNotifications/comment-notifications.service';
+import { NewCommentsPillComponent } from '@shared/new-comments-pill/new-comments-pill.component';
 
 /** The courses of the current class. Each one unfolds: course → modules → sub modules → codelabs. */
 @Component({
-  imports: [DatePipe, ProgressBarComponent, CodelabStatusesComponent, RouterLink],
+  // CHANGED: added NewCommentsPillComponent
+  imports: [
+    DatePipe,
+    ProgressBarComponent,
+    CodelabStatusesComponent,
+    RouterLink,
+    NewCommentsPillComponent,
+  ],
   selector: 'app-course-progress',
   styleUrl: './course-progress.component.css',
   templateUrl: './course-progress.component.html',
@@ -45,6 +55,25 @@ export class CourseProgressComponent {
         })),
     }));
   });
+
+  // CHANGED: new, the unread threads of this student in this class
+  private readonly _allNotifications = inject(CommentNotificationsService).notifications;
+  private readonly _notifications = computed(() =>
+    this._allNotifications().filter(
+      (notification) => notification.enrollmentId === this.progress().enrollmentId,
+    ),
+  );
+
+  // CHANGED: new, the unread threads on the codelabs of these sub modules
+  protected newCommentsIn(subModules: { id: number }[]) {
+    const ids = new Set<number | null>(subModules.map((subModule) => subModule.id));
+    return this._notifications().filter((notification) => ids.has(notification.subModuleId));
+  }
+
+  // CHANGED: new, the same for a whole course
+  protected newCommentsInCourse(modules: { subModules: { id: number }[] }[]) {
+    return this.newCommentsIn(modules.flatMap((module) => module.subModules));
+  }
 
   protected readonly states: Record<ProgressState, { label: string; badge: string }> = {
     NOT_STARTED: { label: 'Not started', badge: 'text-bg-light border' },
