@@ -2,16 +2,73 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { UserService } from '@core/services/user/user.service';
+import { CodelabProgressStatusEnum } from '@core/enums/codelab-progress-status.enum';
+import { StudentProfileResponse } from '@core/dtos/responses/studentProfiles/student-profile.response';
+import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
 import { StudentProfileComponent } from './student-profile.component';
 
 describe('StudentProfileComponent', () => {
   let fixture: ComponentFixture<StudentProfileComponent>;
   let el: HTMLElement;
 
-  const userSvc = {
-    getUserById: vi.fn((id: number) =>
-      of({ id, email: 'anna.bauer@lms.be', displayName: 'Anna Bauer' }),
+  // "Basics" is in both courses
+  const PROFILE: StudentProfileResponse = {
+    id: 4,
+    email: 'anna.bauer@lms.be',
+    displayName: 'Anna Bauer',
+    coach: false,
+    currentClass: {
+      classId: 10,
+      className: 'Java',
+      done: 2,
+      total: 4,
+      percentage: 50,
+      courses: [
+        {
+          id: 1,
+          name: 'Backend',
+          moduleCount: 1,
+          done: 1,
+          total: 3,
+          percentage: 33,
+          state: 'IN_PROGRESS',
+          lastActivityAt: '2026-12-11T16:30:00',
+        },
+        {
+          id: 2,
+          name: 'Frontend',
+          moduleCount: 2,
+          done: 0,
+          total: 4,
+          percentage: 0,
+          state: 'NOT_STARTED',
+          lastActivityAt: null,
+        },
+      ],
+      modules: [
+        { id: 5, name: 'Basics', courseId: 1, done: 1, total: 3, percentage: 33 },
+        { id: 5, name: 'Basics', courseId: 2, done: 1, total: 3, percentage: 33 },
+        { id: 6, name: 'Angular', courseId: 2, done: 0, total: 1, percentage: 0 },
+      ],
+      subModules: [{ id: 7, name: 'Variables', moduleId: 5, done: 1, total: 2, percentage: 50 }],
+    },
+    pastClasses: [
+      {
+        classId: 9,
+        className: 'Git course',
+        startDate: '2025-01-06',
+        endDate: '2025-06-27',
+        finalAverage: 92,
+      },
+    ],
+  };
+
+  const profilesSvc = {
+    getProfile: vi.fn(() => of(PROFILE)),
+    getCodelabs: vi.fn(() =>
+      of([
+        { id: 1, name: 'FizzBuzz', status: CodelabProgressStatusEnum.STUCK, lastActivityAt: null },
+      ]),
     ),
   };
   const locationMock = { back: vi.fn() };
@@ -20,7 +77,7 @@ describe('StudentProfileComponent', () => {
     await TestBed.configureTestingModule({
       imports: [StudentProfileComponent],
       providers: [
-        { provide: UserService, useValue: userSvc },
+        { provide: StudentProfilesService, useValue: profilesSvc },
         { provide: Location, useValue: locationMock },
       ],
     }).compileComponents();
@@ -33,10 +90,10 @@ describe('StudentProfileComponent', () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it('loads the user of the route id, converted to a number', async () => {
+  it('loads the profile of the route id, converted to a number', async () => {
     await create();
 
-    expect(userSvc.getUserById).toHaveBeenCalledExactlyOnceWith(4);
+    expect(profilesSvc.getProfile).toHaveBeenCalledExactlyOnceWith(4);
   });
 
   it('shows the name, email and initials of the student', async () => {
@@ -48,7 +105,7 @@ describe('StudentProfileComponent', () => {
   });
 
   it('shows an error when the profile could not be loaded', async () => {
-    userSvc.getUserById.mockReturnValueOnce(throwError(() => new Error('404')));
+    profilesSvc.getProfile.mockReturnValueOnce(throwError(() => new Error('404')));
     await create();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
@@ -61,5 +118,103 @@ describe('StudentProfileComponent', () => {
     (el.querySelector('button') as HTMLButtonElement).click();
 
     expect(locationMock.back).toHaveBeenCalledOnce();
+  });
+
+  const rows = (type: string) =>
+    Array.from(el.querySelectorAll<HTMLElement>(`[data-testid="${type}-row"]`));
+  const open = async (row: HTMLElement) => {
+    row.querySelector('button')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  it('shows the average of the class and one row per course', async () => {
+    await create();
+
+    const average = el.querySelector('[data-testid="class-average"]');
+    expect(average?.textContent).toContain('Progress in Java');
+    expect(average?.textContent).toContain('2 of 4 codelabs done');
+    expect(average?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+      '50',
+    );
+
+    const [backend, frontend] = rows('course');
+    expect(backend.textContent).toContain('In progress');
+    expect(backend.textContent).toContain('1 module');
+    expect(backend.textContent).toContain('33%');
+    expect(backend.textContent).toContain('Last activity 11 Dec 2026');
+    expect(frontend.textContent).toContain('Not started');
+    expect(frontend.textContent).toContain('2 modules');
+    expect(frontend.textContent).not.toContain('Last activity');
+    expect(rows('module').length).toBe(0);
+  });
+
+  it('unfolds a course down to its codelabs, which are only loaded when opened', async () => {
+    await create();
+
+    await open(rows('course')[0]);
+    await open(rows('module')[0]);
+    expect(profilesSvc.getCodelabs).not.toHaveBeenCalled();
+
+    await open(rows('sub-module')[0]);
+    expect(profilesSvc.getCodelabs).toHaveBeenCalledExactlyOnceWith(4, 7);
+    expect(rows('codelab')[0].textContent).toContain('FizzBuzz');
+    expect(rows('codelab')[0].textContent).toContain('Stuck');
+
+    await open(rows('course')[0]);
+    expect(rows('module').length).toBe(0);
+  });
+
+  it('opens a module shared by two courses only in the course that was clicked', async () => {
+    await create();
+
+    await open(rows('course')[0]);
+    await open(rows('course')[1]);
+    expect(rows('module').length).toBe(3);
+
+    await open(rows('module')[0]);
+    expect(rows('sub-module').length).toBe(1);
+  });
+
+  it('shows an error when the codelabs could not be loaded', async () => {
+    profilesSvc.getCodelabs.mockReturnValueOnce(throwError(() => new Error('500')));
+    await create();
+
+    await open(rows('course')[0]);
+    await open(rows('module')[0]);
+    await open(rows('sub-module')[0]);
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'codelabs could not be loaded',
+    );
+  });
+
+  it('shows the previous classes with their final average', async () => {
+    await create();
+
+    const past = el.querySelector('[data-testid="past-class"]');
+    expect(past?.textContent).toContain('Git course');
+    expect(past?.textContent).toContain('Final average 92%');
+  });
+
+  it('says so when the student is not in a class', async () => {
+    profilesSvc.getProfile.mockReturnValueOnce(
+      of({ ...PROFILE, currentClass: null, pastClasses: [] }),
+    );
+    await create();
+
+    expect(el.textContent).toContain('not in a class right now');
+    expect(el.textContent).not.toContain('Previous classes');
+  });
+
+  it('shows a coach as "Coach", without any message about a class', async () => {
+    profilesSvc.getProfile.mockReturnValueOnce(
+      of({ ...PROFILE, coach: true, currentClass: null, pastClasses: [] }),
+    );
+    await create();
+
+    expect(el.querySelector('.lms-pill')?.textContent?.trim()).toBe('Coach');
+    expect(el.textContent).not.toContain('not in a class');
+    expect(el.querySelectorAll('.lms-card').length).toBe(1);
   });
 });

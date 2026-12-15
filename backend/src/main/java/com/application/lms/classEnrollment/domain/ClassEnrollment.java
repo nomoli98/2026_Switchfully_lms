@@ -29,6 +29,10 @@ public class ClassEnrollment {
     @Column(name = "LEFT_AT")
     private LocalDate leftAt;
 
+    /** Average of the student when the class ended, null while it has not been saved yet. */
+    @Column(name = "FINAL_AVERAGE")
+    private Integer finalAverage;
+
     protected ClassEnrollment() {
     }
 
@@ -61,5 +65,16 @@ public class ClassEnrollment {
 
     public LocalDate getLeftAt() {
         return leftAt;
+    }
+
+    public Integer getFinalAverage() {
+        return finalAverage;
+    }
+
+    /** Saves the final average once: later changes to the courses no longer affect it. */
+    public void saveFinalAverage(int finalAverage) {
+        if (this.finalAverage == null) {
+            this.finalAverage = finalAverage;
+        }
     }
 }

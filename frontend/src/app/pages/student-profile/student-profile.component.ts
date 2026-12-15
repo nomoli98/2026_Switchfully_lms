@@ -1,25 +1,28 @@
 import { Component, computed, inject, input, numberAttribute } from '@angular/core';
-import { Location } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { UserService } from '@core/services/user/user.service';
+import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
+import { ProgressBarComponent } from '@shared/progress-bar/progress-bar.component';
+import { CourseProgressComponent } from './course-progress/course-progress.component';
 
 @Component({
+  imports: [DatePipe, ProgressBarComponent, CourseProgressComponent],
   selector: 'app-student-profile',
   templateUrl: './student-profile.component.html',
 })
 export class StudentProfileComponent {
-  private readonly _userService = inject(UserService);
+  private readonly _studentProfilesService = inject(StudentProfilesService);
   private readonly _location = inject(Location);
 
   readonly userId = input.required({ transform: numberAttribute });
 
-  readonly user = rxResource({
+  readonly profile = rxResource({
     params: () => this.userId(),
-    stream: ({ params: id }) => this._userService.getUserById(id),
+    stream: ({ params: id }) => this._studentProfilesService.getProfile(id),
   });
 
   protected readonly initials = computed(() =>
-    (this.user.hasValue() ? this.user.value().displayName : '')
+    (this.profile.hasValue() ? this.profile.value().displayName : '')
       .trim()
       .split(/\s+/)
       .slice(0, 2)
