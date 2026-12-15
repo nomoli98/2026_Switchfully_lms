@@ -4,9 +4,10 @@ import { UserService } from '@core/services/user/user.service';
 import { AuthService } from '@core/services/auth/auth.service';
 import { FormComponent } from '@pages/users/form/form.component';
 import { ClassComponent } from '@pages/users/class/class.component';
+import { MyProgressComponent } from '@pages/users/my-progress/my-progress.component';
 
 @Component({
-  imports: [FormComponent, ClassComponent],
+  imports: [FormComponent, ClassComponent, MyProgressComponent],
   selector: 'app-user-display',
   styleUrl: './profile.component.css',
   templateUrl: './profile.component.html',

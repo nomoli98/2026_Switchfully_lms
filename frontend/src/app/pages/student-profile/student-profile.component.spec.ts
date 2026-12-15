@@ -20,6 +20,9 @@ describe('StudentProfileComponent', () => {
     currentClass: {
       classId: 10,
       className: 'Java',
+      startDate: '2026-09-01',
+      endDate: '2027-02-26',
+      running: true,
       done: 2,
       total: 4,
       percentage: 50,
@@ -67,7 +70,13 @@ describe('StudentProfileComponent', () => {
     getProfile: vi.fn(() => of(PROFILE)),
     getCodelabs: vi.fn(() =>
       of([
-        { id: 1, name: 'FizzBuzz', status: CodelabProgressStatusEnum.STUCK, lastActivityAt: null },
+        {
+          id: 1,
+          progressId: 50,
+          name: 'FizzBuzz',
+          status: CodelabProgressStatusEnum.STUCK,
+          lastActivityAt: null,
+        },
       ]),
     ),
   };
@@ -160,6 +169,7 @@ describe('StudentProfileComponent', () => {
     expect(profilesSvc.getCodelabs).toHaveBeenCalledExactlyOnceWith(4, 7);
     expect(rows('codelab')[0].textContent).toContain('FizzBuzz');
     expect(rows('codelab')[0].textContent).toContain('Stuck');
+    expect(el.querySelector('select')).toBeNull();
 
     await open(rows('course')[0]);
     expect(rows('module').length).toBe(0);

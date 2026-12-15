@@ -22,6 +22,10 @@
           </div>
         }
       </div>
+
+      @if (auth.isStudent()) {
+        <app-my-progress />
+      }
     }
   </main>
 </div>

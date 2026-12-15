@@ -90,7 +90,7 @@ public interface CodelabProgressRepository extends JpaRepository<CodelabProgress
     /** Every codelab of the submodule, also the ones without a progress row. */
     @Query("""
        SELECT new com.application.lms.studentProfile.dtos.StudentCodelabDto(
-           c.id, c.name, cp.status, cp.updatedAt)
+           c.id, cp.id, c.name, cp.status, cp.updatedAt)
        FROM Codelab c
        LEFT JOIN CodelabProgress cp ON cp.codelab = c AND cp.classEnrollment.id = :enrollmentId
        WHERE c.subModule.id = :subModuleId

@@ -1,12 +1,11 @@
 import { Component, computed, inject, input, numberAttribute } from '@angular/core';
-import { DatePipe, Location } from '@angular/common';
+import { Location } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
-import { ProgressBarComponent } from '@shared/progress-bar/progress-bar.component';
-import { CourseProgressComponent } from './course-progress/course-progress.component';
+import { ProgressSectionsComponent } from './progress-sections/progress-sections.component';
 
 @Component({
-  imports: [DatePipe, ProgressBarComponent, CourseProgressComponent],
+  imports: [ProgressSectionsComponent],
   selector: 'app-student-profile',
   templateUrl: './student-profile.component.html',
 })

@@ -9,6 +9,7 @@ import com.application.lms.codelabProgress.domain.CodelabProgressStatusEnum;
 import com.application.lms.codelabProgress.dtos.*;
 import com.application.lms.codelabProgress.mapper.CodelabProgressMapper;
 import com.application.lms.codelabProgress.repository.CodelabProgressRepository;
+import com.application.lms.exception.ConflictException;
 import com.application.lms.exception.notFound.ClassNotFoundException;
 import com.application.lms.exception.notFound.CodelabProgressNotFoundException;
 import com.application.lms.exception.notFound.EnrollmentNotFoundException;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -32,6 +34,8 @@ import static com.application.lms.codelabProgress.utils.AveragesCodelabsProgress
 @Service
 @Validated
 public class CodelabProgressService {
+
+    static final String CLASS_NOT_RUNNING_MESSAGE = "A codelab status can only be changed while the class is running";
 
     private static final CodelabProgressStatusEnum DONE = CodelabProgressStatusEnum.DONE;
 
@@ -77,8 +81,15 @@ public class CodelabProgressService {
                                             + " cannot change codelab progress " + codelabProgressId);
         }
 
+        checkCanBeChanged(existingCodelabProgress.getClassEnrollment());
         existingCodelabProgress.changeStatus(requestDto.statusEnum(), LocalDateTime.now(clock));
         return codelabProgressMapper.toDto(existingCodelabProgress);
+    }
+
+    private void checkCanBeChanged(ClassEnrollment enrollment) {
+        if (enrollment.getLeftAt() != null || !enrollment.getSchoolClass().isRunningOn(LocalDate.now(clock))) {
+            throw new ConflictException(CLASS_NOT_RUNNING_MESSAGE);
+        }
     }
 
     public List<CodelabProgressResponseDto> getAllProgressesByStudent(Long studentId) {

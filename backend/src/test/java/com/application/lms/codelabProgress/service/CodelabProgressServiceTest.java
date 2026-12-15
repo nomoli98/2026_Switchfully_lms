@@ -303,7 +303,7 @@ class CodelabProgressServiceTest {
 
     private ClassEnrollment enrollment(Long studentId, Long classId) {
         User student = new User(studentId, "kc-" + studentId, studentId + "@example.com", "Student " + studentId);
-        SchoolClass schoolClass = new SchoolClass("Class " + classId, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 6, 1), new HashSet<>());
+        SchoolClass schoolClass = new SchoolClass("Class " + classId, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 6, 1), new HashSet<>());
         ReflectionTestUtils.setField(schoolClass, "id", classId);
         return new ClassEnrollment(student, schoolClass, LocalDate.of(2026, 12, 1), null);
     }
