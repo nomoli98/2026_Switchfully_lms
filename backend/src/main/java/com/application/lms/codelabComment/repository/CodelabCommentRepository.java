@@ -15,6 +15,10 @@ public interface CodelabCommentRepository extends JpaRepository<CodelabComment, 
                                                                                           Long enrollmentId);
 
     @EntityGraph(attributePaths = {"author", "classEnrollment.student"})
+    List<CodelabComment> findAllByCodelab_IdAndClassEnrollment_Student_KeycloakIdOrderByCreatedAtAscIdAsc(
+            Long codelabId, String studentKeycloakId);
+
+    @EntityGraph(attributePaths = {"author", "classEnrollment.student"})
     @Query("""
             SELECT comment FROM CodelabComment comment
             JOIN comment.classEnrollment enrollment
