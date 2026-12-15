@@ -7,6 +7,7 @@ import Keycloak from 'keycloak-js';
 import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
 import { environment } from '@env/environment';
 import { UserService } from '@core/services/user/user.service';
+import { CommentNotificationsService } from '@core/services/commentNotifications/comment-notifications.service';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent (login)', () => {
@@ -19,6 +20,11 @@ describe('HeaderComponent (login)', () => {
     logout: vi.fn(),
     tokenParsed: { resource_access: { [environment.KEYCLOAK_CLIENT_ID]: { roles: ['student'] } } },
   };
+  const notificationsServiceMock = {
+    notifications: signal([]),
+    unreadCount: signal(0),
+    refresh: vi.fn(),
+  };
   const userServiceMock = {
     getCurrentUser: vi.fn(() => of({ id: 1, email: 'anna@example.com', displayName: 'Anna' })),
   };
@@ -30,6 +36,7 @@ describe('HeaderComponent (login)', () => {
         provideRouter([{ path: '**', children: [] }]),
         { provide: Keycloak, useValue: keycloakMock },
         { provide: UserService, useValue: userServiceMock },
+        { provide: CommentNotificationsService, useValue: notificationsServiceMock },
         {
           provide: KEYCLOAK_EVENT_SIGNAL,
           useValue: signal({ type: KeycloakEventType.Ready, args: authenticated }),
@@ -92,6 +99,13 @@ describe('HeaderComponent (login)', () => {
       await setUp(false);
 
       expect(userServiceMock.getCurrentUser).not.toHaveBeenCalled();
+      expect(notificationsServiceMock.refresh).not.toHaveBeenCalled();
+    });
+
+    it('does not show the notification bell', async () => {
+      await setUp(false);
+
+      expect(el.querySelector('app-notification-bell')).toBeNull();
     });
   });
 
@@ -123,6 +137,12 @@ describe('HeaderComponent (login)', () => {
 
       const link = el.querySelector<HTMLAnchorElement>('a[href="/classes/mine"]');
       expect(link?.textContent?.trim()).toBe('My classes');
+    });
+
+    it('shows the notification bell', async () => {
+      await setUp(true);
+
+      expect(el.querySelector('app-notification-bell')).not.toBeNull();
     });
 
     it('greets the student by name', async () => {

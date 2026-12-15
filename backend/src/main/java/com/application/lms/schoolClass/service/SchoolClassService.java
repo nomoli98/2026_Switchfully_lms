@@ -13,6 +13,7 @@ import com.application.lms.schoolClassCourse.repository.SchoolClassCourseReposit
 import com.application.lms.user.domain.User;
 import com.application.lms.user.repository.UserRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +50,7 @@ public class SchoolClassService {
         this.clock = clock;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<SchoolClassSummaryResponseDto> getAllClassesByCoach(String keycloakId) {
         getCoachByKeycloak(keycloakId);
         List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
@@ -77,6 +79,7 @@ public class SchoolClassService {
         return responseClasses;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public List<SchoolClassSummaryResponseDto> getAllClasses() {
         List<SchoolClassSummaryResponseDto> responseClasses = new ArrayList<>();
         List<SchoolClass> classes = schoolClassRepository.findAll(Sort.by("startDate"));
@@ -104,6 +107,7 @@ public class SchoolClassService {
         return responseClasses;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public SchoolClassResponseDto createSchoolClass(SchoolClassRequestDto requestDto,
                                                     String keycloakId) {
         User coach = getCoachByKeycloak(keycloakId);
@@ -111,6 +115,7 @@ public class SchoolClassService {
         return schoolClassMapper.toDto(schoolClassRepository.save(newClass));
     }
 
+    @PreAuthorize("hasAuthority('student')")
     public List<SchoolClassResponseDto> getAllFutureClasses() {
         return schoolClassMapper.toDto(schoolClassRepository.findAllByStartDateAfter(LocalDate.now(clock)));
     }
@@ -121,11 +126,13 @@ public class SchoolClassService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public SchoolClassResponseDto getClassById(Long classId) {
         SchoolClass schoolClass = findById(classId);
         return schoolClassMapper.toDto(schoolClass);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public SchoolClassResponseDto updateClass(Long classId, UpdateClassNameRequestDto updateDto) {
         SchoolClass schoolClass = findById(classId);
         schoolClass.changeName(updateDto.name().trim());
@@ -138,6 +145,7 @@ public class SchoolClassService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public SchoolClassOverviewResponseDto getClassOverviewById(Long classId) {
         SchoolClass schoolClass = findById(classId);
         List<User> students = classEnrollmentRepository
@@ -149,6 +157,7 @@ public class SchoolClassService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('student')")
     public List<SchoolClassSummaryResponseDto> getAllClassesByStudent(String keycloakId) {
         List<SchoolClass> classes = classEnrollmentRepository.findAllByStudent_KeycloakId(keycloakId)
                                                              .stream()
@@ -173,7 +182,11 @@ public class SchoolClassService {
         Long studentCount = classEnrollmentRepository.countBySchoolClass_IdAndLeftAtIsNull(schoolClass.getId());
         Long courseCount = schoolClassCourseRepository.countByClasses_Id(schoolClass.getId());
         int coachCount = schoolClass.getCoaches().size();
-        return schoolClassMapper.toSummaryDto(schoolClass, studentCount, courseCount, coachCount, statusOf(schoolClass));
+        return schoolClassMapper.toSummaryDto(schoolClass,
+                                              studentCount,
+                                              courseCount,
+                                              coachCount,
+                                              statusOf(schoolClass));
     }
 
     private Status statusOf(SchoolClass schoolClass) {

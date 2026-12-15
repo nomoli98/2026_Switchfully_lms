@@ -11,9 +11,10 @@ import { UserService } from '@core/services/user/user.service';
 import { UserResponse } from '@core/dtos/responses/users/user.response';
 import { AUTH_REDIRECT_URL, MY_CLASSES_URL, PROFILE_URL } from '@core/auth/auth';
 import { AuthService } from '@core/services/auth/auth.service';
+import { NotificationBellComponent } from '@pages/layout/notification-bell/notification-bell.component';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, NotificationBellComponent],
   selector: 'app-header',
   styleUrl: './header.component.css',
   templateUrl: './header.component.html',

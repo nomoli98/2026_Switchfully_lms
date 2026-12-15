@@ -1,0 +1,72 @@
+<div class="dropdown">
+  <button
+    type="button"
+    class="btn btn-link position-relative p-1 me-2 bell-button"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="
+      unreadCount() === 1 ? '1 unread comment' : unreadCount() + ' unread comments'
+    "
+    (click)="toggle()"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="26"
+      height="26"
+      fill="#6f42c1"
+      class="bi bi-bell-fill"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+    >
+      <path
+        d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"
+      />
+    </svg>
+    @if (unreadCount() > 0) {
+      <span
+        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger unread-count"
+        aria-hidden="true"
+      >{{ displayedCount() }}</span
+      >
+    }
+  </button>
+
+  <div
+    class="dropdown-menu dropdown-menu-end notifications-menu p-0"
+    data-bs-popper="static"
+    [class.show]="open()"
+    role="menu"
+    aria-label="Unread comments"
+  >
+    <h6 class="dropdown-header border-bottom">Unread comments</h6>
+    @for (
+      notification of notifications();
+      track notification.codelabId + '-' + notification.enrollmentId
+      ) {
+      <a
+        class="dropdown-item notification-item py-2"
+        role="menuitem"
+        [routerLink]="['/codelabs', notification.codelabId, 'details']"
+        [fragment]="threadFragment(notification.enrollmentId)"
+        (click)="close()"
+      >
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <span class="fw-semibold text-truncate notification-title">{{
+              titleOf(notification)
+            }}</span>
+          @if (notification.unreadCount > 1) {
+            <span class="badge rounded-pill text-bg-primary">{{ notification.unreadCount }}</span>
+          }
+        </div>
+        <div class="small text-secondary text-truncate notification-preview">
+          {{ notification.latestAuthorName }}: {{ notification.latestContent }}
+        </div>
+        <time class="small text-secondary" [attr.datetime]="notification.latestCreatedAt">
+          {{ notification.latestCreatedAt | date: 'd MMM, HH:mm' }}
+        </time>
+      </a>
+    } @empty {
+      <p class="text-secondary small px-3 py-2 mb-0">You're all caught up.</p>
+    }
+  </div>
+</div>

@@ -24,11 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -36,9 +32,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CodelabProgressServiceTest {
@@ -70,12 +64,12 @@ class CodelabProgressServiceTest {
         Clock clock = Clock.fixed(Instant.parse("2026-12-09T10:00:00Z"), ZoneOffset.UTC);
         // the mapper has no state, so the real one is used instead of a mock
         codelabProgressService = new CodelabProgressService(codelabRepository,
-                                                            codelabProgressRepository,
-                                                            classEnrollmentRepository,
-                                                            schoolClassRepository,
-                                                            schoolClassCourseRepository,
-                                                            new CodelabProgressMapper(),
-                                                            clock);
+                codelabProgressRepository,
+                classEnrollmentRepository,
+                schoolClassRepository,
+                schoolClassCourseRepository,
+                new CodelabProgressMapper(),
+                clock);
         enrollment = enrollment(1L, 10L);
     }
 
@@ -297,6 +291,35 @@ class CodelabProgressServiceTest {
                 .thenReturn(List.of());
 
         assertThat(codelabProgressService.getAllProgressesBySchoolClass(10L)).isEmpty();
+    }
+
+    // ---------- updateMyCodelabProgress ----------
+
+    @Test
+    void updateMyCodelabProgress_changesTheRowOfTheCurrentClass() {
+        CodelabProgress progress = progress(5L, codelab(42L), CodelabProgressStatusEnum.BUSY);
+        when(codelabProgressRepository
+                .findByCodelab_IdAndClassEnrollment_Student_KeycloakIdAndClassEnrollment_LeftAtIsNull(42L, "kc-1"))
+                .thenReturn(Optional.of(progress));
+
+        CodelabProgressResponseDto result = codelabProgressService.updateMyCodelabProgress(42L, "kc-1",
+                new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE));
+
+        assertThat(result).isEqualTo(new CodelabProgressResponseDto(5L, 1L, 10L, 42L, "DONE"));
+        assertThat(progress.getStatus()).isEqualTo(CodelabProgressStatusEnum.DONE);
+        assertThat(progress.getUpdatedAt()).isEqualTo(NOW);
+    }
+
+    @Test
+    void updateMyCodelabProgress_noRowInCurrentClass_throwsWithCodelabId() {
+        when(codelabProgressRepository
+                .findByCodelab_IdAndClassEnrollment_Student_KeycloakIdAndClassEnrollment_LeftAtIsNull(42L, "kc-1"))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> codelabProgressService.updateMyCodelabProgress(42L, "kc-1",
+                new CodelabProgressUpdateRequestDto(CodelabProgressStatusEnum.DONE)))
+                .isInstanceOf(CodelabProgressNotFoundException.class)
+                .hasMessageContaining("codelab 42");
     }
 
     // ---------- helpers ----------

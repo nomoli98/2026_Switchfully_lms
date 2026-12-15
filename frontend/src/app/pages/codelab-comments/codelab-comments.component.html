@@ -14,7 +14,12 @@
         <div class="alert alert-danger mb-0" role="alert">Could not load the comments.</div>
       } @else if (isCoach()) {
         @for (thread of threads(); track thread.enrollmentId) {
-          <article class="comment-thread mb-4" [attr.data-enrollment-id]="thread.enrollmentId">
+          <article
+            class="comment-thread mb-4"
+            [id]="threadFragment(thread.enrollmentId)"
+            [class.comment-thread-targeted]="fragment() === threadFragment(thread.enrollmentId)"
+            [attr.data-enrollment-id]="thread.enrollmentId"
+          >
             <h3 class="h6 mb-2">{{ thread.studentName }}</h3>
             <ng-container
               *ngTemplateOutlet="commentList; context: { $implicit: thread.comments }"
@@ -35,7 +40,18 @@
         }
       } @else {
         @if (comments.hasValue() && comments.value().length) {
-          <ng-container *ngTemplateOutlet="commentList; context: { $implicit: comments.value() }"/>
+          <!-- One anchor per class enrollment, so a notification about a past class lands on it too. -->
+          @for (thread of threads(); track thread.enrollmentId) {
+            <div
+              class="student-thread"
+              [id]="threadFragment(thread.enrollmentId)"
+              [class.comment-thread-targeted]="fragment() === threadFragment(thread.enrollmentId)"
+            >
+              <ng-container
+                *ngTemplateOutlet="commentList; context: { $implicit: thread.comments }"
+              />
+            </div>
+          }
         } @else {
           <p class="text-secondary">
             You have no comments on this codelab yet. Your coaches will see what you write here.
@@ -59,12 +75,16 @@
         class="comment rounded p-2 mb-2"
         [class.comment-student]="comment.writtenByStudent"
         [class.comment-coach]="!comment.writtenByStudent"
+        [class.comment-unread]="isUnreadForMe(comment)"
       >
         <div class="d-flex justify-content-between small text-secondary mb-1">
           <span class="fw-semibold">
             {{ comment.authorName }}
             @if (!comment.writtenByStudent) {
               <span class="badge text-bg-primary ms-1">Coach</span>
+            }
+            @if (isUnreadForMe(comment)) {
+              <span class="badge text-bg-warning ms-1 new-badge">New</span>
             }
           </span>
           <time [attr.datetime]="comment.createdAt">

@@ -8,14 +8,17 @@ import com.application.lms.learningModule.dtos.*;
 import com.application.lms.learningModule.mapper.LearningModuleMapper;
 import com.application.lms.learningModule.repository.LearningModuleRepository;
 import com.application.lms.subModule.repository.SubModuleRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Transactional
 @Service
+@Validated
 public class LearningModuleService {
 
     private final LearningModuleRepository learningModuleRepository;
@@ -34,6 +37,7 @@ public class LearningModuleService {
         this.learningModuleMapper = learningModuleMapper;
     }
 
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<LearningModuleSummaryResponseDto> getAllLearningModulesByCourse(Long courseId) {
         List<CourseModule> courseModules = courseModuleRepository.findAllByCourse_IdOrderByPositionAsc(courseId);
         List<LearningModuleSummaryResponseDto> responseLearningModules = new ArrayList<>();
@@ -50,11 +54,13 @@ public class LearningModuleService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('coach')")
     public List<LearningModuleResponseDto> getAllLearningModules() {
         return learningModuleMapper.toDto(learningModuleRepository.findAllByOrderByNameAsc());
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('coach')")
     public List<LearningModuleListingResponseDto> getAllLearningModulesAsListing() {
         List<LearningModule> learningModules = learningModuleRepository.findAllByOrderByNameAsc();
         List<LearningModuleListingResponseDto> responseLearningModules = new ArrayList<>();
@@ -68,17 +74,20 @@ public class LearningModuleService {
         return responseLearningModules;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public LearningModuleResponseDto createLearningModule(LearningModuleRequestDto requestDto) {
         LearningModule newModule = learningModuleMapper.toDomain(requestDto);
         return learningModuleMapper.toDto(learningModuleRepository.save(newModule));
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public LearningModuleResponseDto getLearningModuleById(Long learningModuleId) {
         LearningModule learningModule = findById(learningModuleId);
         return learningModuleMapper.toDto(learningModule);
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public LearningModuleResponseDto updateLearningModule(Long learningModuleId, UpdateLearningModuleNameRequestDto updateDto) {
         LearningModule learningModule = findById(learningModuleId);
         learningModule.changeName(updateDto.name().trim());
