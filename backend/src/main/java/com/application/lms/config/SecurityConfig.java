@@ -35,10 +35,11 @@ public class SecurityConfig {
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
                         // RFC 9728, used by MCP clients (Claude, VS Code, ...) to find out where to log in. Spring Security
                         // already serves /.well-known/oauth-protected-resource and points to it from the WWW-Authenticate
-                        // header of every 401; we only add our Keycloak realm as the authorization server.
+                        // header of every 401; we only add our Keycloak realm as the authorization server and the scope to ask for.
                         // No mTLS-bound tokens: Keycloak issues plain bearer tokens.
                         .protectedResourceMetadata(metadata -> metadata.protectedResourceMetadataCustomizer(builder -> builder
                                 .authorizationServer(issuerUri)
+                                .scope("openid")
                                 .tlsClientCertificateBoundAccessTokens(false))));
         return http.build();
     }
