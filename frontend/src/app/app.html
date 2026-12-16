@@ -1,3 +1,6 @@
 <app-header/>
 <router-outlet />
+@if (auth.isCoach() || auth.isStudent()) {
+  <app-chat />
+}
 <app-footer/>

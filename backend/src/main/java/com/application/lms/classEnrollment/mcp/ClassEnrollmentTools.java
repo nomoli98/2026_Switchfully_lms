@@ -5,7 +5,9 @@ import com.application.lms.classEnrollment.service.ClassEnrollmentService;
 import com.application.lms.config.CurrentUser;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.stereotype.Component;
 
+@Component
 public class ClassEnrollmentTools {
     private final ClassEnrollmentService classEnrollmentService;
     private final CurrentUser currentUser;

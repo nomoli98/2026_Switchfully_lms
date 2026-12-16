@@ -37,4 +37,11 @@ describe('App', () => {
     expect(el.querySelector('router-outlet')).toBeTruthy();
     expect(el.querySelector('app-footer')).toBeTruthy();
   });
+
+  it('should not show the chat to a visitor who is not logged in', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-chat')).toBeNull();
+  });
 });
