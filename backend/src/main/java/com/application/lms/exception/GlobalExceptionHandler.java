@@ -25,6 +25,7 @@ public class GlobalExceptionHandler {
     static final String ACCESS_DENIED_MESSAGE = "Access denied";
     static final String UNEXPECTED_ERROR_MESSAGE = "An unexpected error occurred";
     static final String COACH_DIRECTORY_UNAVAILABLE_MESSAGE = "The list of coaches is not available right now. Please try again later.";
+    static final String CHAT_UNAVAILABLE_MESSAGE = "The assistant is not available right now. Please try again later.";
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
@@ -78,6 +79,12 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleCoachDirectoryUnavailable(CoachDirectoryUnavailableException exception) {
         logger.error("Coach directory unavailable: {}", exception.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, COACH_DIRECTORY_UNAVAILABLE_MESSAGE);
+    }
+
+    @ExceptionHandler(ChatUnavailableException.class)
+    public ProblemDetail handleChatUnavailable(ChatUnavailableException exception) {
+        logger.error("Chat unavailable: {}", exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, CHAT_UNAVAILABLE_MESSAGE);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

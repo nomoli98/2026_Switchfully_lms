@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import Keycloak from 'keycloak-js';
 import { SubModulesService } from '@core/services/subModules/sub-modules.service';
 import { CodelabsService } from '@core/services/codelabs/codelabs.service';
+import { StudentProfilesService } from '@core/services/studentProfiles/student-profiles.service';
+import { CodelabProgressesService } from '@core/services/codelabProgresses/codelab-progresses.service';
 import { DetailsComponent } from './details.component';
 
 // jsdom has no scrollIntoView; the magic-select uses it to keep the active option in view.
@@ -36,6 +38,19 @@ describe('Sub-module DetailsComponent', () => {
       return of(undefined);
     }),
   };
+  const statuses = [
+    { id: 5, progressId: 50, name: 'Hello world', status: 'BUSY', lastActivityAt: null },
+    { id: 7, progressId: 70, name: 'FizzBuzz', status: 'NOT_STARTED', lastActivityAt: null },
+  ];
+  const profileIn = (subModuleId: number, running = true) => ({
+    id: 4,
+    currentClass: { enrollmentId: 12, running, subModules: [{ id: subModuleId }] },
+  });
+  const profilesSvc = {
+    getMyProfile: vi.fn((): Observable<unknown> => of({ id: 4, currentClass: null })),
+    getMyCodelabs: vi.fn(() => of(statuses)),
+  };
+  const progressSvc = { updateCodelabProgressStatus: vi.fn(() => of({})) };
   const keycloakMock = { tokenParsed: { realm_access: { roles: ['coach'] } } };
   const loginAs = (role: string) =>
     (keycloakMock.tokenParsed = { realm_access: { roles: [role] } });
@@ -61,6 +76,8 @@ describe('Sub-module DetailsComponent', () => {
       providers: [
         { provide: SubModulesService, useValue: parentSvc },
         { provide: CodelabsService, useValue: childSvc },
+        { provide: StudentProfilesService, useValue: profilesSvc },
+        { provide: CodelabProgressesService, useValue: progressSvc },
         { provide: Keycloak, useValue: keycloakMock },
         provideRouter([]),
       ],
@@ -177,6 +194,41 @@ describe('Sub-module DetailsComponent', () => {
       expect(el.querySelector('button.btn-outline-danger')).toBeNull();
       expect(childSvc.getAvailableCodelabs).not.toHaveBeenCalled();
       expect(rowNames()).toEqual([first.name]);
+    });
+
+    it('keeps the read-only listing when the profile could not be loaded', async () => {
+      profilesSvc.getMyProfile.mockReturnValueOnce(throwError(() => new Error('500')));
+      await create();
+
+      expect(rowNames()).toEqual([first.name]);
+    });
+
+    it('saves the changed statuses when the sub-module is in their class', async () => {
+      profilesSvc.getMyProfile.mockReturnValueOnce(of(profileIn(3)));
+      await create();
+
+      expect(el.querySelector('app-item-listing')).toBeNull();
+      const selects = el.querySelectorAll('select');
+      expect(Array.from(selects).map((select) => select.value)).toEqual(['BUSY', 'NOT_STARTED']);
+
+      selects[0].value = 'DONE';
+      selects[0].dispatchEvent(new Event('change'));
+      await render();
+      button('Save')!.click();
+      await render();
+
+      expect(progressSvc.updateCodelabProgressStatus).toHaveBeenCalledExactlyOnceWith(50, {
+        statusEnum: 'DONE',
+      });
+      expect(el.textContent).toContain('Saved');
+    });
+
+    it('shows the statuses read-only when the class is not running', async () => {
+      profilesSvc.getMyProfile.mockReturnValueOnce(of(profileIn(3, false)));
+      await create();
+
+      expect(el.querySelector('select')).toBeNull();
+      expect(el.querySelector('[data-testid="my-statuses"]')?.textContent).toContain('Busy');
     });
   });
 });

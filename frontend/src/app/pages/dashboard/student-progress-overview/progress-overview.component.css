@@ -1,0 +1,8 @@
+/* Shows two rows of student cards (5.75rem each, 1rem apart), the rest scrolls. */
+.student-cards {
+  max-height: 12.5rem;
+  overflow-y: auto;
+  /* Makes room for the negative side margins of .row, so there is no horizontal scrollbar. */
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+}

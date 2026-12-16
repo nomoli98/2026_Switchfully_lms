@@ -31,6 +31,7 @@ Both deployments start **by hand** (Actions tab → *Run workflow*). Nothing dep
 | `DB_USERNAME` | yes | Database user |
 | `DB_PASSWORD` | yes | Database password |
 | `KEYCLOAK_ADMIN_CLIENT_SECRET` | if used | Secret of the client `backend-service` in the realm `endproject-team1` |
+| `ANTHROPIC_API_KEY` | for the chatbot | Claude API key. Without it the app works, but the chatbot says it is not available |
 
 The application secrets are the same names as in your local `.env`. Use the **PROD** database: the backend runs Flyway on start-up. The database must accept connections from the internet (AWS).
 
