@@ -70,7 +70,7 @@
           <path d="M6 12v5c3 2 9 2 12 0v-5"></path>
         </svg>
       </div>
-      <div class="min-w-0">
+      <div class="min-w-0" [routerLink]="['/classes', schoolClass.id, 'details']">
         <div class="fs-6 fw-semibold" data-testid="current-class">{{ schoolClass.name }}</div>
         <div class="small text-body-secondary">
           {{ schoolClass.startDate | date: 'd MMM y' }} – {{ schoolClass.endDate | date: 'd MMM y' }}
