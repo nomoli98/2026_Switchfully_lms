@@ -13,6 +13,31 @@
         }
       }
     </div>
+    <div class="form-field">
+      <!-- CHANGED: new Course field (this whole form-field div) -->
+      <label>Course</label>
+      @if (courses()) {
+        <select [formField]="learningModuleForm.courseId" class="form-select"
+                [class.is-invalid]="learningModuleForm.courseId().touched() && learningModuleForm.courseId().invalid()">
+          @if (selectedCourse()) {
+            <option [value]="selectedCourse()!.id">{{ selectedCourse()!.name }}</option>
+          } @else {
+            <option value="" disabled hidden>Select your course</option>
+            <option [value]="0">Select later</option>
+            @for (c of courses(); track c.id) {
+              <option [value]="c.id">{{ c.name }}</option>
+            }
+          }
+        </select>
+        @if (learningModuleForm.courseId().touched() && learningModuleForm.courseId().invalid()) {
+          @for (error of learningModuleForm.courseId().errors(); track error.kind) {
+            <span class="invalid-feedback">{{ error.message }}</span>
+          }
+        }
+      } @else {
+        <span class="invalid-feedback">No courses found. Try again later.</span>
+      }
+    </div>
     <button type="submit" class="btn btn-primary mt-3" [disabled]="loading() || learningModuleForm().invalid()">
       Submit
     </button>

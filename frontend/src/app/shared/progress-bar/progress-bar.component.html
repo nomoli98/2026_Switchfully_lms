@@ -1,0 +1,17 @@
+<div class="d-flex align-items-center gap-2">
+  <div
+    class="progress flex-grow-1"
+    role="progressbar"
+    [attr.aria-label]="label()"
+    [attr.aria-valuenow]="percentage()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+  >
+    <div
+      class="progress-bar"
+      [class.bg-success]="percentage() === 100"
+      [style.width.%]="percentage()"
+    ></div>
+  </div>
+  <span class="small fw-semibold text-end" style="width: 2.75rem">{{ percentage() }}%</span>
+</div>

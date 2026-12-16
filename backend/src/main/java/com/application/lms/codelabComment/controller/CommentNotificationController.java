@@ -26,7 +26,6 @@ public class CommentNotificationController {
     }
 
     @GetMapping(produces = "application/json")
-    @PreAuthorize("hasAnyAuthority('student', 'coach')")
     public List<CommentNotificationResponseDto> getUnreadNotifications(@AuthenticationPrincipal Jwt jwt,
                                                                        Authentication authentication) {
         String keycloakId = jwt.getSubject();

@@ -5,6 +5,7 @@ import com.application.lms.user.dtos.UserKeycloakDto;
 import com.application.lms.user.dtos.UserResponseDto;
 import com.application.lms.user.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -28,5 +29,11 @@ public class UserController {
     public UserResponseDto updateDisplayName(@AuthenticationPrincipal Jwt jwt,
                                              @Valid @RequestBody UpdateDisplayNameRequestDto request) {
         return userService.updateDisplayName(jwt.getSubject(), request);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('coach')")
+    public UserResponseDto getUser(@PathVariable Long id) {
+        return userService.findById(id);
     }
 }

@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
 import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
 import { finalize } from 'rxjs';
-import { FormComponent } from '@pages/modules/form/form.component';
+import { FormComponent, LearningModuleFormValue } from '@pages/modules/form/form.component';
 
 @Component({
   imports: [FormComponent],
@@ -16,10 +16,10 @@ export class CreateComponent {
   private readonly learningModulesService = inject(LearningModulesService);
   protected readonly isLoading = signal(false);
 
-  protected create(request: CreateLearningModuleRequest) {
+  protected create({ name, courseId }: LearningModuleFormValue) {
     this.isLoading.set(true);
     this.learningModulesService
-      .createLearningModule(request)
+      .createLearningModuleInCourse({ name }, courseId)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (created) => this._router.navigate(['/modules', created.id, 'details']),

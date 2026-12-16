@@ -1,6 +1,9 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
+// CHANGED: new imports
+import { CommentNotificationResponse } from '@core/dtos/responses/codelabComments/comment-notification.response';
+import { NewCommentsPillComponent } from '@shared/new-comments-pill/new-comments-pill.component';
 import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.component';
 
 /** One row of a listing. */
@@ -13,6 +16,9 @@ export interface ListItem {
   link: unknown[];
   /** Optional pill on the right, e.g. { value: 2, singular: 'module', plural: 'modules' }. */
   count?: { value: number; singular: string; plural: string };
+  // CHANGED: new
+  /** Optional unread comments, shown as a pill that links to the newest thread. */
+  newComments?: CommentNotificationResponse[];
 }
 
 let nextId = 0;
@@ -33,7 +39,8 @@ function normalize(text: string): string {
  * Content projection: `[emptyAction]` is shown in the empty state (e.g. an "Add the first …" button).
  */
 @Component({
-  imports: [RouterLink, ConfirmDialogComponent],
+  // CHANGED: added NewCommentsPillComponent
+  imports: [RouterLink, ConfirmDialogComponent, NewCommentsPillComponent],
   selector: 'app-item-listing',
   templateUrl: './item-listing.component.html',
 })

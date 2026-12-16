@@ -2,6 +2,7 @@ import { Router } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { CoursesService } from '@core/services/courses/courses.service';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
 import { LearningModuleResponse } from '@core/dtos/responses/learningModules/learning-module.response';
 import { CreateComponent } from './create.component';
@@ -11,15 +12,36 @@ describe('CreateComponent (learning module)', () => {
   let el: HTMLElement;
 
   const learningModulesServiceMock = {
-    createLearningModule: vi.fn((request: { name: string }) => of({ id: 10, ...request })),
+    // CHANGED: mock was createLearningModule
+    createLearningModuleInCourse: vi.fn((request: { name: string }, _courseId: number) =>
+      of({ id: 10, ...request }),
+    ),
+  };
+  // CHANGED: new mock
+  const coursesServiceMock = {
+    getAllCourses: vi.fn(() =>
+      of([
+        { id: 3, name: 'Java', moduleCount: 2 },
+        { id: 4, name: 'Angular', moduleCount: 0 },
+      ]),
+    ),
   };
 
   const nameInput = () => el.querySelector<HTMLInputElement>('input[type="text"]')!;
+  const courseSelect = () => el.querySelector<HTMLSelectElement>('select')!;
   const submitButton = () => el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 
-  const fillInAndSubmit = async (name: string) => {
+  // CHANGED: new helper, fillInAndSubmit now also picks a course
+  const selectCourse = (id: number) => {
+    courseSelect().value = String(id);
+    courseSelect().dispatchEvent(new Event('input'));
+    courseSelect().dispatchEvent(new Event('change'));
+  };
+
+  const fillInAndSubmit = async (name: string, courseId = 3) => {
     nameInput().value = name;
     nameInput().dispatchEvent(new Event('input'));
+    selectCourse(courseId);
     await fixture.whenStable();
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
@@ -32,7 +54,10 @@ describe('CreateComponent (learning module)', () => {
 
     await TestBed.configureTestingModule({
       imports: [CreateComponent],
-      providers: [{ provide: LearningModulesService, useValue: learningModulesServiceMock }],
+      providers: [
+        { provide: LearningModulesService, useValue: learningModulesServiceMock },
+        { provide: CoursesService, useValue: coursesServiceMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateComponent);
@@ -47,12 +72,24 @@ describe('CreateComponent (learning module)', () => {
     expect(el.querySelector('h3')?.textContent?.trim()).toBe('Create new learning module');
   });
 
-  it('sends the entered name to the backend', async () => {
-    await fillInAndSubmit('Basics');
+  // CHANGED: now also checks the course id
+  it('creates the module in the selected course', async () => {
+    await fillInAndSubmit('Basics', 4);
 
-    expect(learningModulesServiceMock.createLearningModule).toHaveBeenCalledExactlyOnceWith({
-      name: 'Basics',
-    });
+    expect(learningModulesServiceMock.createLearningModuleInCourse).toHaveBeenCalledExactlyOnceWith(
+      { name: 'Basics' },
+      4,
+    );
+  });
+
+  // CHANGED: new test
+  it('passes course id 0 when "Select later" is chosen', async () => {
+    await fillInAndSubmit('Basics', 0);
+
+    expect(learningModulesServiceMock.createLearningModuleInCourse).toHaveBeenCalledExactlyOnceWith(
+      { name: 'Basics' },
+      0,
+    );
   });
 
   it('opens the detail page of the new module', async () => {
@@ -63,7 +100,7 @@ describe('CreateComponent (learning module)', () => {
 
   it('disables the submit button while the request is running', async () => {
     const response = new Subject<LearningModuleResponse>();
-    learningModulesServiceMock.createLearningModule.mockReturnValueOnce(response);
+    learningModulesServiceMock.createLearningModuleInCourse.mockReturnValueOnce(response);
 
     await fillInAndSubmit('Basics');
     expect(submitButton().disabled).toBe(true);
@@ -80,7 +117,7 @@ describe('CreateComponent (learning module)', () => {
   });
 
   it('logs the error, keeps the entered name and does not confirm when creation fails', async () => {
-    learningModulesServiceMock.createLearningModule.mockReturnValueOnce(
+    learningModulesServiceMock.createLearningModuleInCourse.mockReturnValueOnce(
       throwError(() => new Error('500')),
     );
 
@@ -95,6 +132,6 @@ describe('CreateComponent (learning module)', () => {
   it('does not call the backend when the name is empty', async () => {
     await fillInAndSubmit('');
 
-    expect(learningModulesServiceMock.createLearningModule).not.toHaveBeenCalled();
+    expect(learningModulesServiceMock.createLearningModuleInCourse).not.toHaveBeenCalled();
   });
 });

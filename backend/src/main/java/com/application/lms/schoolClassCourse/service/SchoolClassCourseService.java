@@ -11,15 +11,17 @@ import com.application.lms.schoolClass.domain.SchoolClass;
 import com.application.lms.schoolClass.repository.SchoolClassRepository;
 import com.application.lms.schoolClassCourse.domain.SchoolClassCourse;
 import com.application.lms.schoolClassCourse.repository.SchoolClassCourseRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Transactional
 @Service
+@Validated
 public class SchoolClassCourseService {
     private final CourseModuleRepository courseModuleRepository;
     private final SchoolClassCourseRepository schoolClassCourseRepository;
@@ -37,7 +39,8 @@ public class SchoolClassCourseService {
     }
 
 
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyAuthority('coach', 'student')")
     public List<CourseSummaryResponseDto> getAllCoursesByClass(Long classId) {
         List<Course> courses = schoolClassCourseRepository.getAllByClassesId(classId);
         List<CourseSummaryResponseDto> responseCourses = new ArrayList<>();
@@ -52,6 +55,7 @@ public class SchoolClassCourseService {
         return responseCourses;
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public void addCourseToClass(Long classId, Long courseId) {
         SchoolClass schoolClass = schoolClassRepository.findById(classId)
                                                        .orElseThrow(() -> new ClassNotFoundException(
@@ -67,11 +71,7 @@ public class SchoolClassCourseService {
         schoolClassCourseRepository.save(new SchoolClassCourse(schoolClass, course, nextPosition));
     }
 
-    /**
-     * Links several existing courses to a class, after the courses it already has.
-     * Everything is checked before anything is saved, so either all courses are
-     * linked or none are. Duplicate ids in the request are linked once.
-     */
+    @PreAuthorize("hasAuthority('coach')")
     public void addCoursesToClass(Long classId, List<Long> courseIds) {
         SchoolClass schoolClass = schoolClassRepository.findById(classId)
                                                        .orElseThrow(() -> new ClassNotFoundException(
@@ -93,6 +93,7 @@ public class SchoolClassCourseService {
         }
     }
 
+    @PreAuthorize("hasAuthority('coach')")
     public void removeCourseFromClass(Long classId, Long courseId) {
         if (!schoolClassRepository.existsById(classId)) throw new ClassNotFoundException(classId);
         if (!courseRepository.existsById(courseId)) throw new CourseNotFoundException(courseId);
@@ -107,7 +108,8 @@ public class SchoolClassCourseService {
         }
     }
 
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasAuthority('coach')")
     public List<CourseSummaryResponseDto> getCoursesNotLinkedToClass(Long classId) {
         if (!schoolClassRepository.existsById(classId)) {
             throw new ClassNotFoundException(classId);

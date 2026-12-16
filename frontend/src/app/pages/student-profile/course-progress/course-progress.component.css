@@ -1,0 +1,73 @@
+/* CHANGED: new, the fold button and the "See more" link next to each other */
+.row-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.row-link {
+  flex: none;
+  white-space: nowrap;
+}
+
+.row-button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* CHANGED: was width: 100%, now shares the row with the "See more" link */
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.row-button:hover .row-name {
+  text-decoration: underline;
+}
+
+.row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-bar {
+  flex: 0 0 12rem;
+}
+
+.chevron {
+  color: var(--bs-secondary-color);
+  transition: transform 0.15s;
+}
+
+[aria-expanded='true'] > .chevron {
+  transform: rotate(90deg);
+}
+
+.nested {
+  margin-left: 0.3rem;
+  padding-left: 1rem;
+  border-left: 2px solid #ece8f3;
+}
+
+@media (max-width: 575.98px) {
+  .row-button {
+    flex-wrap: wrap;
+  }
+
+  .row-name {
+    flex-basis: 70%;
+  }
+
+  .row-bar {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

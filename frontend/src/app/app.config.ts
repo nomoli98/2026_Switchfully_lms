@@ -31,6 +31,7 @@ export const appConfig: ApplicationConfig = {
         onLoad: 'check-sso',
         pkceMethod: 'S256',
         silentCheckSsoRedirectUri: new URL('silent-check-sso.html', document.baseURI).href,
+        checkLoginIframe: false,
       },
     }),
     { provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG, useValue: [backendUrlCondition] },

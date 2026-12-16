@@ -1,11 +1,10 @@
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { finalize, map, switchMap } from 'rxjs';
+import { finalize } from 'rxjs';
 import { CoursesService } from '@core/services/courses/courses.service';
 import { LearningModulesService } from '@core/services/modules/learningModulesService';
-import { CreateLearningModuleRequest } from '@core/dtos/requests/learningModules/create-learning-module.request';
-import { FormComponent } from '@pages/modules/form/form.component';
+import { FormComponent, LearningModuleFormValue } from '@pages/modules/form/form.component';
 
 /** "+ Add new module" from a course page: creates the module, then assigns it to that course. */
 @Component({
@@ -25,6 +24,10 @@ export class PrefilledCreateComponent {
     stream: ({ params: id }) => this._coursesService.getCurrentCourse(id),
   });
 
+  protected readonly selectedCourse = computed(() =>
+    this.course.hasValue() ? this.course.value() : undefined,
+  );
+
   protected readonly title = computed(() =>
     this.course.hasValue()
       ? `Create new module in ${this.course.value().name}`
@@ -33,18 +36,11 @@ export class PrefilledCreateComponent {
 
   protected readonly isLoading = signal(false);
 
-  protected create(request: CreateLearningModuleRequest): void {
+  protected create({ name, courseId }: LearningModuleFormValue): void {
     this.isLoading.set(true);
     this._learningModulesService
-      .createLearningModule(request)
-      .pipe(
-        switchMap((module) =>
-          this._learningModulesService
-            .assignModulesToCourse(this.courseId(), [module.id])
-            .pipe(map(() => module)),
-        ),
-        finalize(() => this.isLoading.set(false)),
-      )
+      .createLearningModuleInCourse({ name }, courseId)
+      .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (created) => this._router.navigate(['/modules', created.id, 'details']),
         error: (err) => console.error('Create learning module failed', err),

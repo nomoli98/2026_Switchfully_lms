@@ -6,11 +6,19 @@
         <span class="small text-body-secondary">Codelabs marked Done</span>
       </div>
       @if (selectedClass(); as current) {
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <!-- CHANGED: shows that another class in the dropdown has new comments -->
+          @if (newInOtherClasses(); as count) {
+            <span class="badge rounded-pill text-bg-danger" data-testid="new-in-other-classes">
+              {{ count }} new in other classes
+            </span>
+          }
           <label class="small text-body-secondary" for="progress-class">Class</label>
           <select id="progress-class" class="form-select w-auto" (change)="selectClass($event)">
             @for (c of classes(); track c.classId) {
-              <option [value]="c.classId" [selected]="c.classId === current.classId">{{ c.className }}</option>
+              <!-- CHANGED: adds e.g. "(2 new)" after the name -->
+              @let newCount = newPerClass().get(c.classId);
+              <option [value]="c.classId" [selected]="c.classId === current.classId">{{ c.className }}{{ newCount ? ' (' + newCount + ' new)' : '' }}</option>
             }
           </select>
         </div>
@@ -24,26 +32,30 @@
             <div class="h-100 p-3 border rounded-3 d-flex flex-column gap-3" data-testid="student-card">
               <div class="d-flex align-items-center gap-2">
                 <span class="badge rounded-pill text-bg-primary" aria-hidden="true">{{ initials(s.displayName) }}</span>
-                <h3 class="fs-6 fw-semibold mb-0 text-truncate">{{ s.displayName }}</h3>
+                <h3 class="fs-6 fw-semibold mb-0 text-truncate">
+                  <a [routerLink]="['/users', s.studentId, 'profile']">{{ s.displayName }}</a>
+                </h3>
+                <!-- CHANGED: pill with the new comments of this student, links to the newest thread -->
+                <app-new-comments-pill class="ms-auto" [notifications]="newCommentsOf(s.studentId)" />
               </div>
               <div class="d-flex align-items-center gap-2">
                 <div
                   class="progress flex-grow-1"
                   role="progressbar"
                   [attr.aria-label]="'Progress of ' + s.displayName"
-                  [attr.aria-valuenow]="s.doneCount"
+                  [attr.aria-valuenow]="percent(s)"
                   aria-valuemin="0"
-                  [attr.aria-valuemax]="s.totalCount"
+                  aria-valuemax="100"
                 >
                   <div class="progress-bar" [class.bg-success]="percent(s) === 100" [style.width.%]="percent(s)"></div>
                 </div>
-                <span class="small fw-semibold text-nowrap">{{ s.doneCount }}/{{ s.totalCount }}</span>
+                <span class="small fw-semibold text-nowrap">{{ percent(s).toFixed(0) }}%</span>
               </div>
             </div>
           </div>
         } @empty {
-          <div class="col-12">
-            <p class="mb-0 p-3 rounded-3 bg-body-tertiary text-body-secondary">No student in this class yet.</p>
+          <div class="col-6">
+            <p class="mb-0 p-3 w-100 rounded-3 bg-body-tertiary text-body-secondary">No student in this class yet.</p>
           </div>
         }
       </div>

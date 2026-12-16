@@ -7,6 +7,7 @@ import Keycloak from 'keycloak-js';
 import { ClassesService } from '@core/services/classes/classes.service';
 import { CoursesService } from '@core/services/courses/courses.service';
 import { UserService } from '@core/services/user/user.service';
+import { CodelabProgressesService } from '@core/services/codelabProgresses/codelab-progresses.service';
 import { DetailsComponent } from './details.component';
 
 // jsdom has no scrollIntoView; the magic-select uses it to keep the active option in view.
@@ -82,6 +83,19 @@ describe('Class DetailsComponent', () => {
       return of(undefined);
     }),
   };
+  const progressSvc = {
+    getProgressAveragesOfClass: vi.fn((classId: number) =>
+      of({
+        classId,
+        className: 'Java 2026',
+        averagePercentage: 75,
+        students: [
+          { studentId: 2, displayName: 'Anna', percentage: 50 },
+          { studentId: 3, displayName: 'Zoe', percentage: 100 },
+        ],
+      }),
+    ),
+  };
   const keycloakMock = { tokenParsed: { realm_access: { roles: ['coach'] } } };
   const loginAs = (role: string) =>
     (keycloakMock.tokenParsed = { realm_access: { roles: [role] } });
@@ -99,8 +113,8 @@ describe('Class DetailsComponent', () => {
       b.textContent?.replace(/\s+/g, ' ').trim().startsWith(label),
     );
   const names = (testId: string) =>
-    Array.from(el.querySelectorAll(`[data-testid="${testId}"] .fw-semibold`)).map((n) =>
-      n.textContent?.trim(),
+    Array.from(el.querySelectorAll(`[data-testid="${testId}"] .fw-semibold.text-truncate`)).map(
+      (n) => n.textContent?.trim(),
     );
   const coachCard = () => el.querySelector<HTMLElement>('[aria-labelledby="coaches-heading"]')!;
   const removeCoachButton = (name: string) =>
@@ -118,6 +132,7 @@ describe('Class DetailsComponent', () => {
         { provide: ClassesService, useValue: parentSvc },
         { provide: CoursesService, useValue: childSvc },
         { provide: UserService, useValue: userSvc },
+        { provide: CodelabProgressesService, useValue: progressSvc },
         { provide: Keycloak, useValue: keycloakMock },
         provideRouter([]),
       ],
@@ -218,6 +233,51 @@ describe('Class DetailsComponent', () => {
         '/users/2/profile',
         '/users/3/profile',
       ]);
+    });
+
+    const progressBars = () =>
+      Array.from(el.querySelectorAll('[data-testid="student-row"] [role="progressbar"]'));
+
+    it('shows the progress of each student, green when everything is done', async () => {
+      await create();
+
+      expect(progressSvc.getProgressAveragesOfClass).toHaveBeenCalledExactlyOnceWith(3);
+      expect(
+        progressBars().map((bar) => [
+          bar.getAttribute('aria-label'),
+          bar.getAttribute('aria-valuenow'),
+          bar.querySelector('.progress-bar')!.classList.contains('bg-success'),
+        ]),
+      ).toEqual([
+        ['Progress of Anna', '50', false],
+        ['Progress of Zoe', '100', true],
+      ]);
+    });
+
+    it('shows no bar for a student without progress', async () => {
+      progressSvc.getProgressAveragesOfClass.mockReturnValueOnce(
+        of({
+          classId: 3,
+          className: 'Java 2026',
+          averagePercentage: 50,
+          students: [{ studentId: 2, displayName: 'Anna', percentage: 50 }],
+        }),
+      );
+      await create();
+
+      expect(names('student-row')).toEqual(['Anna', 'Zoe']);
+      expect(progressBars().length).toBe(1);
+    });
+
+    it('still lists the students when the progress could not be loaded', async () => {
+      progressSvc.getProgressAveragesOfClass.mockReturnValueOnce(
+        throwError(() => new Error('500')),
+      );
+      await create();
+
+      expect(el.textContent).toContain('Progress could not be loaded.');
+      expect(names('student-row')).toEqual(['Anna', 'Zoe']);
+      expect(progressBars().length).toBe(0);
     });
 
     it('shows the assign select, the add-new link and the edit button', async () => {
@@ -444,6 +504,13 @@ describe('Class DetailsComponent', () => {
 
       expect(names('student-row')).toEqual(['Anna', 'Zoe']);
       expect(el.querySelector('[data-testid="student-row"] a')).toBeNull();
+    });
+
+    it('does not load or see the progress of the other students', async () => {
+      await create();
+
+      expect(progressSvc.getProgressAveragesOfClass).not.toHaveBeenCalled();
+      expect(el.querySelector('[data-testid="student-row"] [role="progressbar"]')).toBeNull();
     });
   });
 });

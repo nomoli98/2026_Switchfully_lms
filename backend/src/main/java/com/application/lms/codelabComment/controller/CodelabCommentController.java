@@ -23,14 +23,12 @@ public class CodelabCommentController {
     }
 
     @GetMapping(path = "/me", produces = "application/json")
-    @PreAuthorize("hasAuthority('student')")
     public List<CodelabCommentResponseDto> getMyComments(@AuthenticationPrincipal Jwt jwt,
                                                          @PathVariable("codelabId") Long codelabId) {
         return codelabCommentService.getMyComments(jwt.getSubject(), codelabId);
     }
 
     @PostMapping(path = "/me", consumes = "application/json", produces = "application/json")
-    @PreAuthorize("hasAuthority('student')")
     @ResponseStatus(HttpStatus.CREATED)
     public CodelabCommentResponseDto addMyComment(@AuthenticationPrincipal Jwt jwt,
                                                   @PathVariable("codelabId") Long codelabId,
@@ -39,14 +37,12 @@ public class CodelabCommentController {
     }
 
     @GetMapping(produces = "application/json")
-    @PreAuthorize("hasAuthority('coach')")
     public List<CodelabCommentResponseDto> getCommentsForCoach(@AuthenticationPrincipal Jwt jwt,
                                                                @PathVariable("codelabId") Long codelabId) {
         return codelabCommentService.getCommentsForCoach(jwt.getSubject(), codelabId);
     }
 
     @PostMapping(path = "/enrollments/{enrollmentId}", consumes = "application/json", produces = "application/json")
-    @PreAuthorize("hasAuthority('coach')")
     @ResponseStatus(HttpStatus.CREATED)
     public CodelabCommentResponseDto replyToStudent(@AuthenticationPrincipal Jwt jwt,
                                                     @PathVariable("codelabId") Long codelabId,
@@ -56,7 +52,6 @@ public class CodelabCommentController {
     }
 
     @PutMapping(path = "/enrollments/{enrollmentId}/read")
-    @PreAuthorize("hasAnyAuthority('student', 'coach')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markThreadAsRead(@AuthenticationPrincipal Jwt jwt,
                                  @PathVariable("codelabId") Long codelabId,
