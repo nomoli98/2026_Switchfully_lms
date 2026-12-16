@@ -29,15 +29,16 @@ MSG
 fi
 
 log_group() {
-  local groups
-  groups=$(aws logs describe-log-groups \
-    --query "logGroups[?contains(logGroupName, '$SERVICE')].logGroupName" --output text)
-  if [ -z "$groups" ] || [ "$groups" = "None" ]; then
+  # The newest log group of our service: when the service is deleted and created again, AWS makes a new
+  # log group (with another suffix) and keeps the old one, which then gets no new lines.
+  local group
+  group=$(aws logs describe-log-groups \
+    --query "sort_by(logGroups[?contains(logGroupName, '$SERVICE')], &creationTime)[-1].logGroupName" --output text)
+  if [ -z "$group" ] || [ "$group" = "None" ]; then
     echo "No log group for $SERVICE yet: has Deploy backend (PROD) run at least once?" >&2
     exit 1
   fi
-  # Several log groups (e.g. after the service was recreated): take the last one
-  echo "$groups" | tr '\t' '\n' | tail -n 1
+  echo "$group"
 }
 
 case "${1:-}" in
