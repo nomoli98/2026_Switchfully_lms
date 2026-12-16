@@ -13,26 +13,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class CodelabMapperTest {
 
-    private static final SubModule VARIABLES = new SubModule("Variables", new LearningModule("Basics"), 1L);
+    private static final SubModule VARIABLES = subModuleWithId(3L);
 
     private final CodelabMapper mapper = new CodelabMapper();
 
     @Test
-    void toDto_mapsIdNameAndPosition() {
+    void toDto_mapsIdNamePositionAndSubModule() {
         Codelab codelab = codelabWithId(7L, "Hello world", VARIABLES, 2L);
 
         CodelabResponseDto result = mapper.toDto(codelab);
 
-        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", 2L));
+        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", 2L, 3L));
     }
 
     @Test
-    void toDto_codelabWithoutSubModule_hasNoPosition() {
+    void toDto_codelabWithoutSubModule_hasNoPositionOrSubModuleId() {
         Codelab codelab = codelabWithId(7L, "Hello world", null, null);
 
         CodelabResponseDto result = mapper.toDto(codelab);
 
-        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", null));
+        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", null, null));
     }
 
     @Test
@@ -53,6 +53,12 @@ class CodelabMapperTest {
         assertThat(result.getPosition()).isNull();
     }
 
+    private static SubModule subModuleWithId(Long id) {
+        SubModule subModule = new SubModule("Variables", new LearningModule("Basics"), 1L);
+        ReflectionTestUtils.setField(subModule, "id", id);
+        return subModule;
+    }
+
     private static Codelab codelabWithId(Long id, String name, SubModule subModule, Long position) {
         Codelab codelab = new Codelab(name, subModule, position);
         ReflectionTestUtils.setField(codelab, "id", id);
@@ -66,7 +72,7 @@ class CodelabMapperTest {
                 codelabWithId(7L, "Hello world", null, null)));
 
         assertThat(result).containsExactly(
-                new CodelabResponseDto(8L, "Loops", 2L),
-                new CodelabResponseDto(7L, "Hello world", null));
+                new CodelabResponseDto(8L, "Loops", 2L, 3L),
+                new CodelabResponseDto(7L, "Hello world", null, null));
     }
 }

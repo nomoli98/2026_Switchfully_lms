@@ -4,22 +4,24 @@
   <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
     @for (codelab of codelabs.value(); track codelab.id) {
       <li class="d-flex flex-wrap align-items-center gap-2 small" data-testid="codelab-row">
-        @if (own()) {
-          <a class="flex-grow-1" [routerLink]="['/codelabs', codelab.id, 'details']">{{
-            codelab.name
-          }}</a>
-        } @else {
-          <span class="flex-grow-1">{{ codelab.name }}</span>
+        @if (codelabId() === undefined) {
+          @if (own()) {
+            <a class="flex-grow-1" [routerLink]="['/codelabs', codelab.id, 'details']">{{
+              codelab.name
+            }}</a>
+          } @else {
+            <span class="flex-grow-1">{{ codelab.name }}</span>
+          }
+          <a
+            [routerLink]="['/codelabs', codelab.id, 'details']"
+            [fragment]="threadFragment(enrollmentId())"
+            [attr.aria-label]="'Comments on ' + codelab.name"
+            data-testid="comments-link"
+            >Comments</a
+          >
+          <!-- CHANGED: pill with the new comments, links to the thread -->
+          <app-new-comments-pill [notifications]="newCommentsOn(codelab.id)" />
         }
-        <a
-          [routerLink]="['/codelabs', codelab.id, 'details']"
-          [fragment]="threadFragment(enrollmentId())"
-          [attr.aria-label]="'Comments on ' + codelab.name"
-          data-testid="comments-link"
-          >Comments</a
-        >
-        <!-- CHANGED: pill with the new comments, links to the thread -->
-        <app-new-comments-pill [notifications]="newCommentsOn(codelab.id)" />
         @if (codelab.lastActivityAt; as date) {
           <span class="text-body-secondary">{{ date | date: 'd MMM y' }}</span>
         }

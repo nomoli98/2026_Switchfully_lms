@@ -36,6 +36,8 @@ export class CodelabStatusesComponent {
   /** True for the logged in student, who sees links to their codelabs. */
   readonly own = input(false);
   readonly editable = input(false);
+  /** Only shows this codelab, without its name and links. For the detail page of a codelab. */
+  readonly codelabId = input<number>();
   /** Emitted after at least one status was saved. */
   readonly changed = output<void>();
 
@@ -44,11 +46,19 @@ export class CodelabStatusesComponent {
       studentId: this.studentId(),
       subModuleId: this.subModuleId(),
       own: this.own(),
+      codelabId: this.codelabId(),
     }),
     stream: ({ params }) =>
-      params.own
+      (params.own
         ? this._studentProfilesService.getMyCodelabs(params.subModuleId)
-        : this._studentProfilesService.getCodelabs(params.studentId, params.subModuleId),
+        : this._studentProfilesService.getCodelabs(params.studentId, params.subModuleId)
+      ).pipe(
+        map((codelabs) =>
+          params.codelabId === undefined
+            ? codelabs
+            : codelabs.filter((codelab) => codelab.id === params.codelabId),
+        ),
+      ),
   });
 
   /** Chosen but not saved yet: codelab id → new status. */

@@ -26,24 +26,41 @@
     }
   </app-detail-header>
 
-  <app-item-listing
-    heading="Codelabs"
-    [items]="codelabItems()"
-    [loadError]="!!codelabs.error()"
-    emptyText="No codelab in this sub-module yet."
-    [remove]="isCoach ? unassignCodelab : null"
-    removeFrom="this sub-module"
-    removeHint="The codelab is not deleted: it becomes unassigned and can be assigned to a sub-module again."
-    (removed)="refresh()"
-  >
-    @if (isCoach) {
-      <a
-        emptyAction
-        class="btn btn-outline-primary btn-sm"
-        [routerLink]="['/codelabs/sub-module', subModuleId(), 'new']"
-      >
-        Add the first codelab
-      </a>
-    }
-  </app-item-listing>
+  @if (myProgress(); as progress) {
+    <section class="card border-0 shadow-sm" data-testid="my-statuses">
+      <div class="card-header bg-body py-3">
+        <h2 class="h5 mb-0">Codelabs</h2>
+      </div>
+      <div class="card-body">
+        <app-codelab-statuses
+          [studentId]="progress.studentId"
+          [enrollmentId]="progress.enrollmentId"
+          [subModuleId]="subModuleId()"
+          [own]="true"
+          [editable]="progress.running"
+        />
+      </div>
+    </section>
+  } @else {
+    <app-item-listing
+      heading="Codelabs"
+      [items]="myProfile.isLoading() ? undefined : codelabItems()"
+      [loadError]="!!codelabs.error()"
+      emptyText="No codelab in this sub-module yet."
+      [remove]="isCoach ? unassignCodelab : null"
+      removeFrom="this sub-module"
+      removeHint="The codelab is not deleted: it becomes unassigned and can be assigned to a sub-module again."
+      (removed)="refresh()"
+    >
+      @if (isCoach) {
+        <a
+          emptyAction
+          class="btn btn-outline-primary btn-sm"
+          [routerLink]="['/codelabs/sub-module', subModuleId(), 'new']"
+        >
+          Add the first codelab
+        </a>
+      }
+    </app-item-listing>
+  }
 </div>

@@ -23,7 +23,7 @@ class CodelabToolsTest {
 
     @Test
     void createCodelab_withoutSubModule_sendsZero() {
-        CodelabResponseDto dto = new CodelabResponseDto(1L, "Streams", null);
+        CodelabResponseDto dto = new CodelabResponseDto(1L, "Streams", null, null);
         when(codelabService.createCodelab(new CodelabRequestDto("Streams", 0L))).thenReturn(dto);
 
         assertThat(tools.createCodelab("Streams", null)).isEqualTo(dto);

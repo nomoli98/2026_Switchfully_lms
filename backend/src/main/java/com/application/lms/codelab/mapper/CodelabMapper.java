@@ -15,7 +15,8 @@ public class CodelabMapper {
         return new CodelabResponseDto(
                 codelab.getId(),
                 codelab.getName(),
-                codelab.getPosition()
+                codelab.getPosition(),
+                codelab.getSubModule() == null ? null : codelab.getSubModule().getId()
         );
     }
 

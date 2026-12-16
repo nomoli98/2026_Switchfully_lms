@@ -19,6 +19,22 @@
   </app-detail-header>
 
   @if (codelab.hasValue()) {
-    <app-codelab-comments [codelabId]="codelabId()"/>
+    @if (myProgress(); as progress) {
+      <section class="card border-0 shadow-sm mb-4" data-testid="my-status">
+        <div class="card-body">
+          <h2 class="h5">My progress</h2>
+          <app-codelab-statuses
+            [studentId]="progress.studentId"
+            [enrollmentId]="progress.enrollmentId"
+            [subModuleId]="codelab.value().subModuleId"
+            [codelabId]="codelabId()"
+            [own]="true"
+            [editable]="progress.running"
+          />
+        </div>
+      </section>
+    }
+
+    <app-codelab-comments [codelabId]="codelabId()" />
   }
 </div>

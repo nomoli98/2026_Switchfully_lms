@@ -57,7 +57,7 @@ class ChatDetailsMapperTest {
         when(courseService.getCourseById(99L)).thenThrow(new CourseNotFoundException(99L));
         when(learningModuleService.getLearningModuleById(6L)).thenReturn(new LearningModuleResponseDto(6L, "Basics"));
         when(subModuleService.getSubModuleById(7L)).thenReturn(new SubModuleResponseDto(7L, "Collections", 1L));
-        when(codelabService.getCodelabById(9L)).thenReturn(new CodelabResponseDto(9L, "Streams", 1L));
+        when(codelabService.getCodelabById(9L)).thenReturn(new CodelabResponseDto(9L, "Streams", 1L, null));
 
         mapper = new ChatDetailsMapper(schoolClassService, schoolClassCoachService, courseService,
                                        learningModuleService, subModuleService, codelabService, codelabCommentService);

@@ -60,8 +60,8 @@ class CodelabServiceTest {
         List<CodelabResponseDto> result = codelabService.getAllCodelabBySubModule(SUB_MODULE_ID);
 
         assertThat(result).containsExactly(
-                new CodelabResponseDto(7L, "Hello world", 1L),
-                new CodelabResponseDto(8L, "FizzBuzz", 2L));
+                new CodelabResponseDto(7L, "Hello world", 1L, SUB_MODULE_ID),
+                new CodelabResponseDto(8L, "FizzBuzz", 2L, SUB_MODULE_ID));
     }
 
     @Test
@@ -127,7 +127,7 @@ class CodelabServiceTest {
 
         CodelabResponseDto result = codelabService.createCodelab(new CodelabRequestDto("Hello world", SUB_MODULE_ID));
 
-        assertThat(result).isEqualTo(new CodelabResponseDto(10L, "Hello world", 1L));
+        assertThat(result).isEqualTo(new CodelabResponseDto(10L, "Hello world", 1L, SUB_MODULE_ID));
     }
 
     @Test
@@ -138,7 +138,7 @@ class CodelabServiceTest {
 
         CodelabResponseDto result = codelabService.createCodelab(new CodelabRequestDto("Hello world", SUB_MODULE_ID));
 
-        assertThat(result).isEqualTo(new CodelabResponseDto(99L, "Stored name", 5L));
+        assertThat(result).isEqualTo(new CodelabResponseDto(99L, "Stored name", 5L, SUB_MODULE_ID));
     }
 
     @Test
@@ -152,7 +152,7 @@ class CodelabServiceTest {
         verify(codelabRepository).save(captor.capture());
         assertThat(captor.getValue().getSubModule()).isNull();
         assertThat(captor.getValue().getPosition()).isNull();
-        assertThat(result).isEqualTo(new CodelabResponseDto(10L, "Hello world", null));
+        assertThat(result).isEqualTo(new CodelabResponseDto(10L, "Hello world", null, null));
     }
 
     @Test
@@ -185,7 +185,7 @@ class CodelabServiceTest {
 
         CodelabResponseDto result = codelabService.getCodelabById(7L);
 
-        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", 1L));
+        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello world", 1L, SUB_MODULE_ID));
     }
 
     @Test
@@ -216,7 +216,7 @@ class CodelabServiceTest {
         CodelabResponseDto result =
                 codelabService.updateCodelabName(7L, new UpdateCodelabNameRequestDto("Hello Java"));
 
-        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello Java", 1L));
+        assertThat(result).isEqualTo(new CodelabResponseDto(7L, "Hello Java", 1L, SUB_MODULE_ID));
     }
 
     @Test
