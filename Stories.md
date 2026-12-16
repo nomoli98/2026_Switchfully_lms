@@ -7,7 +7,7 @@
 **As a visitor I will see the home page when visiting the LMS application**
 
     When a visitor navigates to our application, he/she will see arrive at our home page first.
-    The home page contains information on what the LMS system is about.
+    The home page contains information on what the LMS system is about .
 
 ![Home](images/home.png)
 
